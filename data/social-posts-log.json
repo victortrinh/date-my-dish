@@ -2216,7 +2216,9 @@
           "altText": "Cappelletti in a saffron butter sauce with grated Parmigiano",
           "link": "https://datemydish.com/en/reviews/villeray/moccione/",
           "scheduledFor": "2026-12-01T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860083995",
+          "postedAt": "2026-12-02T07:20:38.557Z"
         },
         {
           "imageKey": "moccione--stracciatella--title",
