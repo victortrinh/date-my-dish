@@ -2352,7 +2352,9 @@
           "altText": "Steamed oysters with black bean and green onion in a bamboo steamer",
           "link": "https://datemydish.com/en/reviews/old-montreal/oncle-lee-kao/",
           "scheduledFor": "2026-12-02T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860117131",
+          "postedAt": "2026-12-03T12:06:45.364Z"
         },
         {
           "imageKey": "oncle-lee-kao--fried-rice--title",
@@ -2563,8 +2565,11 @@
           "description": "Depends on the night: Ingredient-driven, rustic and thoughtful, with a lot of the flavour built in-house through ferments. Noé Lainesse's seasonal Québec cooking on rue Atateken in the Village, and you bring the wine. What to order, what it costs, and how to plan the night.",
           "altText": "Buffalo mozzarella with ribbons of kohlrabi and a crisp cracker",
           "link": "https://datemydish.com/en/reviews/the-village/othym/",
-          "scheduledFor": "2026-12-03T09:00:00.000Z",
-          "status": "pending"
+          "scheduledFor": "2026-12-04T12:06:55.802Z",
+          "status": "pending",
+          "attempts": 1,
+          "error": "Pinterest API error 2990: Sorry! This Pin is not a Call-to-Create",
+          "failedAt": "2026-12-03T12:06:55.802Z"
         },
         {
           "imageKey": "othym--maitake--title",
