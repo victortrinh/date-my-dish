@@ -1304,7 +1304,9 @@
           "altText": "The open kitchen, pans racked above the stove, steam rising",
           "link": "https://datemydish.com/en/reviews/the-plateau/cabaret-lenfer/",
           "scheduledFor": "2026-12-04T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860150392",
+          "postedAt": "2026-12-04T18:29:55.551Z"
         },
         {
           "imageKey": "cabaret-lenfer--negroni--title",
@@ -2566,10 +2568,12 @@
           "altText": "Buffalo mozzarella with ribbons of kohlrabi and a crisp cracker",
           "link": "https://datemydish.com/en/reviews/the-village/othym/",
           "scheduledFor": "2026-12-04T12:06:55.802Z",
-          "status": "pending",
+          "status": "posted",
           "attempts": 1,
           "error": "Pinterest API error 2990: Sorry! This Pin is not a Call-to-Create",
-          "failedAt": "2026-12-03T12:06:55.802Z"
+          "failedAt": "2026-12-03T12:06:55.802Z",
+          "id": "1050746156860150399",
+          "postedAt": "2026-12-04T18:30:06.339Z"
         },
         {
           "imageKey": "othym--maitake--title",
