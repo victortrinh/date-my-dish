@@ -1572,7 +1572,9 @@
           "altText": "Charred napa cabbage over a green sauce, topped with herbs",
           "link": "https://datemydish.com/en/reviews/verdun/giwa/",
           "scheduledFor": "2026-12-05T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860178404",
+          "postedAt": "2026-12-05T18:29:49.647Z"
         },
         {
           "imageKey": "giwa--corn-cheesecake--verdict",
