@@ -1723,7 +1723,9 @@
           "altText": "Rhubarb dessert with white meringue drops and flower petals",
           "link": "https://datemydish.com/en/reviews/rosemont/hoogan-et-beaufort/",
           "scheduledFor": "2026-12-06T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860207053",
+          "postedAt": "2026-12-06T18:21:17.060Z"
         },
         {
           "imageKey": "hoogan-et-beaufort--spaghetti--verdict",
