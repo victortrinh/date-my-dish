@@ -1939,7 +1939,9 @@
           "altText": "A golden round topped with a translucent sheet and a flower",
           "link": "https://datemydish.com/en/reviews/mile-end/ile-flottante/",
           "scheduledFor": "2026-12-07T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860243884",
+          "postedAt": "2026-12-07T23:26:08.997Z"
         },
         {
           "imageKey": "ile-flottante--brioche--verdict",
