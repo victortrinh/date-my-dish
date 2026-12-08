@@ -2239,7 +2239,9 @@
           "altText": "Stracciatella di bufala with cipollini, hazelnuts and basil leaves",
           "link": "https://datemydish.com/en/reviews/villeray/moccione/",
           "scheduledFor": "2026-12-08T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860270425",
+          "postedAt": "2026-12-08T21:37:19.936Z"
         },
         {
           "imageKey": "moccione--baba-tiramisu--verdict",
