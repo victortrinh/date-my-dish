@@ -31,6 +31,25 @@
 //       once; the marker is .author-session/last-session.json). Prints JSON;
 //       with --hook, the plain text for the SessionStart hook, or nothing.
 //
+//       Also reports the SEO suggestions waiting on the author's posts
+//       (data/seo-suggestions.json on origin's main, minus those answered
+//       on this machine).
+//
+//   node scripts/post.mjs suggestions [list [slug] | add <file | -> | accept <id> | refuse <id>]
+//       The SEO suggestions the weekly SEO routine stores for the author
+//       (data/seo-suggestions.json). `add` stores new ones, skipping any
+//       already waiting or on text the author refused. `accept` and
+//       `refuse` record the author's answer: either removes it from the
+//       waiting list, a refusal is remembered so it is never raised again,
+//       and this machine stops reporting it at once.
+//
+//   node scripts/post.mjs seo-check --base <git ref>
+//       The weekly SEO routine's limits against a base: post records may
+//       only have headings reworded, alt text changed, sentences moved
+//       within a field and internal links added; no post created, removed
+//       or given a new claim, and Author's Words untouched. Run by CI on
+//       chore/seo-maintenance-* pull requests.
+//
 //   node scripts/post.mjs resume <slug>
 //       Where a draft stands, run on its branch: what the Author Source
 //       already holds, what is still missing, and the step to continue from.
@@ -86,6 +105,9 @@ import {
 import { postCheck } from "./posts/check.mjs";
 import { CAROUSEL_DIR, POST_BRANCH_PREFIX, STATUS_FILE, branchSlug, postStatus, renderPostStatus } from "./posts/status.mjs";
 import { LAST_SESSION_FILE, hookText, resumeState, sessionStart, statusBranches } from "./posts/session.mjs";
+import {
+  SUGGESTIONS_FILE, addSuggestions, answerSuggestion, emptyStore, restructureProblems, waitingByPost,
+} from "./posts/suggestions.mjs";
 
 const COLLECTION_PATHS = {
   spots: "src/content/date-spots.json",
@@ -364,7 +386,12 @@ function sessionStartCommand() {
 
   const today = localToday();
   const rows = postStatus({ collections, branches, pullRequests, carousels: carouselSlugs(), today });
-  const report = sessionStart({ rows, lastSession: readJson(LAST_SESSION_FILE, null), today });
+  const lastSession = readJson(LAST_SESSION_FILE, null);
+  const storeText = hasOriginMain ? readAtRef(ORIGIN_MAIN, SUGGESTIONS_FILE) : null;
+  const store = storeText ? JSON.parse(storeText) : readJson(SUGGESTIONS_FILE, emptyStore());
+  const live = new Set(rows.filter((row) => row.link).map((row) => row.slug));
+  const suggestions = waitingByPost(store, { answered: lastSession?.answered ?? [], live });
+  const report = sessionStart({ rows, lastSession, today, suggestions, waitingIds: store.waiting.map((suggestion) => suggestion.id) });
 
   mkdirSync(dirname(LAST_SESSION_FILE), { recursive: true });
   writeFileSync(LOCAL_STATUS_FILE, renderPostStatus(rows));
@@ -392,7 +419,67 @@ function resume() {
   print(resumeState({ source: found, placedPhotos, record: draft, companion: readCompanions().get(slug) ?? null }));
 }
 
-const commands = { check, companion, source, favourites, photo, inbox, record, status, "session-start": sessionStartCommand, resume };
+function suggestions() {
+  const [, action = "list", value] = args;
+  const store = readJson(SUGGESTIONS_FILE, emptyStore());
+  const save = (next) => writeFileSync(SUGGESTIONS_FILE, `${JSON.stringify(next, null, 2)}\n`);
+  if (action === "list") {
+    print(waitingByPost(store, { answered: readJson(LAST_SESSION_FILE, null)?.answered ?? [] }).filter((post) => !value || post.slug === value));
+    return;
+  }
+  if (action === "add") {
+    const given = readArgument(value);
+    const result = addSuggestions(store, Array.isArray(given) ? given : given.suggestions ?? [], { date: localToday() });
+    save(result.store);
+    print({ added: result.added, skipped: result.skipped });
+    return;
+  }
+  if (action === "accept" || action === "refuse") {
+    if (!value) throw new Error(`Usage: suggestions ${action} <id>`);
+    const result = answerSuggestion(store, value, action === "accept" ? "accepted" : "refused", { date: localToday() });
+    save(result.store);
+    // This machine stops reporting it now; the marker forgets it once the answer reaches main.
+    const marker = readJson(LAST_SESSION_FILE, null);
+    if (marker) {
+      writeFileSync(LAST_SESSION_FILE, `${JSON.stringify({ ...marker, answered: [...new Set([...(marker.answered ?? []), value])] }, null, 2)}\n`);
+    }
+    print(result.suggestion);
+    return;
+  }
+  throw new Error("Usage: suggestions [list [slug] | add <file | -> | accept <id> | refuse <id>]");
+}
+
+function seoCheck() {
+  const base = option("base");
+  if (!base) throw new Error("Usage: seo-check --base <git ref>");
+  const problems = [];
+  for (const path of Object.values(COLLECTION_PATHS)) {
+    const before = JSON.parse(readAtRef(base, path) ?? "[]");
+    const after = readJson(path, []);
+    const ids = [...new Set([...before, ...after].map((entry) => entry.id))];
+    for (const id of ids) {
+      const authorSource = readAuthorSource(id);
+      const authorsWords = (authorSource?.authorsWords ?? []).map((entry) => entry.field);
+      problems.push(...restructureProblems(before.find((entry) => entry.id === id) ?? null, after.find((entry) => entry.id === id) ?? null, { authorsWords }));
+    }
+  }
+  for (const path of [SUGGESTIONS_FILE]) {
+    const before = JSON.parse(readAtRef(base, path) ?? "null") ?? emptyStore();
+    const after = readJson(path, emptyStore());
+    const kept = new Set(after.refused.map((refusal) => refusal.key));
+    if (before.refused.some((refusal) => !kept.has(refusal.key))) problems.push(`${path}: a refusal was removed. The author's refusals are kept, so nothing refused is raised again.`);
+  }
+  for (const problem of problems) console.error(`[FAIL] ${problem}`);
+  if (problems.length) {
+    process.exitCode = 1;
+    return;
+  }
+  console.log("SEO routine limits: OK");
+}
+
+const commands = {
+  check, companion, source, favourites, photo, inbox, record, status, "session-start": sessionStartCommand, resume, suggestions, "seo-check": seoCheck,
+};
 if (!Object.hasOwn(commands, command)) {
   console.error(`Usage: node scripts/post.mjs <${Object.keys(commands).join("|")}> [options]. See the header of this file.`);
   process.exitCode = 1;

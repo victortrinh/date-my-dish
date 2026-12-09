@@ -22,7 +22,7 @@ Nothing goes on the page that the author did not say or confirm: no dish, price,
 
 ## 0. The start of a conversation
 
-A hook runs `node scripts/post.mjs session-start --hook` when a conversation opens in this repo. It refreshes the Post Status (a private copy in `.author-session/POST-STATUS.md`) and, when there is something to say, gives you a report: the author's unfinished drafts ("You have a draft for Giwa from Tuesday. Continue it?") and the posts that went live since their last session, with the link. Open your first reply with it in plain words, then answer what the author said. Each live post is reported once; with no drafts and nothing new there is no report, and you say nothing about status.
+A hook runs `node scripts/post.mjs session-start --hook` when a conversation opens in this repo. It refreshes the Post Status (a private copy in `.author-session/POST-STATUS.md`) and, when there is something to say, gives you a report: the author's unfinished drafts ("You have a draft for Giwa from Tuesday. Continue it?") the posts that went live since their last session, with the link, and the SEO suggestions waiting on their live posts ("Two SEO suggestions are waiting for Moccione. Want to go through them?"). Open your first reply with it in plain words, then answer what the author said. Each live post is reported once; with no drafts and nothing new there is no report, and you say nothing about status.
 
 If no report reached you (the hook did not run) and the author asks what is going on with their posts, run `node scripts/post.mjs session-start` yourself and use its `message`. Never run it twice in one conversation: the second run would not repeat what went live.
 
@@ -44,6 +44,24 @@ The switch brings back everything saved: the Author Source, the photos already p
 - `next`: the step to continue from: `story` (step 2), `gaps` (3), `facts` (4), `photos` (5), `authors-words` (6), `draft` (7), `checks` (8 to 10).
 
 Tell the author in one or two plain sentences where the post stands ("We have your story, the Verdict and the photos; I still need the address and a few Good-for answers"), then continue from `next`. A live post from before Author Sessions cannot be continued this way yet: editing a live post is not built.
+
+## SEO suggestions
+
+The weekly SEO check leaves suggestions it may not make itself, because they would change what a post says or touch the author's own words. When the author wants to go through them:
+
+```
+git fetch origin
+git switch main
+git pull --ff-only
+node scripts/post.mjs suggestions list {slug}
+```
+
+Show them one at a time, in plain words: the text as it is now (`quote`), what is proposed (`proposal`) and why (`why`). Never show the `id` or `field`. Ask "Keep it as it is, or change it?" and respect the answer; never argue for a suggestion.
+
+- **Refused.** Run `node scripts/post.mjs suggestions refuse {id}`. It will not come back. When the author has answered them all, send the refusals on their own, quietly: `git switch -c seo-answers/{today}`, `git add data/seo-suggestions.json`, `git commit -m "SEO suggestions: the author's answers"`, `git push -u origin HEAD`, then `gh pr create --fill` if `gh` answers (if it does not, the pushed line is enough: the repo owner sees it). Switch back to `main`. Tell the author "Done, I won't suggest that again."
+- **Accepted.** It is an edit to a live post, as if the author had asked for it. If it adds a claim (a price, a dish, a fact), the author must confirm it in their own words first: ask, and save the answer in the Author Source before it goes on the page. Then, on that post's edit, run `node scripts/post.mjs suggestions accept {id}`, so the suggestion leaves the list with the edit. Editing a live post is not built yet: until it is, tell the author "Noted, I'll make that change once editing published posts is ready", do not run `accept`, and the suggestion stays waiting for a later session.
+
+The author can also say "not now": leave the rest waiting; they come back at the next session.
 
 ## 1. Set up, quietly
 

@@ -8,17 +8,21 @@
 //   sessionStart()  what to tell the author before anything else: their
 //                   unfinished drafts ("you have a draft for Giwa from
 //                   Tuesday, continue?") and the posts that went live since
-//                   their last session, with the link, each reported once.
-//                   Nothing to say gives an empty message.
+//                   their last session, with the link, each reported once;
+//                   and the SEO suggestions waiting on their posts ("two
+//                   SEO suggestions are waiting for Moccione"). Nothing to
+//                   say gives an empty message.
 //   resumeState()   where a draft stands: what the Author Source already
 //                   holds (never asked again), what is still missing, and
 //                   the step to continue from.
 
 import { STATUSES } from "./status.mjs";
 import { reviewGaps } from "./author-source.mjs";
+import { suggestionsLine } from "./suggestions.mjs";
 
-// Git-ignored, on the author's machine: when their last session started and
-// which live posts they have already been told about.
+// Git-ignored, on the author's machine: when their last session started,
+// which live posts they have already been told about, and which SEO
+// suggestions they answered here (until the answer reaches origin's main).
 export const LAST_SESSION_FILE = ".author-session/last-session.json";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -65,7 +69,7 @@ export function statusBranches(branches, pullRequestsKnown) {
 }
 
 /**
- * @typedef {{ date: string, seen: string[] }} LastSession
+ * @typedef {{ date: string, seen: string[], answered?: string[] }} LastSession
  * @typedef {{ slug: string, name: string, edit: boolean, lastChange: string, when: string }} Draft
  * @typedef {{ slug: string, name: string, link: string }} WentLive
  */
@@ -76,12 +80,16 @@ export function statusBranches(branches, pullRequestsKnown) {
  *   rows: import("./status.mjs").StatusRow[],
  *   lastSession: LastSession | null,
  *   today: string,
+ *   suggestions?: ReturnType<typeof import("./suggestions.mjs").waitingByPost>,
+ *   waitingIds?: string[],
  * }} input the Post Status rows (live collections from origin's main, post
  *   branches local and on origin), the marker from the last session (null on
- *   the first), and today
- * @returns {{ drafts: Draft[], wentLive: WentLive[], message: string, next: LastSession }}
+ *   the first), today, the SEO suggestions waiting per post (already without
+ *   the ones answered here), and the ids of every suggestion still waiting
+ *   on origin's main (an answer is forgotten once it has reached main)
+ * @returns {{ drafts: Draft[], wentLive: WentLive[], suggestions: Array<{ slug: string, name: string, count: number }>, message: string, next: LastSession }}
  */
-export function sessionStart({ rows, lastSession, today }) {
+export function sessionStart({ rows, lastSession, today, suggestions = [], waitingIds }) {
   // Unfinished: a new post not sent yet, or a change to a live post not sent yet.
   const drafts = rows
     .filter((row) => row.status === STATUSES.draft || (row.status === STATUSES.pending && !row.pullRequest))
@@ -105,12 +113,18 @@ export function sessionStart({ rows, lastSession, today }) {
       ? `${wentLive[0].name} went live since your last session: ${wentLive[0].link}`
       : `These went live since your last session:\n${wentLive.map((post) => `- ${post.name}: ${post.link}`).join("\n")}`);
   }
+  const names = new Map(rows.map((row) => [row.slug, row.name]));
+  const suggestionLine = suggestionsLine(suggestions, names);
+  if (suggestionLine) lines.push(suggestionLine);
 
+  const stillWaiting = waitingIds ? new Set(waitingIds) : null;
+  const answered = (lastSession?.answered ?? []).filter((id) => !stillWaiting || stillWaiting.has(id));
   return {
     drafts,
     wentLive,
+    suggestions: suggestions.map((post) => ({ slug: post.slug, name: names.get(post.slug) ?? post.slug, count: post.suggestions.length })),
     message: lines.join("\n"),
-    next: { date: today, seen: [...new Set([...seen, ...live.map((row) => row.slug)])].sort() },
+    next: { date: today, seen: [...new Set([...seen, ...live.map((row) => row.slug)])].sort(), ...(answered.length ? { answered } : {}) },
   };
 }
 
@@ -170,5 +184,6 @@ export function hookText(report) {
     report.message,
     "",
     "If the author says to continue a draft, follow \"Continue a draft\" in .claude/skills/author-session/SKILL.md.",
+    "If the author wants to go through SEO suggestions, follow \"SEO suggestions\" in the same file.",
   ].join("\n");
 }
