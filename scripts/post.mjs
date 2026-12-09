@@ -19,6 +19,19 @@
 //       requests (through `gh`) and the Carousels on disk. Refreshed on every
 //       merge to main by post-status.yml. Never edit the document by hand.
 //
+//   node scripts/post.mjs session-start [--hook] [--no-fetch]
+//       The start of an Author Session: fetch, rebuild the Post Status rows
+//       (live posts from origin's main, post branches here and on origin,
+//       open pull requests when `gh` answers) into the git-ignored
+//       .author-session/POST-STATUS.md, and report the author's unfinished
+//       drafts and the posts that went live since their last session (each
+//       once; the marker is .author-session/last-session.json). Prints JSON;
+//       with --hook, the plain text for the SessionStart hook, or nothing.
+//
+//   node scripts/post.mjs resume <slug>
+//       Where a draft stands, run on its branch: what the Author Source
+//       already holds, what is still missing, and the step to continue from.
+//
 //   node scripts/post.mjs companion <slug> <proposal.json>
 //       Merge a Companion File proposal. Fields already in the file are
 //       never overwritten.
@@ -45,8 +58,8 @@
 //       record with the same id).
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import sharp from "sharp";
 import { applyCompanion } from "../src/content-contracts/companion.mjs";
 import { DEFAULT_EDITORIAL_DIR, readCompanions } from "../src/content-contracts/load.mjs";
@@ -54,11 +67,12 @@ import { IMAGE_BUDGETS, IMAGE_DIRS, placePhoto } from "./posts/images.mjs";
 import { writeCompanion } from "./posts/companion.mjs";
 import {
   DEFAULT_SOURCES_DIR, addToAuthorSource, checkAuthorJudgment, checkSourceAppendOnly, favouriteShare, initAuthorSource,
-  readAllAuthorSources, readAuthorSource, reviewGaps, upsertRecord,
+  readAllAuthorSources, readAuthorSource, reviewGaps, today as localToday, upsertRecord,
 } from "./posts/author-source.mjs";
 import { publishGate } from "./posts/gate.mjs";
 import { contentRoutes, frenchCheck } from "./posts/french.mjs";
 import { CAROUSEL_DIR, POST_BRANCH_PREFIX, STATUS_FILE, branchSlug, postStatus, renderPostStatus } from "./posts/status.mjs";
+import { LAST_SESSION_FILE, hookText, resumeState, sessionStart, statusBranches } from "./posts/session.mjs";
 
 const COLLECTION_PATHS = {
   spots: "src/content/date-spots.json",
@@ -271,34 +285,36 @@ function git(...gitArgs) {
   return execFileSync("git", gitArgs, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 }
 
-function status() {
-  const companions = readCompanions();
-  /** @type {Record<string, any[]>} */
-  const collections = {};
-  for (const [key, path] of Object.entries(COLLECTION_PATHS)) {
-    collections[key] = readJson(path, []).map((record) => (companions.has(record.id) ? applyCompanion(record, companions.get(record.id)) : record));
-  }
-
-  const refs = git("for-each-ref", "--format=%(refname:lstrip=3)", `refs/remotes/origin/${POST_BRANCH_PREFIX}`).split("\n").filter(Boolean);
-  const branches = refs.filter((name) => branchSlug(name)).map((name) => {
-    const ref = `refs/remotes/origin/${name}`;
-    return { name, date: git("log", "-1", "--format=%cs", ref), post: postAtRef(ref, /** @type {string} */ (branchSlug(name))) };
-  });
-
-  // Without the pull requests a post waiting for review would read as a
-  // Draft, so a failing `gh` stops the refresh rather than write that.
+/**
+ * Open pull requests from post branches. Without them a post waiting for
+ * review would read as a Draft, so a failing `gh` throws.
+ */
+function openPullRequests() {
   /** @type {{ number: number, url: string, headRefName: string, updatedAt: string }[]} */
-  const listed = JSON.parse(execFileSync("gh", ["pr", "list", "--state", "open", "--limit", "200", "--json", "number,url,headRefName,updatedAt"], { encoding: "utf8" }));
-  const pullRequests = listed
+  const listed = JSON.parse(execFileSync("gh", ["pr", "list", "--state", "open", "--limit", "200", "--json", "number,url,headRefName,updatedAt"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
+  return listed
     .filter((pr) => branchSlug(pr.headRefName))
     .map((pr) => ({ branch: pr.headRefName, number: pr.number, url: pr.url, date: String(pr.updatedAt).slice(0, 10) }));
+}
 
-  const carousels = existsSync(CAROUSEL_DIR)
+function carouselSlugs() {
+  return existsSync(CAROUSEL_DIR)
     ? readdirSync(CAROUSEL_DIR, { withFileTypes: true }).filter((entry) => entry.isDirectory() && existsSync(join(CAROUSEL_DIR, entry.name, "caption.txt"))).map((entry) => entry.name)
     : [];
+}
 
+const refNames = (prefix, strip) => git("for-each-ref", `--format=%(refname:lstrip=${strip})`, prefix).split("\n").filter((name) => branchSlug(name));
+
+/** A post branch as the Post Status rows need it, read at `ref`. */
+function branchPost(name, ref) {
+  return { name, date: git("log", "-1", "--format=%cs", ref), post: postAtRef(ref, /** @type {string} */ (branchSlug(name))) };
+}
+
+function status() {
+  const collections = mergedCollections();
+  const branches = refNames(`refs/remotes/origin/${POST_BRANCH_PREFIX}`, 3).map((name) => branchPost(name, `refs/remotes/origin/${name}`));
   const today = new Date().toISOString().slice(0, 10);
-  const document = renderPostStatus(postStatus({ collections, branches, pullRequests, carousels, today }));
+  const document = renderPostStatus(postStatus({ collections, branches, pullRequests: openPullRequests(), carousels: carouselSlugs(), today }));
   if (args.includes("--stdout")) {
     process.stdout.write(document);
     return;
@@ -307,12 +323,82 @@ function status() {
   console.log(`Wrote ${STATUS_FILE}.`);
 }
 
-const commands = { check, companion, source, favourites, photo, record, status };
+const ORIGIN_MAIN = "refs/remotes/origin/main";
+const LOCAL_STATUS_FILE = join(dirname(LAST_SESSION_FILE), STATUS_FILE);
+
+/** Post branches on this machine and on origin; the local one is read when both exist. */
+function postBranchStates() {
+  const local = new Set(refNames(`refs/heads/${POST_BRANCH_PREFIX}`, 2));
+  const remote = new Set(refNames(`refs/remotes/origin/${POST_BRANCH_PREFIX}`, 3));
+  return [...new Set([...local, ...remote])].sort().map((name) => {
+    const ref = local.has(name) ? `refs/heads/${name}` : `refs/remotes/origin/${name}`;
+    const unpushed = local.has(name) && remote.has(name) && git("rev-list", "--count", `refs/remotes/origin/${name}..refs/heads/${name}`) !== "0";
+    return { name, ref, local: local.has(name), remote: remote.has(name), unpushed, date: git("log", "-1", "--format=%cs", ref) };
+  });
+}
+
+function sessionStartCommand() {
+  if (!args.includes("--no-fetch")) {
+    try {
+      execFileSync("git", ["fetch", "--quiet", "--prune", "origin"], { stdio: "ignore", timeout: 30_000 });
+    } catch {
+      // Offline: report from what this machine already knows.
+    }
+  }
+  // What is live is what origin's main holds, whichever branch is checked out.
+  let hasOriginMain = true;
+  try {
+    git("rev-parse", "--verify", ORIGIN_MAIN);
+  } catch {
+    hasOriginMain = false;
+  }
+  const collections = hasOriginMain ? collectionsAtRef(ORIGIN_MAIN) : mergedCollections();
+
+  let pullRequests = [];
+  let pullRequestsKnown = true;
+  try {
+    pullRequests = openPullRequests();
+  } catch {
+    pullRequestsKnown = false;
+  }
+  const branches = statusBranches(postBranchStates(), pullRequestsKnown).map((branch) => branchPost(branch.name, branch.ref));
+
+  const today = localToday();
+  const rows = postStatus({ collections, branches, pullRequests, carousels: carouselSlugs(), today });
+  const report = sessionStart({ rows, lastSession: readJson(LAST_SESSION_FILE, null), today });
+
+  mkdirSync(dirname(LAST_SESSION_FILE), { recursive: true });
+  writeFileSync(LOCAL_STATUS_FILE, renderPostStatus(rows));
+  writeFileSync(LAST_SESSION_FILE, `${JSON.stringify(report.next, null, 2)}\n`);
+
+  if (args.includes("--hook")) {
+    process.stdout.write(hookText(report));
+    return;
+  }
+  print({ ...report, pullRequestsKnown, statusFile: LOCAL_STATUS_FILE });
+}
+
+function resume() {
+  const [, slug] = args;
+  if (!slug) throw new Error("Usage: resume <slug>");
+  const found = readAuthorSource(slug);
+  if (!found) throw new Error(`sources/${slug}.json does not exist on this branch`);
+  if ("migrated" in found) throw new Error(`${slug} is a live post from before Author Sessions; editing a live post is not built yet`);
+  const draft = readJson(COLLECTION_PATHS.spots, []).find((candidate) => candidate.id === slug) ?? null;
+  const dir = IMAGE_DIRS.review;
+  // The record names its photos once it is written; before that, the files the photo step placed.
+  const placedPhotos = draft
+    ? [draft.image?.src, ...Object.values(draft.photos ?? {}).map((entry) => entry.src)].filter(Boolean)
+    : existsSync(dir) ? readdirSync(dir).filter((name) => name.startsWith(`${slug}-`) && name.endsWith(".webp") && !name.endsWith("-large.webp")).map((name) => `${dir.replace(/^public/, "")}/${name}`) : [];
+  print(resumeState({ source: found, placedPhotos, record: draft, companion: readCompanions().get(slug) ?? null }));
+}
+
+const commands = { check, companion, source, favourites, photo, record, status, "session-start": sessionStartCommand, resume };
 if (!Object.hasOwn(commands, command)) {
   console.error(`Usage: node scripts/post.mjs <${Object.keys(commands).join("|")}> [options]. See the header of this file.`);
   process.exitCode = 1;
 } else {
-  Promise.resolve(commands[/** @type {keyof typeof commands} */ (command)]()).catch((error) => {
+  Promise.resolve().then(() => commands[/** @type {keyof typeof commands} */ (command)]()).catch((error) => {
     console.error(`[FATAL] ${error.message}`);
     process.exitCode = 1;
   });
