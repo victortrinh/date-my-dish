@@ -47,6 +47,7 @@ const QUEBEC_USAGE = [
   { pattern: /(?<!\p{L})petits?[- ]d[ée]jeuners?(?!\p{L})/iu, use: "déjeuner (Quebec: breakfast)" },
   { pattern: /(?<!\p{L})cuill[eè]res? à caf[ée](?!\p{L})/iu, use: "cuillère à thé" },
   { pattern: /(?<!\p{L})c\. à c\./iu, use: "c. à thé" },
+  { pattern: /(?<!\p{L})c\. à s\./iu, use: "c. à soupe" },
   { pattern: /(?<!\p{L})week-ends?(?!\p{L})/iu, use: "fin de semaine" },
 ];
 
@@ -234,6 +235,35 @@ export function numberWarnings(en, fr) {
   return warnings;
 }
 
+// Recipe measures, EN -> the Quebec way of writing them.
+const MEASURES = [
+  { en: /\bcups?\b/i, fr: /(?<!\p{L})tasses?(?!\p{L})/iu, use: "tasse" },
+  { en: /\b(?:tbsp|tbs|tablespoons?)\b/i, fr: /(?<!\p{L})(?:c\. à soupe|cuill[eè]res? à soupe)(?!\p{L})/iu, use: "c. à soupe" },
+  { en: /\b(?:tsp|teaspoons?)\b/i, fr: /(?<!\p{L})(?:c\. à thé|cuill[eè]res? à thé)(?!\p{L})/iu, use: "c. à thé" },
+];
+
+/**
+ * A Recipe Card's French keeps the quantities of the English exactly and
+ * writes the measures the Quebec way: tasse, c. à soupe, c. à thé.
+ * @param {Record<string, any>} en
+ * @param {Record<string, any>} fr
+ */
+export function measureProblems(en, fr) {
+  const problems = [];
+  const enByPath = byPath(en);
+  for (const [path, text] of byPath(fr)) {
+    if (!/^(?:ingredientGroups|methodGroups)\[\d+\]\.(?:items|steps)\[\d+\]$/.test(path)) continue;
+    const source = enByPath.get(path) ?? "";
+    for (const measure of MEASURES) {
+      if (measure.en.test(source) && !measure.fr.test(text)) problems.push(`locales.fr-CA.${path}: the EN measures in "${source.match(measure.en)?.[0]}"; the FR writes ${measure.use}`);
+    }
+    if (path.startsWith("ingredientGroups") && numbers(source).join(" ") !== numbers(text).join(" ")) {
+      problems.push(`locales.fr-CA.${path}: the quantities differ from the EN (en: ${numbers(source).join(", ") || "none"}; fr-CA: ${numbers(text).join(", ") || "none"}); a recipe keeps the chef's quantities exactly`);
+    }
+  }
+  return problems;
+}
+
 /**
  * Every FR check on one record.
  * @param {Record<string, any>} merged the record as it will publish (Companion File merged)
@@ -249,6 +279,7 @@ export function frenchCheck(merged, { routes }) {
     ...parityDifferences(en, fr).map((line) => `${id}: parity: ${line}`),
     ...linkProblems(en, fr, routes).map((line) => `${id}: ${line}`),
     ...usageProblems(en, fr).map((line) => `${id}: ${line}`),
+    ...(merged.postType === "contributor-recipe" ? measureProblems(en, fr).map((line) => `${id}: ${line}`) : []),
   ];
   return { problems, warnings: numberWarnings(en, fr).map((line) => `${id}: ${line}`) };
 }

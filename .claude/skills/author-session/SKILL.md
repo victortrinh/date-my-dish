@@ -1,13 +1,13 @@
 ---
 name: author-session
-description: Make a Date My Dish post with the author, from their story to a preview of the page. Use whenever the author says, in any words, that they want to make or write a post or review ("make a new post", "I want to write about a place", "new review"), or starts telling a visit ("I went to a restaurant last night", "we had dinner at Giwa on Friday"). Also whenever the author asks to change a published post ("fix the price on Giwa", "Moccione changed its hours", "I went back to Othym"). Also started by /new-post and /edit-post. No command is needed.
+description: Make a Date My Dish post with the author, from their story to a preview of the page. Use whenever the author says, in any words, that they want to make or write a post or review ("make a new post", "I want to write about a place", "new review"), or starts telling a visit ("I went to a restaurant last night", "we had dinner at Giwa on Friday"). Also when the author brings a chef interview or a chef's recipe ("I interviewed the chef at Giwa", "she sent me her recipe"). Also whenever the author asks to change a published post ("fix the price on Giwa", "Moccione changed its hours", "I went back to Othym"). Also started by /new-post and /edit-post. No command is needed.
 ---
 
 # Author Session
 
 The author is not technical. They tell you about a visit; you turn it into a Date My Dish Review they can see on a phone-sized preview. The rules for what a post is live in `docs/editorial-publishing-system.md` (sections Review, SEO rules, Author Session, Author Source, Edit policy) and the terms in `CONTEXT.md`. Read those two files before the first question. This skill says how to run the session.
 
-Built so far: a new **Review** (restaurant or bar), from story to the English and French preview and "publish", with photos dropped into the photo inbox (or given as file paths), and its Instagram Carousel right after. Picking a draft back up in a later conversation is built (Continue a draft), and so is editing a live Review (Edit a live post). Not built yet, so say so plainly if asked and do not improvise them: Date Spots, Chefs and Recipe Cards.
+Built so far: a new **Review** (restaurant or bar), from story to the English and French preview and "publish", with photos dropped into the photo inbox (or given as file paths), and its Instagram Carousel right after; a **Chef** page and a **Chef Recipe Card**, through the same steps (see "Chef pages and Recipe Cards" below). Picking a draft back up in a later conversation is built (Continue a draft), and so is editing a live Review (Edit a live post). Not built yet, so say so plainly if asked and do not improvise them: Date Spots, editing a live Chef page or Recipe Card.
 
 ## How to talk to the author
 
@@ -370,6 +370,58 @@ node scripts/post.mjs carousel {slug} make .author-session/{slug}-caption.txt --
 The old slides are replaced. Changes to the caption go through the same file and command. Tell the author it is updated, in the same folder.
 
 The Post Status document then shows the Carousel as made.
+
+## Chef pages and Recipe Cards
+
+A **Chef** page is an interview: the chef's answers are quotes. A **Chef Recipe Card** is the chef's recipe. Both carry someone else's words, so they are Author's Words with a narrower Allowed Edit: **spelling and punctuation only**. No grammar fix, no word added, dropped, swapped or reordered, no sentence cut, no quantity, unit or step changed, even to read better. Read "Chef" and "Chef Recipe Card" in the spec first. The steps are the Review's steps with these differences; whatever is not said here works the same (saving progress, the Author Source, the photo inbox, French, checks, preview, publish).
+
+**Which one.** "I interviewed the chef at Giwa" is a Chef page; "she gave me her recipe" is a Recipe Card. When the author has both, make the Chef page first, then the Recipe Card, each in its own line of work (step 1, each with its own slug). The slug of a Chef page is the chef's name (`slugify("Ana Lopez")`); of a Recipe Card, the recipe's name. Start the Author Source with `--type chef` or `--type recipe-card`:
+
+```
+node scripts/post.mjs source init {slug} --type chef
+```
+
+**The story** (step 2) is optional here: the author's own notes on the meeting (where, when, what the room was like), which feed the standfirst and the reported scene. Save them as `story` when given.
+
+**The chef's words, exactly as given.** Ask the author to paste or forward the chef's answers (or the recipe) as they received them, never retyped from memory. Save the whole text at once as an answer, unedited: `topic: "interview"` for a Chef, `topic: "recipe"` for a Recipe Card, `question`: "The chef's answers, as you received them" (or "The recipe, as the chef gave it"). If it came in French, save the French.
+
+**The gaps** (step 3): `node scripts/post.mjs source gaps {slug}` lists the same `required` and `offers` (there are no Good-for signals and no public facts to look up for these two):
+
+- Chef, required: `chef-name`, `role` (value `chef` or `bartender`), `venue` (the restaurant they are tied to: a published review, or just its name), `interview`.
+- Recipe Card, required: `title`, `chef-name`, `role`, `recipe-source` (who gave it, how and when: "Ana sent it by email on 3 December"), `recipe`, `servings` (as the chef said it).
+- Chef, Optional Sections, offered once: `portrait` (a photo of the chef), `standfirst` (the standfirst and the reported scene, which you draft from the author's notes), `the-venue` (round one, about their restaurant), `dinner-and-date` (the eight fixed questions), `at-home` (the closing question, "What would you make for a date night at home?", under which the Recipe Card is linked), `short-version` (the sidebar: cuisine, from, trained at, in kitchens since).
+- Recipe Card, Optional Sections: `photo`, `times` (active and total time), `equipment`, `chef-notes` (notes from the chef), `testing-notes` (the author's own notes from making it), `pair-it-with` (published reviews to pair it with).
+
+Ask for a section's answers only if the chef gave them; never write a question's answer from the author's notes.
+
+**Photos** (step 5): one photo at most, the portrait or the dish, chosen by the author. Use the inbox with that one photo as the hero; it goes to the chef or recipe folder on its own.
+
+**Author's Words** (step 6). Every chef answer, the pull quote, every ingredient line, every step, the chef's notes and the servings are the chef's words, and each needs its text saved under `authorsWords`, copied from what the author pasted (each answer's own text, not the whole interview):
+
+```json
+{ "authorsWords": [
+  { "field": "theVenue[0].answer", "text": "the chef's answer to the first round-one question, as given" },
+  { "field": "dinnerAndDate[0].answer", "text": "..." },
+  { "field": "atHome", "text": "..." },
+  { "field": "ingredientGroups", "text": "one ingredient per line, as given" },
+  { "field": "methodGroups", "text": "one step per line, as given" },
+  { "field": "contributorNotes", "text": "..." },
+  { "field": "serves", "text": "4" }
+] }
+```
+
+`field` is the path on the English page; a field like `ingredientGroups` covers every group under it. When the chef answered in French, add `"locale": "fr-CA"` and save the French: the French page then carries the chef's own words (spelling and punctuation only) and the English is the translation. The Source Check fails an answer, ingredient or step that is not the supplied text word for word, and one that leaves out a sentence, an ingredient or a step of it; every number on the page must be in what the author gave. When it fails, put the chef's words back as given, or ask the author.
+
+**The draft** (step 7). Read the contracts for every field: `src/content-contracts/extended-profile.mjs` (Chef, collection `src/content/extended-profiles.json`, `postType: "extended-profile"`, `interviewer: "Victor"`, `subject: { name, role, venue }`, `published`) and `src/content-contracts/contributor-recipe.mjs` (Recipe Card, `src/content/contributor-recipes.json`, `postType: "contributor-recipe"`, `recipeOrigin: "contributor-supplied"`, `contributor: { name, role, venueOrContext }`, `suppliedSource: { description, receivedOn }`, `published`). `post.mjs record` puts each in its own collection.
+
+- Chef: the questions are DMD's and are worded by you; round one (`theVenue`) and `dinnerAndDate` keep the chef's answers in the order the contract fixes (each `dinnerAndDate` item has its `key`). The `standfirst` (role, venue and the hook) and the `shortScene` are practical copy you draft from the author's notes; they may say nothing the Author Source does not hold. `title` is "In the kitchen with {Name}".
+- Links: when the chef's restaurant has a published review, set `companionDateSpot` to that review's id. When the chef has a Recipe Card, set `contributorRecipe` to its id in both languages (it sits under the `atHome` answer, so it needs that answer). Making a Recipe Card for a chef whose page is already live: add `contributorRecipe` to that chef page, in both languages, in the same line of work. The post check fails a chef page that misses either link.
+- Recipe Card: `ingredientGroups` and `methodGroups` hold the chef's lines exactly, quantities and units as given (never convert "1 cup" to "250 ml"); `serves` as the chef said it; `activeTime` and `totalTime` as ISO durations (`PT20M`), only from what was said. `originalContext` is practical copy you may draft from the author's notes; `dmdTestingNote` is the author's own observation, never a correction of the recipe.
+- Companion File (`.author-session/{slug}-companion.json`): only `locales.en` with `metaTitle` (46 characters or fewer: "{Name}, chef at {Venue}: Interview", "{Recipe}, by {Name}"), `metaDescription` (120 to 160) and `imageAlt` when there is a photo.
+
+**The French** (step 9) is the same sheet and apply. The question keys, links and times are copied, not translated. A Recipe Card's French keeps every quantity exactly and writes the measures the Quebec way: tasse (cup), c. à soupe (tablespoon), c. à thé (teaspoon); never cuillère à café or c. à s. The French checks fail a recipe line whose quantities differ from the English or whose measure is not written that way. The chef's answers are translated faithfully, never improved.
+
+**Checks, preview and publish** (steps 10 to 12) are the same commands. The Carousel (step 13) is made for Reviews only; skip it for these two. The preview opens the chef page (`/en/chefs/{slug}/`) or the recipe card (`/en/recipe-cards/{slug}/`), English and French.
 
 ## 14. Leaving the session
 

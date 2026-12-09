@@ -13,7 +13,7 @@ import { OCCASIONS, SPOT_TYPES, VERDICTS, isoDate, slug, text } from "./date-spo
 /** @template {z.ZodRawShape} T @param {T} shape */
 const object = (shape) => z.object(shape).strict();
 
-/** The post types an Author Session makes. Only `review` is built so far. */
+/** The post types an Author Session makes. */
 export const SOURCE_POST_TYPES = /** @type {const} */ (["review", "date-spot", "chef", "recipe-card"]);
 /** A Good-for answer: one of the three states, or `skip` when the author leaves the occasion out. */
 export const SIGNAL_VALUES = /** @type {const} */ (["ideal", "caveat", "not-for", "skip"]);
@@ -21,6 +21,11 @@ export const SIGNAL_VALUES = /** @type {const} */ (["ideal", "caveat", "not-for"
 export const REVIEW_OPTIONAL_SECTIONS = /** @type {const} */ ([
   "verdict-detail", "room", "meet-chef", "drinks", "what-to-order", "real-cost", "my-note", "make-a-night", "before-you-book",
 ]);
+/** The Optional Sections of a Chef page, offered once each. */
+export const CHEF_OPTIONAL_SECTIONS = /** @type {const} */ (["portrait", "standfirst", "the-venue", "dinner-and-date", "at-home", "short-version"]);
+/** The Optional Sections of a Chef Recipe Card, offered once each. */
+export const RECIPE_CARD_OPTIONAL_SECTIONS = /** @type {const} */ (["photo", "times", "equipment", "chef-notes", "testing-notes", "pair-it-with"]);
+const OFFERABLE = [...new Set([...REVIEW_OPTIONAL_SECTIONS, ...CHEF_OPTIONAL_SECTIONS, ...RECIPE_CARD_OPTIONAL_SECTIONS])];
 /** Public facts Claude looks up and the author confirms. */
 export const FACT_FIELDS = /** @type {const} */ (["address", "hours", "google-rating", "booking-url", "instagram", "website", "phone", "map-url"]);
 
@@ -30,6 +35,8 @@ const valued = {
   verdict: VERDICTS,
   payment: /** @type {const} */ (["paid", "hosted", "other"]),
   edit: /** @type {const} */ (["revisit", "correction"]),
+  // A Chef page or Recipe Card: chef or bartender.
+  role: /** @type {const} */ (["chef", "bartender"]),
 };
 
 /**
@@ -65,7 +72,7 @@ const answer = object({
   }
   if (entry.topic.startsWith("offer:")) {
     const section = entry.topic.slice("offer:".length);
-    if (!REVIEW_OPTIONAL_SECTIONS.includes(/** @type {never} */ (section))) issue(`unknown section "${section}": one of ${REVIEW_OPTIONAL_SECTIONS.join(", ")}`);
+    if (!OFFERABLE.includes(/** @type {never} */ (section))) issue(`unknown section "${section}": one of ${OFFERABLE.join(", ")}`);
     if (entry.value !== undefined && entry.value !== "skip") issue(`an offer's value is "skip" or left out`);
   }
 });
@@ -91,10 +98,13 @@ const photo = object({
 
 // Author's Words: each field on the page that is the author's own, with the
 // author's text it is built from (before the Allowed Edits). `field` is the
-// path in the English copy, such as `reportersNote.detail`.
+// path in the English copy, such as `reportersNote.detail` or, on a Chef
+// page, `dinnerAndDate[2].answer`. `locale: "fr-CA"` marks words given in
+// French (a chef who answered in French): the French page is traced instead.
 const authorsWords = object({
   date: isoDate,
-  field: z.string().regex(/^[A-Za-z]+(?:\.[A-Za-z]+)*$/),
+  field: z.string().regex(/^[A-Za-z]+(?:\[\d+\])?(?:\.[A-Za-z]+(?:\[\d+\])?)*$/),
+  locale: z.enum(["en", "fr-CA"]).optional(),
   text,
 });
 

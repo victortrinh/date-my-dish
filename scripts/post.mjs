@@ -62,7 +62,7 @@
 // JSON arguments are file paths, or "-" to read standard input, so nothing
 // depends on shell quoting (the author's machine runs Windows).
 //
-//   node scripts/post.mjs source init <slug> [--type review]
+//   node scripts/post.mjs source init <slug> [--type review|chef|recipe-card]
 //       Start the post's Author Source, sources/{slug}.json.
 //   node scripts/post.mjs source add <slug> <additions.json | ->
 //       Append to it: { "story": [...], "answers": [...], "facts": [...],
@@ -86,8 +86,10 @@
 //       photo list to the Author Source, empties the inbox and prints what
 //       the record declares (image, photos) with the alt text apart.
 //   node scripts/post.mjs record <record.json | ->
-//       Put a draft record into src/content/date-spots.json (replacing the
-//       record with the same id).
+//       Put a draft record into its collection, by its postType:
+//       src/content/date-spots.json, extended-profiles.json (a Chef page) or
+//       contributor-recipes.json (a Recipe Card), replacing the record with
+//       the same id.
 //   node scripts/post.mjs french <slug> sheet
 //       The English to translate into Quebec French, section by section
 //       (Companion File fields merged), and the EN meta fields for reference.
@@ -156,12 +158,25 @@ import { carouselMessage, captionProblems } from "./posts/carousel.mjs";
 import { postPhotos } from "./lib/pinterest-pins.mjs";
 import { hashtagsFor, planCarousel, renderCarousel, reviewUrls } from "./lib/instagram-carousel.mjs";
 import { applyEdit, editState } from "./posts/edit.mjs";
+import {
+  CONTRIBUTOR_TYPES, contributorGaps, contributorName, contributorRequestTitle, isContributorSource, kindOf,
+} from "./posts/contributors.mjs";
 
 const COLLECTION_PATHS = {
   spots: "src/content/date-spots.json",
   recipes: "src/content/contributor-recipes.json",
   profiles: "src/content/extended-profiles.json",
 };
+
+/** The collection a record goes in, by its post type. */
+const collectionOf = (record) => {
+  const kind = kindOf(record);
+  return kind ? CONTRIBUTOR_TYPES[kind].collection : "spots";
+};
+/** The collection and photo folder of an Author Source's post type. */
+const placeFor = (postType) => (isContributorSource(postType)
+  ? { collection: CONTRIBUTOR_TYPES[/** @type {"chef" | "recipe-card"} */ (postType)].collection, images: IMAGE_DIRS[/** @type {"chef" | "recipe-card"} */ (postType)] }
+  : { collection: "spots", images: IMAGE_DIRS.review });
 
 const args = process.argv.slice(2);
 const command = args[0];
@@ -200,7 +215,7 @@ function source() {
   if (action === "gaps") {
     const found = readAuthorSource(slug);
     if (!found) throw new Error(`sources/${slug}.json does not exist`);
-    return print(reviewGaps(found));
+    return print(isContributorSource(found.postType) ? contributorGaps(found) : reviewGaps(found));
   }
   throw new Error(`Unknown source action "${action}": init, add or gaps`);
 }
@@ -215,7 +230,7 @@ async function photo() {
   const [, slug, original] = args;
   const alt = option("alt");
   if (!slug || !original || !alt) throw new Error("Usage: photo <slug> <original> --alt <alt text> [--hero]");
-  const dir = IMAGE_DIRS.review;
+  const dir = placeFor(readAuthorSource(slug)?.postType).images;
   // Names already used by this post's photos stay taken.
   const taken = new Set(existsSync(dir) ? readdirSync(dir).filter((name) => name.startsWith(`${slug}-`)).map((name) => name.replace(/\.webp$/, "")) : []);
   const placed = await placePhoto({
@@ -230,15 +245,17 @@ async function inbox() {
   if (!action) return print(await listInbox());
   if (action !== "place" || !slug) throw new Error("Usage: inbox, or inbox place <slug> <plan.json | ->");
   // The Author Source must exist before anything is written or removed.
-  if (!readAuthorSource(slug)) throw new Error(`sources/${slug}.json does not exist; start it with "source init ${slug}"`);
-  const placed = await placeInbox({ slug, plan: readArgument(args[3]) });
+  const found = readAuthorSource(slug);
+  if (!found) throw new Error(`sources/${slug}.json does not exist; start it with "source init ${slug}"`);
+  const placed = await placeInbox({ slug, plan: readArgument(args[3]), imagesDir: placeFor(found.postType).images });
   addToAuthorSource(slug, { photos: placed.sourcePhotos }, { date: option("date") });
   print(placed);
 }
 
 function record() {
   const draft = readArgument(args[1]);
-  const path = COLLECTION_PATHS.spots;
+  // A Review or Date Spot, a Chef page or a Recipe Card: each has its collection.
+  const path = COLLECTION_PATHS[collectionOf(draft)];
   const { records, added } = upsertRecord(readJson(path, []), draft);
   writeFileSync(path, `${JSON.stringify(records, null, 2)}\n`);
   console.log(`${added ? "Added" : "Replaced"} ${draft.id} in ${path}.`);
@@ -459,8 +476,9 @@ function resume() {
   const found = readAuthorSource(slug);
   if (!found) throw new Error(`sources/${slug}.json does not exist on this branch`);
   if ("migrated" in found) throw new Error(`${slug} is a live post from before Author Sessions; edit it with "edit ${slug}"`);
-  const draft = readJson(COLLECTION_PATHS.spots, []).find((candidate) => candidate.id === slug) ?? null;
-  const dir = IMAGE_DIRS.review;
+  const place = placeFor(found.postType);
+  const draft = readJson(COLLECTION_PATHS[place.collection], []).find((candidate) => candidate.id === slug) ?? null;
+  const dir = place.images;
   // The record names its photos once it is written; before that, the files the photo step placed.
   const placedPhotos = draft
     ? [draft.image?.src, ...Object.values(draft.photos ?? {}).map((entry) => entry.src)].filter(Boolean)
@@ -528,18 +546,19 @@ function seoCheck() {
 
 /** The draft's record and Companion File, and the English with the Companion File merged. */
 function draftPost(slug) {
-  const record = readJson(COLLECTION_PATHS.spots, []).find((candidate) => candidate.id === slug);
-  if (!record) throw new Error(`${slug} has no record in ${COLLECTION_PATHS.spots} yet; write the draft first`);
+  const collection = /** @type {keyof typeof COLLECTION_PATHS} */ (Object.keys(COLLECTION_PATHS).find((key) => readJson(COLLECTION_PATHS[key], []).some((candidate) => candidate.id === slug)) ?? "spots");
+  const record = readJson(COLLECTION_PATHS[collection], []).find((candidate) => candidate.id === slug);
+  if (!record) throw new Error(`${slug} has no record in the collections yet; write the draft first`);
   const companionPath = join(DEFAULT_EDITORIAL_DIR, `${slug}.json`);
   const companionFile = readJson(companionPath, null);
   const merged = companionFile ? applyCompanion(record, companionFile) : record;
-  return { record, companionFile, companionPath, merged };
+  return { record, companionFile, companionPath, merged, collection, name: kindOf(record) ? contributorName(record) : record.name };
 }
 
 function french() {
   const [, slug, action, file] = args;
   if (!slug || !action) throw new Error("Usage: french <slug> <sheet|apply> [french.json | -]");
-  const { record, companionFile, companionPath, merged } = draftPost(slug);
+  const { record, companionFile, companionPath, merged, collection } = draftPost(slug);
   if (action === "sheet") return print(translationSheet(merged.locales.en));
   if (action !== "apply") throw new Error(`Unknown french action "${action}": sheet or apply`);
   const { fr, problems } = applyTranslation(merged.locales.en, readArgument(file));
@@ -560,11 +579,11 @@ function french() {
     const valid = companionSchema.safeParse(nextCompanion);
     if (!valid.success) throw new Error(`${companionPath}: ${valid.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ")}`);
   }
-  const { records } = upsertRecord(readJson(COLLECTION_PATHS.spots, []), nextRecord);
-  writeFileSync(COLLECTION_PATHS.spots, `${JSON.stringify(records, null, 2)}\n`);
+  const { records } = upsertRecord(readJson(COLLECTION_PATHS[collection], []), nextRecord);
+  writeFileSync(COLLECTION_PATHS[collection], `${JSON.stringify(records, null, 2)}\n`);
   if (nextCompanion) writeFileSync(companionPath, `${JSON.stringify(nextCompanion, null, 2)}\n`);
   const collections = mergedCollections();
-  const published = collections.spots.find((candidate) => candidate.id === slug);
+  const published = collections[collection].find((candidate) => candidate.id === slug);
   const checked = frenchCheck(published, { routes: contentRoutes(collections) });
   print({ written: true, problems: checked.problems, warnings: checked.warnings });
   if (checked.problems.length) process.exitCode = 1;
@@ -606,11 +625,11 @@ function edit() {
 function preview() {
   const [, slug] = args;
   if (!slug) throw new Error("Usage: preview <slug>");
-  const { merged } = draftPost(slug);
+  const { merged, name } = draftPost(slug);
   const urls = previewUrls(merged);
   const path = join(dirname(LAST_SESSION_FILE), `${slug}-preview.html`);
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, previewPage({ name: merged.name, ...urls }));
+  writeFileSync(path, previewPage({ name, ...urls }));
   print({ ...urls, sideBySide: pathToFileURL(resolve(path)).href });
 }
 
@@ -648,13 +667,13 @@ async function publish() {
     return;
   }
 
-  const { merged } = draftPost(slug);
+  const { merged, name } = draftPost(slug);
   const live = livePost(slug);
   // Only what makes a post: its Author Source, content, Companion File, photos
   // and Carousel, and the SEO suggestions an edit accepted.
   const postPaths = [DEFAULT_SOURCES_DIR, "src/content", "public/images", CAROUSEL_DIR, SUGGESTIONS_FILE].filter((path) => existsSync(path));
   execFileSync("git", ["add", "-A", "--", ...postPaths], { stdio: "ignore" });
-  if (git("diff", "--cached", "--name-only")) execFileSync("git", ["commit", "--quiet", "-m", `${merged.name}: ${live ? "edit " : ""}ready for review`], { stdio: "ignore" });
+  if (git("diff", "--cached", "--name-only")) execFileSync("git", ["commit", "--quiet", "-m", `${name}: ${live ? "edit " : ""}ready for review`], { stdio: "ignore" });
   execFileSync("git", ["push", "--quiet", "-u", "origin", branch], { stdio: "ignore" });
 
   const photos = [merged.image?.src, ...Object.values(merged.photos ?? {}).map((entry) => entry.src)].filter(Boolean);
@@ -671,7 +690,7 @@ async function publish() {
       const bodyFile = join(dirname(LAST_SESSION_FILE), `${slug}-request.md`);
       mkdirSync(dirname(bodyFile), { recursive: true });
       writeFileSync(bodyFile, body);
-      url = execFileSync("gh", ["pr", "create", "--base", "main", "--head", branch, "--title", `${live ? "Edit" : "Publish"} ${merged.name}, ${merged.neighbourhood}`, "--body-file", bodyFile], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim().split("\n").at(-1);
+      url = execFileSync("gh", ["pr", "create", "--base", "main", "--head", branch, "--title", kindOf(merged) && !live ? contributorRequestTitle(merged) : `${live ? "Edit" : "Publish"} ${kindOf(merged) ? contributorName(merged) : merged.name}, ${merged.neighbourhood}`, "--body-file", bodyFile], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim().split("\n").at(-1);
     } catch (error) {
       print({ ...report, sent: false, saved: true, error: String(/** @type {Error} */ (error).message).split("\n")[0], message: "The post is saved and sent, but the request for review could not be opened from this computer. Tell the site owner the post is ready." });
       process.exitCode = 1;
@@ -688,6 +707,7 @@ async function carousel() {
   const [, slug, action, file] = args;
   if (!slug || !["plan", "make"].includes(action)) throw new Error("Usage: carousel <slug> plan | make <caption.txt | -> [--cover <photo>] [--order <photo,photo>]");
   const { merged } = draftPost(slug);
+  if (kindOf(merged)) throw new Error(`${slug} is a chef page or recipe card; the Carousel is made for Reviews only`);
   const cover = option("cover");
   const order = option("order")?.split(",").map((key) => key.trim()).filter(Boolean);
   const slides = planCarousel(merged, { cover, order });

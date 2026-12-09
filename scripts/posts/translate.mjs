@@ -29,7 +29,9 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Locale-only fields that are not reader copy to translate: the meta fields
 // (written for the French page), notes to DMD (never copied) and a photo
 // credit (a name, copied as is).
-const OFF_SHEET = new Set([...META_KEYS, "sourceNotes", "factNotes", "imageCredit"]);
+// On a Chef page or Recipe Card, the question keys, the links and the
+// durations and difficulty are copied as they are.
+const OFF_SHEET = new Set([...META_KEYS, "sourceNotes", "factNotes", "imageCredit", "key", "contributorRecipe", "pairItWith", "activeTime", "totalTime", "difficulty"]);
 const NOT_COPIED = new Set(["sourceNotes", "factNotes"]);
 
 const isTranslated = (key) => !STRUCTURAL_KEYS.has(key) && !OFF_SHEET.has(key);
