@@ -1,0 +1,72 @@
+{
+  "dateRange": {
+    "start": "2026-09-25",
+    "end": "2026-10-02"
+  },
+  "neighbourhoods": {
+    "old-montreal": [
+      {
+        "query": "4 people",
+        "impressions": 1,
+        "clicks": 0
+      },
+      {
+        "query": "uncle lee kao montreal",
+        "impressions": 1,
+        "clicks": 0
+      }
+    ],
+    "ville-emard": [
+      {
+        "query": "bomba schnitzel",
+        "impressions": 7,
+        "clicks": 0
+      }
+    ],
+    "villeray": [
+      {
+        "query": "what is the price point",
+        "impressions": 1,
+        "clicks": 0
+      }
+    ]
+  },
+  "cuisines": {
+    "bbq": [
+      {
+        "query": "bomba schnitzel",
+        "impressions": 7,
+        "clicks": 0
+      },
+      {
+        "query": "4 people",
+        "impressions": 1,
+        "clicks": 0
+      },
+      {
+        "query": "uncle lee kao montreal",
+        "impressions": 1,
+        "clicks": 0
+      }
+    ],
+    "chinese": [
+      {
+        "query": "4 people",
+        "impressions": 1,
+        "clicks": 0
+      },
+      {
+        "query": "uncle lee kao montreal",
+        "impressions": 1,
+        "clicks": 0
+      }
+    ],
+    "italian": [
+      {
+        "query": "what is the price point",
+        "impressions": 1,
+        "clicks": 0
+      }
+    ]
+  }
+}

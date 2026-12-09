@@ -50,6 +50,12 @@ jobs:
           GSC_SERVICE_ACCOUNT_KEY: ${{ secrets.GSC_SERVICE_ACCOUNT_KEY }}
           SITE_URL: 'sc-domain:datemydish.com'
 
+      - name: Write the interview's query lists
+        # Per-neighbourhood and per-cuisine queries for the Author Session
+        # (data/seo/query-lists.json). Without GSC data the old lists stay.
+        run: node scripts/seo/query-lists.mjs write
+        continue-on-error: true
+
       - name: Fetch SERP rankings
         run: node scripts/seo/fetch-serp-rankings.mjs
         continue-on-error: true

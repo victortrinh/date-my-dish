@@ -103,7 +103,7 @@ Claude drafts every post under a fixed order. When two levels pull against each 
 3. **SEO and AI-SEO.** An opening sentence that names the venue, neighbourhood, cuisine and chef and answers whether it is worth it and for whom; H2s phrased as questions and answered in their first sentence; named entities (chef, dishes, neighbourhood, price) stated plainly; meta fields and internal links within the rules below. SEO outranks voice: a line of the author's that buries the answer is moved lower in its section, never cut.
 4. **Voice and style.** DMD's Editorial Voice in practical copy and the author's own voice in Author's Words. Voice decides only what the levels above leave open.
 
-Keyword input comes from the per-neighbourhood and per-cuisine query data the Monday ranking job writes into `data/seo/`. Missing data is not an error: the post is drafted without it.
+Keyword input comes from the per-neighbourhood and per-cuisine query data the Monday ranking job writes into `data/seo/query-lists.json` (`scripts/seo/query-lists.mjs`), built from the week's Search Console queries: a query counts for a neighbourhood or cuisine when it names it or brought readers to a post in it; branded queries and queries naming a published venue are left out. Once the venue's neighbourhood and cuisine are known, the Author Session reads the lists for them and uses them only to choose which gaps to ask about first and how to word the question H2s. A query is never a claim: nothing it says goes on the page unless the author said it. Missing data is not an error and is not mentioned to the author: the post is drafted without it.
 
 ### Rules
 
