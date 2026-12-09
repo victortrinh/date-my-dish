@@ -26,7 +26,8 @@ jobs:
           github.event.pull_request.head.repo.full_name == github.repository && (
             startsWith(github.event.pull_request.head.ref, 'chore/social-log-pin-rotation-') ||
             startsWith(github.event.pull_request.head.ref, 'chore/lighthouse-results-') ||
-            startsWith(github.event.pull_request.head.ref, 'chore/seo-ranking-')
+            startsWith(github.event.pull_request.head.ref, 'chore/seo-ranking-') ||
+            startsWith(github.event.pull_request.head.ref, 'chore/post-status-')
           )
         )
       )
@@ -39,6 +40,7 @@ jobs:
             chore/social-log-pin-rotation-*) ALLOWED='^data/social-posts-log\.json$' ;;
             chore/lighthouse-results-*)      ALLOWED='^data/lighthouse/' ;;
             chore/seo-ranking-*)             ALLOWED='^data/seo/' ;;
+            chore/post-status-*)             ALLOWED='^POST-STATUS\.md$' ;;
           esac
           FILES=$(gh pr diff "$PR_NUMBER" --name-only --repo "$GITHUB_REPOSITORY")
           OUTSIDE=$(printf '%s\n' "$FILES" | grep -Ev "$ALLOWED" || true)
