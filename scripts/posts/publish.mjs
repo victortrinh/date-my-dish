@@ -189,16 +189,23 @@ ${frame("Français", fr)}
  *   sourcePath: string,
  *   photos: string[],
  *   checks: string[],
+ *   edit?: { kind: string, request: string, checked: string | null },
  *   site?: string,
- * }} input `record` with its Companion File merged
+ * }} input `record` with its Companion File merged; `edit` when the post is
+ *   already live
  */
-export function pullRequestBody({ record, sourcePath, photos, checks, site = "https://datemydish.com" }) {
+export function pullRequestBody({ record, sourcePath, photos, checks, edit = undefined, site = "https://datemydish.com" }) {
   const en = dateSpotDetailPath(/** @type {any} */ (record), "en");
   const fr = dateSpotDetailPath(/** @type {any} */ (record), "fr");
   const verdict = { favourite: "A favourite", conditional: "Depends on the night", pass: "Not our first pick" }[record.reviewVerdict] ?? record.reviewVerdict;
   return `## ${record.name}, ${record.neighbourhood}
 
-A new ${record.spotType === "bar" ? "bar" : "restaurant"} review from an Author Session. **Merging this publishes it**, and queues its Pinterest pins as usual.
+${edit
+    ? `An edit to a live ${record.spotType === "bar" ? "bar" : "restaurant"} review, from an Author Session. **Merging this publishes the change.**
+
+- The author ${edit.kind === "revisit" ? "went back: the Checked date moves" : "is correcting a mistake: the Checked date does not move"} (Checked: ${edit.checked ?? "the publish date"}).
+- What the author asked: "${edit.request}"`
+    : `A new ${record.spotType === "bar" ? "bar" : "restaurant"} review from an Author Session. **Merging this publishes it**, and queues its Pinterest pins as usual.`}
 
 - English: \`${en}\` (live at ${site}${en} once merged)
 - French: \`${fr}\`

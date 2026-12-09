@@ -95,13 +95,13 @@ test("a Google line becomes a dated snapshot, never a guess", () => {
 });
 
 
-test("a newer Google snapshot is appended and moves Checked; earlier lines stay", () => {
+test("a newer Google snapshot is appended, earlier lines stay, and Checked does not move", () => {
   const first = { average: 4.7, count: 1000, asOf: "2026-06-01" };
   const next = { average: 4.8, count: 1128, asOf: "2026-10-13" };
   const { companion, added } = mergeCompanion({ id: "x", lastChecked: "2026-06-01", googleReviews: [first] }, { id: "x", googleReviews: [next] });
   assert.deepEqual(companion.googleReviews, [first, next]);
-  assert.equal(companion.lastChecked, "2026-10-13");
-  assert.deepEqual(added, ["googleReviews", "lastChecked"]);
+  assert.equal(companion.lastChecked, "2026-06-01");
+  assert.deepEqual(added, ["googleReviews"]);
   const same = mergeCompanion({ id: "x", lastChecked: "2026-10-13", googleReviews: [first, next] }, { id: "x", googleReviews: [next] });
   assert.deepEqual(same.added, []);
 });

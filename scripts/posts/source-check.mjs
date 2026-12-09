@@ -43,7 +43,8 @@ function allStrings(value) {
  * @returns {string[]}
  */
 export function sourceCorpus(source) {
-  if ("migrated" in source) return allStrings(source);
+  // The questions Claude asked in an edit are not the author's words.
+  if ("migrated" in source) return allStrings({ ...source, answers: (source.answers ?? []).map(({ question: _question, ...rest }) => rest) });
   return [
     ...(source.story ?? []).map((entry) => entry.text),
     ...(source.answers ?? []).flatMap((entry) => [entry.answer, entry.value ?? ""]),

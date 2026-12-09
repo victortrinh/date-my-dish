@@ -29,6 +29,7 @@ const valued = {
   "spot-type": SPOT_TYPES,
   verdict: VERDICTS,
   payment: /** @type {const} */ (["paid", "hosted", "other"]),
+  edit: /** @type {const} */ (["revisit", "correction"]),
 };
 
 /**
@@ -36,6 +37,10 @@ const valued = {
  * - `name`, `neighbourhood`, `cuisine`, `price-per-person`, `visit-date`,
  *   `verdict-reason` (the wording the author accepted): free answers
  * - `spot-type`, `verdict`, `payment`: the answer plus its `value`
+ * - `edit`: an edit to a live post, asked "Did you go back, or is this a
+ *   correction?"; `value` `revisit` (the Checked date moves) or
+ *   `correction` (it does not). The answer holds what the author asked
+ *   to change, in their words.
  * - `signal:{occasion}`: one Good-for row, `value` one of SIGNAL_VALUES
  * - `offer:{section}`: an Optional Section offered once; `value: "skip"`
  *   when the author declined it
@@ -105,11 +110,20 @@ export const authorSourceSchema = object({
   authorsWords: z.array(authorsWords),
 });
 
-/** A source converted once from the retired Notion snapshots. */
+/**
+ * A source converted once from the retired Notion snapshots. Its converted
+ * text stays as it is; an edit appends to the same five lists a new source
+ * has, created on the first edit.
+ */
 export const migratedSourceSchema = z.object({
   slug,
   records: z.array(slug).min(1),
   migrated: z.object({ from: z.string() }).passthrough(),
+  story: authorSourceSchema.shape.story.optional(),
+  answers: authorSourceSchema.shape.answers.optional(),
+  facts: authorSourceSchema.shape.facts.optional(),
+  photos: z.unknown().optional(),
+  authorsWords: authorSourceSchema.shape.authorsWords.optional(),
 }).passthrough();
 
 /** @typedef {z.infer<typeof authorSourceSchema>} AuthorSource */

@@ -13,6 +13,7 @@ import {
 } from "../../src/content-contracts/author-source.mjs";
 import { OCCASIONS } from "../../src/content-contracts/date-spot.mjs";
 import { FAVOURITE_SHARE_TARGET } from "../../src/content-contracts/cross-references.mjs";
+import { z } from "astro/zod";
 
 export const DEFAULT_SOURCES_DIR = "sources";
 
@@ -43,7 +44,7 @@ export function newAuthorSource(slug, postType = "review") {
 export function appendToSource(source, additions, date) {
   const unknown = Object.keys(additions).filter((key) => !SOURCE_LISTS.includes(/** @type {never} */ (key)));
   if (unknown.length) throw new Error(`Unknown list ${unknown.map((key) => `"${key}"`).join(", ")}: an Author Source holds ${SOURCE_LISTS.join(", ")}`);
-  if ("migrated" in source) throw new Error(`${source.slug} was migrated from Notion; editing a live post is not built yet`);
+  if ("migrated" in source) return appendToMigrated(source, additions, date);
   const next = structuredClone(source);
   for (const [list, entries] of Object.entries(additions)) {
     if (!Array.isArray(entries)) throw new Error(`"${list}" must be a list`);
@@ -54,6 +55,28 @@ export function appendToSource(source, additions, date) {
     throw new Error(result.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; "));
   }
   return result.data;
+}
+
+/**
+ * An edit to a post migrated from Notion: its converted text stays as it
+ * is, and the new entries go into the same lists a new source has (made on
+ * the first edit), each checked against the new source's entry shape.
+ * @param {Record<string, any>} source
+ * @param {Record<string, any[]>} additions
+ * @param {string} date
+ */
+function appendToMigrated(source, additions, date) {
+  const next = structuredClone(source);
+  const issues = [];
+  for (const [list, entries] of Object.entries(additions)) {
+    if (!Array.isArray(entries)) throw new Error(`"${list}" must be a list`);
+    const dated = entries.map((entry) => ({ date, ...entry }));
+    const result = z.array(authorSourceSchema.shape[/** @type {typeof SOURCE_LISTS[number]} */ (list)].element).safeParse(dated);
+    if (!result.success) issues.push(...result.error.issues.map((issue) => `${list}.${issue.path.join(".")}: ${issue.message}`));
+    else next[list] = [...(next[list] ?? []), ...result.data];
+  }
+  if (issues.length) throw new Error(issues.join("; "));
+  return next;
 }
 
 /**
@@ -153,12 +176,13 @@ export function checkAuthorJudgment(record, source) {
 export function checkSourceAppendOnly(source, previous) {
   if (!previous) return [];
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  if ("migrated" in previous) {
-    return ["migrated", "metadata", "sections"].filter((key) => !same(previous[key], source[key]))
-      .map((key) => `sources/${source.slug}.json: the migrated "${key}" was changed. An Author Source is only ever appended to.`);
-  }
-  return SOURCE_LISTS.filter((list) => !(previous[list] ?? []).every((entry, index) => same(entry, source[list]?.[index])))
+  const lists = SOURCE_LISTS.filter((list) => !(previous[list] ?? []).every((entry, index) => same(entry, source[list]?.[index])))
     .map((list) => `sources/${source.slug}.json: an entry in "${list}" was edited or removed. An Author Source is only ever appended to.`);
+  if ("migrated" in previous) {
+    return [...["migrated", "metadata", "sections"].filter((key) => !same(previous[key], source[key]))
+      .map((key) => `sources/${source.slug}.json: the migrated "${key}" was changed. An Author Source is only ever appended to.`), ...lists];
+  }
+  return lists;
 }
 
 /**

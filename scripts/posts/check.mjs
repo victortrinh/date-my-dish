@@ -5,10 +5,13 @@
 // same as they are on its base, it returns every problem. `post.mjs check`
 // calls it in the pre-build step and in the PR check (adding the photo
 // budgets, which read the files), and the contract tests call it directly.
+// On a pull request, an edit to a live post is held to the edit rules
+// (edit.mjs): the Checked date moves only when the author went back.
 
 import { checkAuthorJudgment, checkSourceAppendOnly } from "./author-source.mjs";
 import { contentRoutes, frenchCheck } from "./french.mjs";
 import { publishGate } from "./gate.mjs";
+import { checkEdit } from "./edit.mjs";
 import { sourceCheck } from "./source-check.mjs";
 
 /**
@@ -46,6 +49,7 @@ export function postCheck({ collections, sources, base }) {
       problems.push(...checkAuthorJudgment(post, found));
       const before = base ? (base.collections.spots ?? []).find((candidate) => candidate.id === post.id) ?? null : null;
       problems.push(...sourceCheck(post, found, { base: Boolean(base), before }));
+      if (base) problems.push(...checkEdit(post, before, found, base.sources.get(found.slug)));
     }
   }
   if (base) {

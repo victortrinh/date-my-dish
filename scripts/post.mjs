@@ -100,6 +100,18 @@
 //   node scripts/post.mjs preview <slug>
 //       Write .author-session/{slug}-preview.html, the English and French
 //       pages side by side at phone width on the local site.
+//   node scripts/post.mjs edit <slug>
+//       Before an edit to a live post, run on its own branch: where the post
+//       stands on origin's main (Checked date, Verdict, Good-for states,
+//       Google and update lines, the last edit) and the SEO suggestions
+//       waiting on it.
+//   node scripts/post.mjs edit <slug> apply <changes.json | ->
+//       Make one edit: { "record": { path: value }, "companion": { path:
+//       value }, "googleReview": "4.7 · 240 reviews, 9 December 2026",
+//       "update": { "en", "fr-CA" } }. Only the fields named change (null
+//       removes one); a Google line and an update line are appended. Needs
+//       today's "edit" answer in the Author Source: a revisit moves the
+//       Checked date to today, a correction leaves it.
 //   node scripts/post.mjs publish <slug> [--send]
 //       Run every check (validators, post check against origin's main, then
 //       the build and its validators) and print each problem in plain words
@@ -143,6 +155,7 @@ import { contentRoutes, frenchCheck } from "./posts/french.mjs";
 import { carouselMessage, captionProblems } from "./posts/carousel.mjs";
 import { postPhotos } from "./lib/pinterest-pins.mjs";
 import { hashtagsFor, planCarousel, renderCarousel, reviewUrls } from "./lib/instagram-carousel.mjs";
+import { applyEdit, editState } from "./posts/edit.mjs";
 
 const COLLECTION_PATHS = {
   spots: "src/content/date-spots.json",
@@ -181,7 +194,8 @@ function source() {
   if (action === "init") return print(initAuthorSource(slug, /** @type {any} */ (option("type") ?? "review")));
   if (action === "add") {
     const next = addToAuthorSource(slug, readArgument(args[3]), { date: option("date") });
-    return console.log(`Saved sources/${slug}.json (${next.story.length} story, ${next.answers.length} answers, ${next.facts.length} facts, ${next.photos.length} photos).`);
+    const count = (list) => (next[list] ?? []).length;
+    return console.log(`Saved sources/${slug}.json (${count("story")} story, ${count("answers")} answers, ${count("facts")} facts, ${count("photos")} photos).`);
   }
   if (action === "gaps") {
     const found = readAuthorSource(slug);
@@ -444,7 +458,7 @@ function resume() {
   if (!slug) throw new Error("Usage: resume <slug>");
   const found = readAuthorSource(slug);
   if (!found) throw new Error(`sources/${slug}.json does not exist on this branch`);
-  if ("migrated" in found) throw new Error(`${slug} is a live post from before Author Sessions; editing a live post is not built yet`);
+  if ("migrated" in found) throw new Error(`${slug} is a live post from before Author Sessions; edit it with "edit ${slug}"`);
   const draft = readJson(COLLECTION_PATHS.spots, []).find((candidate) => candidate.id === slug) ?? null;
   const dir = IMAGE_DIRS.review;
   // The record names its photos once it is written; before that, the files the photo step placed.
@@ -556,6 +570,39 @@ function french() {
   if (checked.problems.length) process.exitCode = 1;
 }
 
+/** The live post on origin's main (or this checkout when origin is unknown). */
+function livePost(slug) {
+  let ref = ORIGIN_MAIN;
+  try {
+    git("rev-parse", "--verify", ORIGIN_MAIN);
+  } catch {
+    ref = "HEAD";
+  }
+  return collectionsAtRef(ref).spots.find((candidate) => candidate.id === slug) ?? null;
+}
+
+function edit() {
+  const [, slug, action, file] = args;
+  if (!slug) throw new Error("Usage: edit <slug> [apply <changes.json | ->]");
+  const found = readAuthorSource(slug);
+  if (!found) throw new Error(`sources/${slug}.json does not exist`);
+  const live = livePost(slug);
+  if (!live) throw new Error(`${slug} is not live; continue its draft with "resume ${slug}"`);
+  if (!action) {
+    const store = readJson(SUGGESTIONS_FILE, emptyStore());
+    const waiting = waitingByPost(store, { answered: readJson(LAST_SESSION_FILE, null)?.answered ?? [] }).find((post) => post.slug === slug);
+    print({ ...editState(live, found), branch: `${POST_BRANCH_PREFIX}${slug}`, suggestions: waiting?.suggestions ?? [] });
+    return;
+  }
+  if (action !== "apply") throw new Error(`Unknown edit action "${action}": apply`);
+  const { record, companionFile, companionPath } = draftPost(slug);
+  const result = applyEdit({ record, companion: companionFile, source: found, changes: readArgument(file), today: localToday() });
+  const { records } = upsertRecord(readJson(COLLECTION_PATHS.spots, []), result.record);
+  writeFileSync(COLLECTION_PATHS.spots, `${JSON.stringify(records, null, 2)}\n`);
+  writeFileSync(companionPath, `${JSON.stringify(result.companion, null, 2)}\n`);
+  print({ kind: result.kind, checked: result.checked, changed: result.changed });
+}
+
 function preview() {
   const [, slug] = args;
   if (!slug) throw new Error("Usage: preview <slug>");
@@ -602,14 +649,20 @@ async function publish() {
   }
 
   const { merged } = draftPost(slug);
-  // Only what makes a post: its Author Source, content, Companion File, photos and Carousel.
-  const postPaths = [DEFAULT_SOURCES_DIR, "src/content", "public/images", CAROUSEL_DIR].filter((path) => existsSync(path));
+  const live = livePost(slug);
+  // Only what makes a post: its Author Source, content, Companion File, photos
+  // and Carousel, and the SEO suggestions an edit accepted.
+  const postPaths = [DEFAULT_SOURCES_DIR, "src/content", "public/images", CAROUSEL_DIR, SUGGESTIONS_FILE].filter((path) => existsSync(path));
   execFileSync("git", ["add", "-A", "--", ...postPaths], { stdio: "ignore" });
-  if (git("diff", "--cached", "--name-only")) execFileSync("git", ["commit", "--quiet", "-m", `${merged.name}: ready for review`], { stdio: "ignore" });
+  if (git("diff", "--cached", "--name-only")) execFileSync("git", ["commit", "--quiet", "-m", `${merged.name}: ${live ? "edit " : ""}ready for review`], { stdio: "ignore" });
   execFileSync("git", ["push", "--quiet", "-u", "origin", branch], { stdio: "ignore" });
 
   const photos = [merged.image?.src, ...Object.values(merged.photos ?? {}).map((entry) => entry.src)].filter(Boolean);
-  const body = pullRequestBody({ record: merged, sourcePath: `${DEFAULT_SOURCES_DIR}/${slug}.json`, photos, checks: report.lines.filter((line) => line.startsWith("Checked")) });
+  const edits = live ? (readAuthorSource(slug)?.answers ?? []).filter((entry) => entry.topic === "edit") : [];
+  const body = pullRequestBody({
+    record: merged, sourcePath: `${DEFAULT_SOURCES_DIR}/${slug}.json`, photos, checks: report.lines.filter((line) => line.startsWith("Checked")),
+    edit: live ? { kind: edits.at(-1)?.value ?? "correction", request: edits.at(-1)?.answer ?? "", checked: merged.freshness?.lastChecked ?? null } : undefined,
+  });
   let url = null;
   try {
     url = JSON.parse(execFileSync("gh", ["pr", "view", branch, "--json", "url"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })).url;
@@ -618,14 +671,17 @@ async function publish() {
       const bodyFile = join(dirname(LAST_SESSION_FILE), `${slug}-request.md`);
       mkdirSync(dirname(bodyFile), { recursive: true });
       writeFileSync(bodyFile, body);
-      url = execFileSync("gh", ["pr", "create", "--base", "main", "--head", branch, "--title", `Publish ${merged.name}, ${merged.neighbourhood}`, "--body-file", bodyFile], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim().split("\n").at(-1);
+      url = execFileSync("gh", ["pr", "create", "--base", "main", "--head", branch, "--title", `${live ? "Edit" : "Publish"} ${merged.name}, ${merged.neighbourhood}`, "--body-file", bodyFile], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim().split("\n").at(-1);
     } catch (error) {
       print({ ...report, sent: false, saved: true, error: String(/** @type {Error} */ (error).message).split("\n")[0], message: "The post is saved and sent, but the request for review could not be opened from this computer. Tell the site owner the post is ready." });
       process.exitCode = 1;
       return;
     }
   }
-  print({ ...report, sent: true, url, message: "Your post is waiting for review. It goes live once the site owner approves the French and accepts it." });
+  const message = live
+    ? "Your change is waiting for review. The post stays as it is until the site owner accepts it."
+    : "Your post is waiting for review. It goes live once the site owner approves the French and accepts it.";
+  print({ ...report, sent: true, url, message });
 }
 
 async function carousel() {
@@ -676,7 +732,7 @@ async function carousel() {
 
 const commands = {
   check, companion, source, favourites, photo, inbox, record, status, "session-start": sessionStartCommand, resume, suggestions, "seo-check": seoCheck,
-  french, preview, publish, carousel,
+  french, preview, publish, carousel, edit,
 };
 if (!Object.hasOwn(commands, command)) {
   console.error(`Usage: node scripts/post.mjs <${Object.keys(commands).join("|")}> [options]. See the header of this file.`);

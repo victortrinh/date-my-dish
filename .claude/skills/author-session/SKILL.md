@@ -1,13 +1,13 @@
 ---
 name: author-session
-description: Make a Date My Dish post with the author, from their story to a preview of the page. Use whenever the author says, in any words, that they want to make or write a post or review ("make a new post", "I want to write about a place", "new review"), or starts telling a visit ("I went to a restaurant last night", "we had dinner at Giwa on Friday"). Also started by /new-post. No command is needed.
+description: Make a Date My Dish post with the author, from their story to a preview of the page. Use whenever the author says, in any words, that they want to make or write a post or review ("make a new post", "I want to write about a place", "new review"), or starts telling a visit ("I went to a restaurant last night", "we had dinner at Giwa on Friday"). Also whenever the author asks to change a published post ("fix the price on Giwa", "Moccione changed its hours", "I went back to Othym"). Also started by /new-post and /edit-post. No command is needed.
 ---
 
 # Author Session
 
 The author is not technical. They tell you about a visit; you turn it into a Date My Dish Review they can see on a phone-sized preview. The rules for what a post is live in `docs/editorial-publishing-system.md` (sections Review, SEO rules, Author Session, Author Source, Edit policy) and the terms in `CONTEXT.md`. Read those two files before the first question. This skill says how to run the session.
 
-Built so far: a new **Review** (restaurant or bar), from story to the English and French preview and "publish", with photos dropped into the photo inbox (or given as file paths), and its Instagram Carousel right after. Picking a draft back up in a later conversation is built (Continue a draft). Not built yet, so say so plainly if asked and do not improvise them: Date Spots, Chefs and Recipe Cards, editing a live post.
+Built so far: a new **Review** (restaurant or bar), from story to the English and French preview and "publish", with photos dropped into the photo inbox (or given as file paths), and its Instagram Carousel right after. Picking a draft back up in a later conversation is built (Continue a draft), and so is editing a live Review (Edit a live post). Not built yet, so say so plainly if asked and do not improvise them: Date Spots, Chefs and Recipe Cards.
 
 ## How to talk to the author
 
@@ -43,7 +43,7 @@ The switch brings back everything saved: the Author Source, the photos already p
 - `photos`: how many the author gave, whether the hero is chosen, and the files already in the post. The author's originals are not needed again once `placed` lists them.
 - `next`: the step to continue from: `story` (step 2), `gaps` (3), `facts` (4), `photos` (5), `authors-words` (6), `draft` (7 and 8), `french` (9), `checks` (10 to 12).
 
-Tell the author in one or two plain sentences where the post stands ("We have your story, the Verdict and the photos; I still need the address and a few Good-for answers"), then continue from `next`. A live post from before Author Sessions cannot be continued this way yet: editing a live post is not built.
+Tell the author in one or two plain sentences where the post stands ("We have your story, the Verdict and the photos; I still need the address and a few Good-for answers"), then continue from `next`. A live post is not a draft: a change to it is an edit (Edit a live post).
 
 ## SEO suggestions
 
@@ -59,9 +59,59 @@ node scripts/post.mjs suggestions list {slug}
 Show them one at a time, in plain words: the text as it is now (`quote`), what is proposed (`proposal`) and why (`why`). Never show the `id` or `field`. Ask "Keep it as it is, or change it?" and respect the answer; never argue for a suggestion.
 
 - **Refused.** Run `node scripts/post.mjs suggestions refuse {id}`. It will not come back. When the author has answered them all, send the refusals on their own, quietly: `git switch -c seo-answers/{today}`, `git add data/seo-suggestions.json`, `git commit -m "SEO suggestions: the author's answers"`, `git push -u origin HEAD`, then `gh pr create --fill` if `gh` answers (if it does not, the pushed line is enough: the repo owner sees it). Switch back to `main`. Tell the author "Done, I won't suggest that again."
-- **Accepted.** It is an edit to a live post, as if the author had asked for it. If it adds a claim (a price, a dish, a fact), the author must confirm it in their own words first: ask, and save the answer in the Author Source before it goes on the page. Then, on that post's edit, run `node scripts/post.mjs suggestions accept {id}`, so the suggestion leaves the list with the edit. Editing a live post is not built yet: until it is, tell the author "Noted, I'll make that change once editing published posts is ready", do not run `accept`, and the suggestion stays waiting for a later session.
+- **Accepted.** It is an edit to a live post, as if the author had asked for it: make it with Edit a live post below. If it adds a claim (a price, a dish, a fact), the author must confirm it in their own words first: ask, and save the answer in the Author Source before it goes on the page. On that post's edit line of work, run `node scripts/post.mjs suggestions accept {id}`, so the suggestion leaves the list with the edit and the acceptance is sent with it. Several accepted suggestions on one post go in one edit.
 
 The author can also say "not now": leave the rest waiting; they come back at the next session.
+
+## Edit a live post
+
+When the author asks to change a published post, in any words ("fix the price on Giwa", "Moccione is closed on Mondays now", "I went back to Othym and it was better"), or accepts an SEO suggestion, it is an edit. Find the post's slug (the Post Status lists the live posts; `slugify` the name). Quietly, save anything unsaved first, then start the edit's own line of work:
+
+```
+git fetch origin
+git switch main
+git pull --ff-only
+git switch -c post/{slug}
+node scripts/post.mjs edit {slug}
+```
+
+If `post/{slug}` already exists, an edit is waiting: `git switch post/{slug}` instead and carry on with it. `edit` prints where the live post stands: the Checked date (`checked`), the Verdict, the Good-for states, the Google lines, the update lines, the last edit and the SEO suggestions waiting on it. While the edit is unsent, the post shows as Changes pending.
+
+**Ask one question, every time**, before changing anything: "Did you go back, or is this a correction?" Save the answer with the author's request in their words:
+
+```json
+{ "answers": [{ "topic": "edit", "question": "Did you go back, or is this a correction?", "answer": "I went back on Saturday, the price is $95 now", "value": "revisit" }] }
+```
+
+```
+node scripts/post.mjs source add {slug} .author-session/{slug}-edit.json
+```
+
+`value` is `revisit` when the author went back to the venue (the Checked date moves to today) and `correction` when they are fixing a mistake, a typo or something they misremembered (the Checked date does not move). Never guess it.
+
+Save every new claim before it goes on the page, as in a new post: a new price, dish or opinion is an answer in the author's words (the questions you ask never count); a new public fact is looked up and confirmed (step 4). A changed Verdict or Good-for state is always asked, never guessed, and saved with its topic (`verdict`, `signal:{occasion}`). Author's Words change only with the Allowed Edits, or when the author says them again (save the new text in `authorsWords`).
+
+Then make the change, and only that change. Write the fields that change, English and French together, to `.author-session/{slug}-change.json`:
+
+```json
+{
+  "record": { "locales.en.essentials.cost": "~$95", "locales.fr-CA.essentials.cost": "~95 $" },
+  "companion": { "reviewVerdict": "pass", "locales.en.goodFor[2].assessment": "caveat" },
+  "googleReview": "4.7 · 240 reviews, 9 December 2026",
+  "update": { "en": "Revisited in December 2026: the verdict moved to Not our first pick.", "fr-CA": "Revisité en décembre 2026 : le verdict passe à Pas notre premier choix." }
+}
+```
+
+```
+node scripts/post.mjs edit {slug} apply .author-session/{slug}-change.json
+```
+
+- `record` and `companion` name each field by its path and give its new value (`null` removes it). The prose is in the record; the Verdict, Good-for rows, booking link, Instagram, meta fields and alt text are in the Companion File (`src/content/editorial/{slug}.json`). Nothing else in either file changes.
+- `googleReview`: a new Google line, read and confirmed by the author (save it as a `google-rating` fact too). It is added after the earlier lines, which never change. Reading Google again is not a revisit.
+- `update`: required, in both languages, when the Verdict changes or a Good-for row changes or is removed (a row added for an occasion that had none needs none). It is dated today and says what changed, in practical copy.
+- The Checked date, earlier Google lines, earlier update lines and the page's address are never given: `apply` refuses them.
+
+It prints what changed and the Checked date before and after. Then check, preview and publish as for a new post (steps 10 to 12; an edit makes no new Carousel unless the author asks for one): "publish" sends the edit for review, and the post on the site stays as it is until the site owner accepts it. The checks refuse a Checked date that moved on a correction, a changed Verdict or signal without an update line, a Google line edited or dropped, an Author Source entry changed, and anything new on the page (a price, a dish, a sentence of My note) that is not in what the author said. On a post from before Author Sessions only what the edit adds is checked. Tell the author what changed, in plain words, and that it is waiting for review.
 
 ## 1. Set up, quietly
 
@@ -284,7 +334,7 @@ Each problem has a `line` (for you) and a `plain` sentence (for the author). Whe
 node scripts/post.mjs publish {slug} --send
 ```
 
-checks again, saves the post, sends it and opens the request for the site owner, who reads the French, approves it and puts the post live. Merging it queues the Pinterest pins as before. It prints `url` and a `message`. Tell the author, in plain words: what was fixed on the way ("the description was 12 characters too long, I shortened it"; "the French used a France French word, I changed it"), then the `message` ("Your post is waiting for review. It goes live once the site owner approves the French and accepts it."). Never say branch, commit, pull request, build or merge, and never show the `url` or a log. If `sent` is false, tell the author the post is saved and the site owner needs to be told it is ready.
+checks again, saves the post, sends it and opens the request for the site owner, who reads the French, approves it and puts the post live. Merging it queues the Pinterest pins as before. An edit is sent the same way, with any SEO suggestion it accepted. It prints `url` and a `message`. Tell the author, in plain words: what was fixed on the way ("the description was 12 characters too long, I shortened it"; "the French used a France French word, I changed it"), then the `message` ("Your post is waiting for review. It goes live once the site owner approves the French and accepts it."). Never say branch, commit, pull request, build or merge, and never show the `url` or a log. If `sent` is false, tell the author the post is saved and the site owner needs to be told it is ready.
 
 Then go straight on to the Carousel (step 13), without waiting to be asked.
 
