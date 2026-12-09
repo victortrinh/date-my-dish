@@ -27,7 +27,7 @@ Couples and daters in Montréal planning a night out: where to eat or drink, wha
 
 ## Copy rules
 
-- Post prose comes from the read-only Notion source and is never rewritten. Only the Allowed Edits in `CONTEXT.md` apply.
+- Nothing goes on a page that the author did not say or confirm. Author's Words (My note, the Verdict and signal states, chef quotes) are corrected only with the Allowed Edits in `CONTEXT.md`, never written by Claude.
 - Meta titles lead with `{Name}, {Neighbourhood}`; meta descriptions run 120 to 160 characters.
 - Never use em-dashes.
 - FR uses Quebec French conventions (souper, déjeuner, dîner).
