@@ -20,7 +20,8 @@ import { dueForRecheck } from "./recheck.mjs";
 export const SITE_URL = "https://datemydish.com";
 export const POST_BRANCH_PREFIX = "post/";
 export const STATUS_FILE = "POST-STATUS.md";
-// A post has a Carousel when this folder holds a non-empty `{slug}/` folder.
+// A post has a Carousel when `{CAROUSEL_DIR}/{slug}/caption.txt` exists (the
+// Carousel renderer writes it beside the numbered slides).
 export const CAROUSEL_DIR = "data/instagram";
 
 export const STATUSES = /** @type {const} */ ({

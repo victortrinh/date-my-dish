@@ -174,7 +174,7 @@ function status() {
     .map((pr) => ({ branch: pr.headRefName, number: pr.number, url: pr.url, date: String(pr.updatedAt).slice(0, 10) }));
 
   const carousels = existsSync(CAROUSEL_DIR)
-    ? readdirSync(CAROUSEL_DIR, { withFileTypes: true }).filter((entry) => entry.isDirectory() && readdirSync(join(CAROUSEL_DIR, entry.name)).length).map((entry) => entry.name)
+    ? readdirSync(CAROUSEL_DIR, { withFileTypes: true }).filter((entry) => entry.isDirectory() && existsSync(join(CAROUSEL_DIR, entry.name, "caption.txt"))).map((entry) => entry.name)
     : [];
 
   const today = new Date().toISOString().slice(0, 10);
