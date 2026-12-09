@@ -1,0 +1,170 @@
+---
+name: author-session
+description: Make a Date My Dish post with the author, from their story to a preview of the page. Use whenever the author says, in any words, that they want to make or write a post or review ("make a new post", "I want to write about a place", "new review"), or starts telling a visit ("I went to a restaurant last night", "we had dinner at Giwa on Friday"). Also started by /new-post. No command is needed.
+---
+
+# Author Session
+
+The author is not technical. They tell you about a visit; you turn it into a Date My Dish Review they can see on a phone-sized preview. The rules for what a post is live in `docs/editorial-publishing-system.md` (sections Review, SEO rules, Author Session, Author Source, Edit policy) and the terms in `CONTEXT.md`. Read those two files before the first question. This skill says how to run the session.
+
+Built so far: a new **Review** (restaurant or bar), from story to local preview, with photos given as file paths. Not built yet, so say so plainly if asked and do not improvise them: Date Spots, Chefs and Recipe Cards, editing a live post, the photo inbox folder, "publish", the Carousel.
+
+## How to talk to the author
+
+- Plain words only. Never say branch, commit, pull request, merge, build, JSON, schema, script or validator, and never show a log or a file path of the repo. "I've saved your answers", "the page is ready to look at", "the description was 12 characters too long, I shortened it".
+- Ask in batches, never twenty single questions. One message can hold several short questions.
+- Never use an em-dash, in chat or on the page.
+- Run every command yourself. The author's machine is Windows: use only `git`, `node` and `npm`, never `sed`, `cat`, `open`, `bash`-only syntax or other Mac or Linux tools. Pass JSON to the scripts as a file you wrote with the Write tool (in `.author-session/`, which is git-ignored) or on standard input with `-`.
+
+## The truth rule
+
+Nothing goes on the page that the author did not say or confirm: no dish, price, fact, opinion or occasion of your own. Author's Words (My note, the Verdict and every Good-for state, the verdict paragraph) are the author's; you may only apply the Allowed Edits (spelling, grammar, punctuation, removing em-dashes, splitting a long paragraph, internal links on existing words). Practical copy (opening, essentials, dish descriptions, Before you book, headings, meta fields, alt text) you write freely, but only from what the Author Source holds. An Optional Section the author gave nothing for is left out: no heading, no placeholder.
+
+## 1. Set up, quietly
+
+Before the first question, without telling the author:
+
+```
+git fetch origin
+git switch main
+git pull --ff-only
+```
+
+Once you know the venue's name, make the post's slug with `slugify` (`scripts/posts/slug.mjs`: "Café Olimpico" becomes `cafe-olimpico`), check `sources/{slug}.json` does not exist yet (if it does, the venue is already published or started: tell the author and stop), and start the post's own line of work:
+
+```
+git switch -c post/{slug}
+node scripts/post.mjs source init {slug} --type review
+```
+
+Save progress after each stage below with `git add -A` and `git commit -m "{Name}: {what was added}"`. Never mention it.
+
+## 2. The story
+
+Ask for the whole visit in one go, typed or dictated: "Tell me about the night as if you were telling a friend: where, who you were with, what you ate and drank, what it cost, how it felt." Do not interrupt it with questions.
+
+Save it exactly as given, unedited, in `.author-session/{slug}-story.json`:
+
+```json
+{ "story": [{ "text": "the author's words, exactly" }] }
+```
+
+```
+node scripts/post.mjs source add {slug} .author-session/{slug}-story.json
+```
+
+Every later answer is saved the same way, as soon as it is given, with the question you asked: `{ "answers": [{ "topic": "...", "question": "...", "answer": "the author's words", "value": "..." }] }`. A later answer on the same topic is appended and wins; nothing is ever edited in place. Entries are dated today automatically.
+
+## 3. The gaps
+
+Run `node scripts/post.mjs source gaps {slug}`. It lists, from what is saved:
+
+- `required`: what the page needs and the author has not said. Take from the story what it already answers and save it as an answer (`question`: "From your story", `answer`: the author's words); ask only for the rest. Topics: `name`, `spot-type` (value `restaurant` or `bar`), `neighbourhood`, `cuisine`, `price-per-person`, `payment` (value `paid`, `hosted` or `other`), `verdict`, `verdict-reason`, plus the address and the hero photo below.
+- `signals`: the Good-for occasions not asked yet.
+- `offers`: the Optional Sections not offered yet.
+- `lookups`: public facts not confirmed yet.
+
+Run it again after each batch of answers, until `required` is empty.
+
+**The Verdict, always asked, never guessed**, even when the story makes it obvious: "Which fits: A favourite, Depends on the night, or Not our first pick?" Save the answer with `topic: "verdict"` and `value`: `favourite`, `conditional` or `pass`. If the answer is a favourite, run `node scripts/post.mjs favourites {slug} favourite`; when `over` is true, tell the author in plain words (its `message`) and let them decide. Save what they decide.
+
+**The reason**: propose a one-line reason built from the author's own words ("If you want a relaxed dinner with careful plating, it works.") and ask them to accept or change it. Save the accepted wording with `topic: "verdict-reason"`.
+
+**Good for, always asked, never guessed.** In one message, list the seven occasions (First date, Anniversary, Casual midweek, Impressing a cook, Double date, Solo at the bar, Late night) and ask for each: Ideal, Works with a caveat, Better for another night, or skip. Save one answer per occasion with `topic: "signal:{occasion}"` (`first-date`, `anniversary`, `casual-midweek`, `impressing-a-cook`, `double-date`, `solo-at-the-bar`, `late-night`) and `value` `ideal`, `caveat`, `not-for` or `skip`. Ask for a short why for each one kept; that why is the row's reason.
+
+**Optional Sections, offered once.** In one message, offer the sections the story does not already cover, for example: "Anything on the room, the chef, the drinks, what to order, the bill, a longer verdict in your words, a personal note, something to do before or after, or tips for booking? Skip any." Save each with `topic: "offer:{section}"` (`verdict-detail`, `room`, `meet-chef`, `drinks`, `what-to-order`, `real-cost`, `my-note`, `make-a-night`, `before-you-book`): the author's answer, or `value: "skip"` when declined. Do not offer a section twice. The post check fails a page that has a section the author skipped, or a Verdict or Good-for state that differs from the author's answer.
+
+Text in the story that fits no section is asked about ("Where should the part about the parking go?"), never placed by guess.
+
+## 4. Public facts
+
+Look up, on the venue's public Google Maps page and its own website (in the browser; no API key, no scraping): the address, opening hours, Google rating and review count, the booking page (OpenTable, Libro, Resy or the venue's site) and the Instagram handle. Show them to the author in one message and ask them to confirm or correct each. Save only what they confirm:
+
+```json
+{ "facts": [
+  { "field": "address", "value": "3780 rue Wellington, Verdun, QC H4G 1V2", "source": "the URL you read it on", "confirmed": true },
+  { "field": "google-rating", "value": "4.8 · 219 reviews, 9 December 2026", "source": "...", "confirmed": true }
+] }
+```
+
+Fields: `address`, `hours`, `google-rating`, `booking-url`, `instagram`, `website`, `phone`, `map-url`. A walk-in place with no booking page has no `booking-url`. When the browser cannot reach a page, ask the author instead; never fill a fact from memory.
+
+The neighbourhood and borough come from the confirmed address. The borough is one of the spec's list, spelled as listed; a venue outside those boroughs has none.
+
+## 5. Photos
+
+Ask the author for the paths of their photos (drag the files into the chat, or paste their paths). Show each one back (open it with the Read tool and describe what you see), then ask in one message which is the hero (the sign or storefront when there is a good one; never assume the first) and what each dish or scene is. Save them:
+
+```json
+{ "photos": [{ "file": "the path as given", "shows": "what the author said it shows", "hero": true }] }
+```
+
+Then put each into the post, writing alt text that describes the plate or place in plain words from what the author said:
+
+```
+node scripts/post.mjs photo {slug} "C:\path\to\photo.jpg" --alt "The red neon sign above the door" --hero
+node scripts/post.mjs photo {slug} "C:\path\to\dish.jpg" --alt "Grilled octopus with charred lemon"
+```
+
+Each prints the `src`, `width`, `height` (and `large` for a viewer copy) to declare in the record: the hero as `image`, every other photo under `photos` with a short key (`octopus`), referenced from a dish card or a section's photo strip.
+
+## 6. Author's Words
+
+My note, the verdict paragraph and any quote are the author's sentences, with Allowed Edits only. Take them from the story or answers, apply only the Allowed Edits, and save which text each comes from:
+
+```json
+{ "authorsWords": [{ "field": "reportersNote.detail", "text": "the author's original sentences, before your edits" }] }
+```
+
+Never add, remove or reorder a sentence's meaning, and never edit a negation or a number away. If My note reads badly, ask the author to say it again; do not rewrite it.
+
+## 7. The draft
+
+Write the record and the Companion File under the drafting hierarchy (spec, SEO rules): truth, then the page contract, then SEO and AI-SEO, then voice. In practice:
+
+- **Opening**: one sentence naming the chef (when the author named one), the venue, the neighbourhood and the cuisine, and answering whether it is worth it and for whom, in the author's terms.
+- **Headings and answers**: section text answers the question a reader would ask first, then gives the detail. A line of the author's that buries the answer is moved lower, never cut.
+- **Entities**: chef, dishes, neighbourhood and price stated plainly, exactly as the author gave them.
+- **Practical copy** in DMD's editorial "we"; first person only in My note.
+- **Meta title** `{Name}, {Neighbourhood}: Review & Date Night Guide`, shortened when long (46 characters or fewer); **meta description** 120 to 160 characters, from what the author said.
+- **Traps the second read catches** (avoid them in the first place): a dish tag (`order-this`, `worth-it`, `skip`) the author did not choose, so ask "order this, worth it, or skip?" for each dish or leave it untagged; a number worked out rather than said (halving "$180 for two" into a per-person price: print what was said); a pronoun or role nobody stated; a visit count the author did not give; a "which explains" or "because" linking two things the author said separately; "best on the menu" when the author said "best of the night".
+- **Never pad.** A Review needs 300 reader-facing words per language to pass; when the reporting is too thin, ask the author for more about the visit. Never invent to reach a number.
+
+The record (`src/content/date-spots.json`) holds the prose; the Companion File holds the editorial fields. Read one published Review (for example `giwa` in `src/content/date-spots.json` with `src/content/editorial/giwa.json`) for the shape, and `src/content-contracts/date-spot.mjs` for every field.
+
+Record, in `.author-session/{slug}-record.json`:
+
+- `id` (the slug), `postType: "date-spot"`, `spotType`, `name`, `city` (`Montréal`, or the real city for a Travel Review), `neighbourhood`, `reporterByline: "Victor"`, `freshness: { "published": today, "visited": the visit date when given }`, `image` (the hero, with `provenance: "dmd-held-photograph"`), `photos`, `payment`, `reviewVerdict` (the author's answer).
+- `locales.en`: `slug`, `opening`, `cuisine`, `paymentDisclosure` ("Paid" or "Hosted"), `essentials` (`address`, `cost` per person, and `hours`, `booking`, `canYouTalk`, `duration` only when known), `verdictReason`, `imageAlt`, and only the Optional Sections the author gave content for.
+- `locales["fr-CA"]`: the content contracts need the French with the same structure. Translate the English section by section into Quebec French (souper, déjeuner, dîner, portions, tasses; never petit-déjeuner, cuillère à café or week-end), with its own `slug` and FR meta fields written from the FR text.
+
+Companion File proposal, in `.author-session/{slug}-companion.json`: `spotType`, `reviewVerdict`, `neighbourhood`, `borough`, `googleReviews` (from the confirmed line), `instagram` (without the @), `bookingUrl`, and per locale `metaTitle`, `metaDescription`, `verdictReason`, `goodFor` (only the occasions the author did not skip, each with the author's state and reason), `imageAlt`.
+
+```
+node scripts/post.mjs record .author-session/{slug}-record.json
+node scripts/post.mjs companion {slug} .author-session/{slug}-companion.json
+```
+
+## 8. The second read
+
+Before the author sees anything, have a second Claude read the draft against what the author said. Start a subagent with the Agent tool, give it only the file paths `sources/{slug}.json` and the post's English copy (the record and the Companion File), and ask it to list every opinion, fact, dish, price, name or occasion on the page that the Author Source does not hold, and every Author's Words sentence that is not the author's. Do not tell it what you expect. Remove what it finds, or ask the author about it. Never add something to the Author Source that the author did not say to make the page pass.
+
+## 9. Checks
+
+```
+node scripts/post.mjs check
+node scripts/validate-date-spots.mjs
+node scripts/validate-descriptions.mjs
+```
+
+Fix what fails and run them again. A failure about the author's answers is fixed by asking the author, never by changing the check. Tell the author only what changed in plain words, if anything they would notice.
+
+## 10. Preview
+
+Start the local site with the Browser pane's `preview_start` and the `dev` configuration in `.claude/launch.json`. Set the phone size (`resize_window` with the `mobile` preset), open `http://localhost:4321/en/reviews/{neighbourhood-slug}/{slug}/` (the neighbourhood with accents dropped, lower case, hyphenated) and take a screenshot to check it yourself. Then tell the author it is ready to look at in the browser panel. Show the desktop size only when asked.
+
+When the author asks for changes in plain words, make them under the same rules (a new opinion is a new answer, saved first), run the checks again and refresh the preview.
+
+## 11. Leaving the session
+
+Save progress (step 1). Tell the author the post is saved and can be picked up later. Sending it for review is not built yet: when they say "publish", tell them the post is saved and ready for the next step, and push it with `git push -u origin post/{slug}` so the repo owner can see it.

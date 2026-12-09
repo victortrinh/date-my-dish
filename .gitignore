@@ -44,3 +44,6 @@ playwright-report/
 generated_imgs/
 
 .scratch/
+
+# Author Session working files (drafts passed to scripts/post.mjs)
+.author-session/

@@ -1,0 +1,134 @@
+import { z } from "astro/zod";
+import { OCCASIONS, SPOT_TYPES, VERDICTS, isoDate, slug, text } from "./date-spot.mjs";
+
+// The Author Source, sources/{slug}.json: what the author said about one
+// post, as said, with dates. Every list is append-only: a later answer on the
+// same topic is added after the earlier one and the latest wins; nothing is
+// edited or removed. The Author Session writes it through
+// `node scripts/post.mjs source`, and the post check reads it.
+//
+// The eight posts published before Author Sessions keep the shape they were
+// migrated in (`migrated`, `metadata`, `sections`) and are read as they are.
+
+/** @template {z.ZodRawShape} T @param {T} shape */
+const object = (shape) => z.object(shape).strict();
+
+/** The post types an Author Session makes. Only `review` is built so far. */
+export const SOURCE_POST_TYPES = /** @type {const} */ (["review", "date-spot", "chef", "recipe-card"]);
+/** A Good-for answer: one of the three states, or `skip` when the author leaves the occasion out. */
+export const SIGNAL_VALUES = /** @type {const} */ (["ideal", "caveat", "not-for", "skip"]);
+/** The Optional Sections of a Review, offered to the author once each. */
+export const REVIEW_OPTIONAL_SECTIONS = /** @type {const} */ ([
+  "verdict-detail", "room", "meet-chef", "drinks", "what-to-order", "real-cost", "my-note", "make-a-night", "before-you-book",
+]);
+/** Public facts Claude looks up and the author confirms. */
+export const FACT_FIELDS = /** @type {const} */ (["address", "hours", "google-rating", "booking-url", "instagram", "website", "phone", "map-url"]);
+
+// Topics with a fixed value the post check compares with the page.
+const valued = {
+  "spot-type": SPOT_TYPES,
+  verdict: VERDICTS,
+  payment: /** @type {const} */ (["paid", "hosted", "other"]),
+};
+
+/**
+ * Answer topics:
+ * - `name`, `neighbourhood`, `cuisine`, `price-per-person`, `visit-date`,
+ *   `verdict-reason` (the wording the author accepted): free answers
+ * - `spot-type`, `verdict`, `payment`: the answer plus its `value`
+ * - `signal:{occasion}`: one Good-for row, `value` one of SIGNAL_VALUES
+ * - `offer:{section}`: an Optional Section offered once; `value: "skip"`
+ *   when the author declined it
+ * - `other:{anything}`: any other question the session asked
+ */
+const topic = z.string().regex(/^(?:[a-z-]+|signal:[a-z-]+|offer:[a-z-]+|other:[a-z0-9-]+)$/);
+
+const answer = object({
+  date: isoDate,
+  topic,
+  question: text,
+  answer: text,
+  value: z.string().optional(),
+}).superRefine((entry, ctx) => {
+  const issue = (message) => ctx.addIssue({ code: "custom", path: ["value"], message });
+  const allowed = valued[/** @type {keyof typeof valued} */ (entry.topic)];
+  if (allowed && !allowed.includes(/** @type {never} */ (entry.value))) issue(`${entry.topic} needs a value: one of ${allowed.join(", ")}`);
+  if (entry.topic.startsWith("signal:")) {
+    const occasion = entry.topic.slice("signal:".length);
+    if (!OCCASIONS.includes(/** @type {never} */ (occasion))) issue(`unknown occasion "${occasion}": one of ${OCCASIONS.join(", ")}`);
+    if (!SIGNAL_VALUES.includes(/** @type {never} */ (entry.value))) issue(`a signal needs a value: one of ${SIGNAL_VALUES.join(", ")}`);
+  }
+  if (entry.topic.startsWith("offer:")) {
+    const section = entry.topic.slice("offer:".length);
+    if (!REVIEW_OPTIONAL_SECTIONS.includes(/** @type {never} */ (section))) issue(`unknown section "${section}": one of ${REVIEW_OPTIONAL_SECTIONS.join(", ")}`);
+    if (entry.value !== undefined && entry.value !== "skip") issue(`an offer's value is "skip" or left out`);
+  }
+});
+
+// A looked-up fact is saved only once the author confirmed it, with where it
+// was read.
+const fact = object({
+  date: isoDate,
+  field: z.enum(FACT_FIELDS),
+  value: text,
+  source: text,
+  confirmed: z.literal(true),
+});
+
+const photo = object({
+  date: isoDate,
+  // The file as the author gave it (path or name), and the name it got in the post.
+  file: text,
+  shows: text,
+  hero: z.boolean().optional(),
+  published: z.string().optional(),
+});
+
+// Author's Words: each field on the page that is the author's own, with the
+// author's text it is built from (before the Allowed Edits). `field` is the
+// path in the English copy, such as `reportersNote.detail`.
+const authorsWords = object({
+  date: isoDate,
+  field: z.string().regex(/^[A-Za-z]+(?:\.[A-Za-z]+)*$/),
+  text,
+});
+
+export const authorSourceSchema = object({
+  slug,
+  postType: z.enum(SOURCE_POST_TYPES),
+  // The collection records this source backs (usually just the slug).
+  records: z.array(slug).min(1),
+  story: z.array(object({ date: isoDate, text })),
+  answers: z.array(answer),
+  facts: z.array(fact),
+  photos: z.array(photo),
+  authorsWords: z.array(authorsWords),
+});
+
+/** A source converted once from the retired Notion snapshots. */
+export const migratedSourceSchema = z.object({
+  slug,
+  records: z.array(slug).min(1),
+  migrated: z.object({ from: z.string() }).passthrough(),
+}).passthrough();
+
+/** @typedef {z.infer<typeof authorSourceSchema>} AuthorSource */
+
+/** The list keys of an Author Source, each append-only. */
+export const SOURCE_LISTS = /** @type {const} */ (["story", "answers", "facts", "photos", "authorsWords"]);
+
+/**
+ * @param {unknown} value
+ * @returns {{ success: true, data: AuthorSource | z.infer<typeof migratedSourceSchema>, migrated: boolean } | { success: false, issues: string[] }}
+ */
+export function parseAuthorSource(value) {
+  if (value && typeof value === "object" && "migrated" in value) {
+    const result = migratedSourceSchema.safeParse(value);
+    return result.success ? { success: true, data: result.data, migrated: true } : { success: false, issues: result.error.issues.map(describe) };
+  }
+  const result = authorSourceSchema.safeParse(value);
+  return result.success ? { success: true, data: result.data, migrated: false } : { success: false, issues: result.error.issues.map(describe) };
+}
+
+/** @param {{ path: PropertyKey[], message: string }} issue */
+const describe = (issue) => `${issue.path.map(String).join(".") || "(root)"}: ${issue.message}`;

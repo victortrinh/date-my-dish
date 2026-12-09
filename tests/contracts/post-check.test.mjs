@@ -237,5 +237,11 @@ test("every published post has an Author Source holding the author's text", () =
       assert.ok(covered.has(record.id), `${record.id} has no Author Source in sources/`);
     }
   }
-  for (const source of sources) assert.ok(source.sections.some((section) => section.blocks.some((block) => block.kind === "paragraph" && block.text)), `${source.slug} holds no text`);
+  for (const source of sources) {
+    // Migrated sources hold the converted Notion sections; an Author Session's hold the story.
+    const holdsText = source.migrated
+      ? source.sections.some((section) => section.blocks.some((block) => block.kind === "paragraph" && block.text))
+      : source.story.some((entry) => entry.text);
+    assert.ok(holdsText, `${source.slug} holds no text`);
+  }
 });

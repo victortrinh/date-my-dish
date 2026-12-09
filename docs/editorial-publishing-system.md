@@ -153,6 +153,8 @@ Each post has its own branch, committed as the session goes (Author Source, phot
 
 `sources/{slug}.json` holds, for one post: the author's story and answers as given, with dates; the photo list with what each photo shows; the facts Claude looked up and the author confirmed, marked as such; and which text is Author's Words. An edit to a live post is appended with its date; nothing in an Author Source is overwritten. The eight posts published before Author Sessions carry `migrated` (their text was converted once from the retired Notion snapshots).
 
+The contract is `src/content-contracts/author-source.mjs`. A new source holds five append-only lists: `story`, `answers` (each with its question, the author's answer and, for the Verdict, spot type, payment and each Good-for occasion, the value it sets), `facts` (confirmed lookups, with where each was read), `photos` and `authorsWords` (each Author's Words field with the author's text it comes from). The session writes it only through `node scripts/post.mjs source`. The post check fails a post with no Author Source, a Verdict or Good-for state that differs from the author's latest answer or that the author never gave, and an Optional Section the author declined; with `--base`, an Author Source entry edited or removed.
+
 ### Edit policy
 
 **Author's Words** are the parts of a post that are the author's own judgment and voice: My note, the Verdict and every Good-for or When-it-works signal state, and chef quotes (a Chef's answers). Claude may correct Author's Words; it never writes them. The only changes allowed to Author's Words, the **Allowed Edits**, are:

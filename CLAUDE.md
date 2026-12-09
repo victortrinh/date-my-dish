@@ -126,7 +126,7 @@ The design system is **Greystone evening** (Plateau limestone, wrought iron, one
 
 ## Slash Commands
 
-All of them work on the four post types (Review, Date Spot, Chef, Chef Recipe Card). None creates a post or writes a claim: new posts and edits to a post's content come only through an Author Session, which starts on a plain request ("make a new post", "fix the price on Giwa"); its new-post and edit-post shortcuts join this table when the Author Session skill lands.
+The audit commands work on the four post types (Review, Date Spot, Chef, Chef Recipe Card); none creates a post or writes a claim. New posts and edits to a post's content come only through an Author Session (`.claude/skills/author-session/SKILL.md`), which starts on a plain request ("make a new post", "I went to a restaurant last night"); `/new-post` is only a shortcut to it. Built so far: a new Review, from story to local preview. An edit-post shortcut joins this table with #682.
 
 | Command | Purpose |
 |---------|---------|
@@ -135,6 +135,7 @@ All of them work on the four post types (Review, Date Spot, Chef, Chef Recipe Ca
 | `/validate-content [slug]` | Report-only integrity check: guards, Companion Files, Author Sources, images, cross-links |
 | `/optimize-image` | Audit or re-optimise a post's photos with the photo budgets (`scripts/posts/images.mjs`) |
 | `/deploy` | Pre-deploy checks, commit, push to `main` |
+| `/new-post` | Start an Author Session for a new post (same as saying "make a new post") |
 
 Workflows:
 - **New or updated post**: the author runs an Author Session; "publish" opens a PR. Review the Companion File, the Author Source, the Source Check result and the FR translation; merging publishes. A later phase lets "publish" go live directly once the checks pass (spec, Publishing).
@@ -167,8 +168,9 @@ Publishing, Pinterest and every scheduled job are defined in the spec (`docs/edi
 - `POST-STATUS.md` (generated, never edited by hand), `data/seo/`, `data/lighthouse/`, `data/social-posts-log.json`, `data/pinterest/` (rendered pin images the queued pins upload) -- automation state
 - `routines/` -- prompts for the Claude cloud routines
 - `scripts/seo/` -- SEO ranking and reporting scripts (`derive-keywords.mjs` reads only the published collections)
-- `scripts/post.mjs`, `scripts/posts/` (`gate.mjs` publish gate, `french.mjs` FR checks, `companion.mjs` Companion File merge, `images.mjs` photo budgets, `recheck.mjs` recheck calculation, `sentence-trace.mjs` word-level matcher, `slug.mjs`) -- the deterministic publishing steps
-- `sources/` -- the Author Source of each post: the author's own words and confirmed facts, the only record of what the author said
+- `scripts/post.mjs`, `scripts/posts/` (`gate.mjs` publish gate, `french.mjs` FR checks, `companion.mjs` Companion File merge, `images.mjs` photo budgets, `recheck.mjs` recheck calculation, `sentence-trace.mjs` word-level matcher, `slug.mjs`, `author-source.mjs` Author Source and interview steps) -- the deterministic publishing steps
+- `sources/` -- the Author Source of each post: the author's own words and confirmed facts, the only record of what the author said. Contract in `src/content-contracts/author-source.mjs`; written only through `node scripts/post.mjs source`, append-only
+- `.claude/skills/author-session/` -- the Author Session skill; `.claude/launch.json` -- the `dev` preview it opens
 - `scripts/venue-maintenance-reminders.mjs` -- recheck reminders
 
 ### Testing
