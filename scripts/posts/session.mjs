@@ -157,6 +157,7 @@ export function resumeState({ source, placedPhotos, record, companion }) {
   else if (!photos.length || gaps.required.some((gap) => gap.topic === "hero") || !placedPhotos.length) next = "photos";
   else if (!(source.authorsWords ?? []).length) next = "authors-words";
   else if (!record || !companion) next = "draft";
+  else if (!record.locales?.["fr-CA"]) next = "french";
 
   return {
     slug: source.slug,

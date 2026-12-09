@@ -179,7 +179,8 @@ test("an interviewed draft moves on to the facts, the photos, Author's Words, th
   source = appendToSource(source, { authorsWords: [{ field: "verdictReason", text: "yes" }] }, TODAY);
   assert.equal(resumeState({ source, placedPhotos: placed, record: null, companion: null }).next, "draft");
   assert.equal(resumeState({ source, placedPhotos: placed, record: { id: "le-petit-bar" }, companion: null }).next, "draft");
-  const done = resumeState({ source, placedPhotos: placed, record: { id: "le-petit-bar" }, companion: { id: "le-petit-bar" } });
+  assert.equal(resumeState({ source, placedPhotos: placed, record: { id: "le-petit-bar", locales: { en: {} } }, companion: { id: "le-petit-bar" } }).next, "french", "the English is drafted, the French is not");
+  const done = resumeState({ source, placedPhotos: placed, record: { id: "le-petit-bar", locales: { en: {}, "fr-CA": {} } }, companion: { id: "le-petit-bar" } });
   assert.equal(done.next, "checks");
   assert.deepEqual(done.draft, { record: true, companion: true });
 });
