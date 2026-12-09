@@ -62,7 +62,7 @@
 // JSON arguments are file paths, or "-" to read standard input, so nothing
 // depends on shell quoting (the author's machine runs Windows).
 //
-//   node scripts/post.mjs source init <slug> [--type review|chef|recipe-card]
+//   node scripts/post.mjs source init <slug> [--type review|date-spot|chef|recipe-card]
 //       Start the post's Author Source, sources/{slug}.json.
 //   node scripts/post.mjs source add <slug> <additions.json | ->
 //       Append to it: { "story": [...], "answers": [...], "facts": [...],
@@ -142,10 +142,11 @@ import { IMAGE_BUDGETS, IMAGE_DIRS, placePhoto } from "./posts/images.mjs";
 import { writeCompanion } from "./posts/companion.mjs";
 import { listInbox, placeInbox } from "./posts/inbox.mjs";
 import {
-  DEFAULT_SOURCES_DIR, addToAuthorSource, favouriteShare, initAuthorSource, readAllAuthorSources, readAuthorSource, reviewGaps,
+  DEFAULT_SOURCES_DIR, addToAuthorSource, favouriteShare, initAuthorSource, readAllAuthorSources, readAuthorSource,
   today as localToday, upsertRecord,
 } from "./posts/author-source.mjs";
 import { postCheck } from "./posts/check.mjs";
+import { interviewGaps } from "./posts/date-spot-session.mjs";
 import { CAROUSEL_DIR, POST_BRANCH_PREFIX, STATUS_FILE, branchSlug, postStatus, renderPostStatus } from "./posts/status.mjs";
 import { LAST_SESSION_FILE, hookText, resumeState, sessionStart, statusBranches } from "./posts/session.mjs";
 import {
@@ -215,7 +216,7 @@ function source() {
   if (action === "gaps") {
     const found = readAuthorSource(slug);
     if (!found) throw new Error(`sources/${slug}.json does not exist`);
-    return print(isContributorSource(found.postType) ? contributorGaps(found) : reviewGaps(found));
+    return print(isContributorSource(found.postType) ? contributorGaps(found) : interviewGaps(found));
   }
   throw new Error(`Unknown source action "${action}": init, add or gaps`);
 }

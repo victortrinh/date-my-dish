@@ -1,13 +1,15 @@
 ---
 name: author-session
-description: Make a Date My Dish post with the author, from their story to a preview of the page. Use whenever the author says, in any words, that they want to make or write a post or review ("make a new post", "I want to write about a place", "new review"), or starts telling a visit ("I went to a restaurant last night", "we had dinner at Giwa on Friday"). Also when the author brings a chef interview or a chef's recipe ("I interviewed the chef at Giwa", "she sent me her recipe"). Also whenever the author asks to change a published post ("fix the price on Giwa", "Moccione changed its hours", "I went back to Othym"). Also started by /new-post and /edit-post. No command is needed.
+description: Make a Date My Dish post with the author, from their story to a preview of the page. Use whenever the author says, in any words, that they want to make or write a post or review ("make a new post", "I want to write about a place", "new review"), or starts telling a visit or an outing ("I went to a restaurant last night", "we had dinner at Giwa on Friday", "we went skating at the Old Port", "a chef hosted a cooking class we did"). Also when the author brings a chef interview or a chef's recipe ("I interviewed the chef at Giwa", "she sent me her recipe"). Also whenever the author asks to change a published post ("fix the price on Giwa", "Moccione changed its hours", "I went back to Othym"). Also started by /new-post and /edit-post. No command is needed.
 ---
 
 # Author Session
 
-The author is not technical. They tell you about a visit; you turn it into a Date My Dish Review they can see on a phone-sized preview. The rules for what a post is live in `docs/editorial-publishing-system.md` (sections Review, SEO rules, Author Session, Author Source, Edit policy) and the terms in `CONTEXT.md`. Read those two files before the first question. This skill says how to run the session.
+The author is not technical. They tell you about a visit; you turn it into a Date My Dish post (a Review or a Date Spot) they can see on a phone-sized preview. The rules for what a post is live in `docs/editorial-publishing-system.md` (sections Review, Date Spot, SEO rules, Author Session, Author Source, Edit policy) and the terms in `CONTEXT.md`. Read those two files before the first question. This skill says how to run the session.
 
-Built so far: a new **Review** (restaurant or bar), from story to the English and French preview and "publish", with photos dropped into the photo inbox (or given as file paths), and its Instagram Carousel right after; a **Chef** page and a **Chef Recipe Card**, through the same steps (see "Chef pages and Recipe Cards" below). Picking a draft back up in a later conversation is built (Continue a draft), and so is editing a live Review (Edit a live post). Not built yet, so say so plainly if asked and do not improvise them: Date Spots, editing a live Chef page or Recipe Card.
+Built so far: a new **Review** (restaurant or bar) and a new **Date Spot** (an activity or a Chef-led Experience), from story to the English and French preview and "publish", with photos dropped into the photo inbox (or given as file paths), and its Instagram Carousel right after; a **Chef** page and a **Chef Recipe Card**, through the same steps (see "Chef pages and Recipe Cards" below). Picking a draft back up in a later conversation is built (Continue a draft), and so is editing a live Review (Edit a live post). Not built yet, so say so plainly if asked and do not improvise them: editing a live Date Spot, Chef page or Recipe Card.
+
+**Which post it is.** A restaurant or a bar is a Review. Anything else the author did on a date (a walk, a museum, skating, a show, a class) is a Date Spot: an `activity`, or a `chef-led-experience` when a chef or bartender hosts it (a cooking class, a tasting led by a bartender). Decide from what the author says, never from the venue's name; when it is unclear (a bar with a games room, a market), ask "Is this a review of the food and drinks, or a date idea to pair with dinner?". A Date Spot follows every step below, with the differences in **Date Spots** at the end of each step that has them.
 
 ## How to talk to the author
 
@@ -130,6 +132,8 @@ git switch -c post/{slug}
 node scripts/post.mjs source init {slug} --type review
 ```
 
+For a Date Spot, `--type date-spot`: the gaps, the checks and the resume then follow the Date Spot's own list.
+
 Save progress after each stage below with `git add -A` and `git commit -m "{Name}: {what was added}"`. Never mention it.
 
 ## 2. The story
@@ -171,6 +175,16 @@ Run it again after each batch of answers, until `required` is empty.
 
 Text in the story that fits no section is asked about ("Where should the part about the parking go?"), never placed by guess.
 
+**Date Spots.** `source gaps` lists a Date Spot's own needs; `signals` is always empty (a Date Spot has no fixed occasions).
+
+- `required` topics: `name`, `spot-type` (value `activity` or `chef-led-experience`), `category`, `neighbourhood`, `cost` (as the author says it: "free", "$18 a person"), `season` (all year, or when), `verdict`, `verdict-reason`, plus the address and the opening hours (`fact:hours`: look them up and confirm, or save the author's own answer with `topic: "hours"`) and the hero photo.
+- **The category, always asked, never guessed**, even when it looks obvious: "Which fits best: Activities and Sports, Arts and Culture, Games and Entertainment, or Nature and Scenic?" Save it with `topic: "category"` and `value` `activities-sports`, `arts-culture`, `games-entertainment` or `nature-scenic`. Social and Romantic is not a Date Spot category.
+- **The signal, always asked, never guessed**: the same Verdict question and `favourites` warning as a Review, then the one-line reason the author accepts.
+- **Optional Sections, offered once**, in one message: when it works (situations the author names, such as "after dinner, summer"), what it actually is, how to do it well (tips), a restaurant or bar to pair it with, booking, transit, step-free access, and for a Chef-led Experience the host's name and whether they are a chef or a bartender. Save each with `topic: "offer:{section}"` (`when-it-works`, `what-it-is`, `how-to-do-it-well`, `pair-it-with`, `booking`, `transit`, `step-free`, `host`), or `value: "skip"`.
+- **When it works rows**: for each situation the author names, ask Ideal, Works with a caveat, or Better for another night, and a short why. Save one answer per situation with `topic: "when:{situation as a slug}"` (`slugify` it: "After dinner, summer" is `when:after-dinner-summer`) and `value` `ideal`, `caveat` or `not-for`. The row's `situation` on the page slugifies to the same topic, so keep the author's wording.
+- **Pair it with** names only reviews already live on the site: check `src/content/date-spots.json` for a published restaurant or bar with that name, and tell the author when the place they name has no review yet ("We have no review of Giwa yet, so I can't link it"). The post check fails a pairing to anything else. A walking time on the card is printed only if the author said it.
+- The borough comes from the confirmed address, as for a Review.
+
 ## 4. Public facts
 
 Look up, on the venue's public Google Maps page and its own website (in the browser; no API key, no scraping): the address, opening hours, Google rating and review count, the booking page (OpenTable, Libro, Resy or the venue's site) and the Instagram handle. Show them to the author in one message and ask them to confirm or correct each. Save only what they confirm:
@@ -184,7 +198,7 @@ Look up, on the venue's public Google Maps page and its own website (in the brow
 
 Fields: `address`, `hours`, `google-rating`, `booking-url`, `instagram`, `website`, `phone`, `map-url`. A walk-in place with no booking page has no `booking-url`. When the browser cannot reach a page, ask the author instead; never fill a fact from memory.
 
-The neighbourhood and borough come from the confirmed address. The borough is one of the spec's list, spelled as listed; a venue outside those boroughs has none.
+For a Date Spot, `source gaps` lists `address`, `hours`, `booking-url`, `website`, `instagram` and `google-rating`; a free park with no booking page has no `booking-url`. The neighbourhood and borough come from the confirmed address. The borough is one of the spec's list, spelled as listed; a venue outside those boroughs has none.
 
 ## 5. Photos
 
@@ -242,6 +256,8 @@ Write the record and the Companion File under the drafting hierarchy (spec, SEO 
 - **Traps the second read catches** (avoid them in the first place): a dish tag (`order-this`, `worth-it`, `skip`) the author did not choose, so ask "order this, worth it, or skip?" for each dish or leave it untagged; a number worked out rather than said (halving "$180 for two" into a per-person price: print what was said); a pronoun or role nobody stated; a visit count the author did not give; a "which explains" or "because" linking two things the author said separately; "best on the menu" when the author said "best of the night".
 - **Never pad.** A Review needs 300 reader-facing words per language to pass; when the reporting is too thin, ask the author for more about the visit. Never invent to reach a number.
 
+**Date Spots.** No word minimum and no fixed meta title pattern: the meta title leads with `{Name}, {Neighbourhood}` (46 characters or fewer, for example "{Name}, {Neighbourhood}: Date Idea"). The opening is optional; when written, it names the place, the neighbourhood and what it is, and answers whether it is worth it and for whom, in the author's terms.
+
 The record (`src/content/date-spots.json`) holds the prose; the Companion File holds the editorial fields. Read one published Review (for example `giwa` in `src/content/date-spots.json` with `src/content/editorial/giwa.json`) for the shape, and `src/content-contracts/date-spot.mjs` for every field.
 
 Record, in `.author-session/{slug}-record.json`:
@@ -249,6 +265,8 @@ Record, in `.author-session/{slug}-record.json`:
 - `id` (the slug), `postType: "date-spot"`, `spotType`, `name`, `city` (`Montréal`, or the real city for a Travel Review), `neighbourhood`, `reporterByline: "Victor"`, `freshness: { "published": today, "visited": the visit date when given }`, `image` (the hero, with `provenance: "dmd-held-photograph"`), `photos`, `payment`, `reviewVerdict` (the author's answer).
 - `locales.en`: `slug`, `opening`, `cuisine`, `paymentDisclosure` ("Paid" or "Hosted"), `essentials` (`address`, `cost` per person, and `hours`, `booking`, `canYouTalk`, `duration` only when known), `verdictReason`, `imageAlt`, and only the Optional Sections the author gave content for.
 - `locales["fr-CA"]`: leave it out of the first draft; step 9 writes it from the finished English.
+
+A Date Spot's record differs (read `test-only-activity` in `tests/fixtures/date-spots.json` for the shape): `spotType` `activity` or `chef-led-experience`, `category` (the author's answer), `priceRange` only if the author gave one and it adds to the cost (the page prints it after the cost: leave it out when the cost already says "Free"), and for a Chef-led Experience `host: { "name", "role": "chef" | "bartender" }` when the author gave it. No `cuisine`. `locales.en`: `slug`, `essentials` (`address`, `cost`, `hours`, and `booking`, `transit`, `stepFree`, `duration` only when given), `season`, `verdictReason`, `imageAlt`, `opening` and `paymentDisclosure` only when the author said them, and only the Optional Sections they gave: `whenItWorks` (`situation`, `assessment`, `reason` per row), `whatItIs`, `howToDoItWell` (`label`, `text` per tip), `pairItWith` (`spotId` of the published review, `walkMinutes` only when said). Its Companion File carries `spotType`, `category`, `reviewVerdict`, `neighbourhood`, `borough`, `bookingUrl`, `googleReviews`, `instagram`, and for `en` `metaTitle`, `metaDescription`, `verdictReason`, `imageAlt` (and `whenItWorks`, `pairItWith` if you keep them there).
 
 Companion File proposal, in `.author-session/{slug}-companion.json`: `spotType`, `reviewVerdict`, `neighbourhood`, `borough`, `googleReviews` (from the confirmed line), `instagram` (without the @), `bookingUrl`, and for `en`: `metaTitle`, `metaDescription`, `verdictReason`, `goodFor` (only the occasions the author did not skip, each with the author's state and reason), `imageAlt`. The French of these comes in step 9.
 

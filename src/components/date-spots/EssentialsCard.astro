@@ -50,6 +50,8 @@ const snapshots = spot.googleReviews ?? [];
   <div class="mt-5 border-b border-line pb-5">
     <p class="eyebrow">{t(locale, "dateSpot.ourTake")}</p>
     <VerdictBadge verdict={spot.reviewVerdict} locale={locale} qualifier={qualifier} settle={settleVerdict} class="mt-3" />
+    {/* A Date Spot has no verdict section: its signal's one-line reason is printed here. */}
+    {!isVenueReview(spot) && <p class="mt-3 max-w-measure font-body text-body-sm text-ink">{copy.verdictReason}</p>}
   </div>
   <dl class="divide-y divide-line font-ui text-body-sm">
     {rows.filter(([, value]) => value).map(([label, value]) => (

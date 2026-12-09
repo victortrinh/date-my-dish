@@ -97,6 +97,24 @@ export function pageFacts(en) {
   return facts;
 }
 
+/**
+ * Facts a Date Spot prints from outside its prose: the Chef-led
+ * Experience's host (on the record) and the walking minutes of each Pair it
+ * with card.
+ * @param {Record<string, any>} record
+ * @returns {ReturnType<typeof pageFacts>}
+ */
+export function recordFacts(record) {
+  /** @type {ReturnType<typeof pageFacts>} */
+  const facts = [];
+  const host = record.host?.name;
+  if (typeof host === "string" && host.trim()) facts.push({ kind: "person", text: host, path: "host.name", key: words(host).join(" ") });
+  (record.locales?.en?.pairItWith ?? []).forEach((pairing, index) => {
+    if (typeof pairing.walkMinutes === "number") facts.push({ kind: "number", text: String(pairing.walkMinutes), path: `pairItWith[${index}].walkMinutes`, key: String(pairing.walkMinutes) });
+  });
+  return facts;
+}
+
 const LABELS = { price: "the price", number: "the number", address: "the address", dish: "the dish", person: "the name" };
 // "The omija" is the author's "omija".
 const ARTICLE = /^(?:the|a|an)\s+/i;
@@ -143,9 +161,9 @@ export function sourceCheck(record, source, { before = null, base = false } = {}
   const corpus = sourceCorpus(source);
   const corpusNumbers = new Set(corpus.flatMap((text) => numbers(text).map((number) => number.value)));
   const corpusWords = corpus.map((text) => words(stripLinks(text)));
-  const already = new Set(beforeEn ? pageFacts(beforeEn).map((fact) => `${fact.kind}:${fact.key}`) : []);
+  const already = new Set(beforeEn ? [...pageFacts(beforeEn), ...recordFacts(before ?? {})].map((fact) => `${fact.kind}:${fact.key}`) : []);
   const reported = new Set();
-  for (const fact of pageFacts(en)) {
+  for (const fact of [...pageFacts(en), ...recordFacts(record)]) {
     const key = `${fact.kind}:${fact.key}`;
     if (already.has(key) || reported.has(key) || factInSource(fact, corpusNumbers, corpusWords)) continue;
     reported.add(key);
