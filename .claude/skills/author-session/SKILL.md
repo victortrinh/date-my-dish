@@ -13,6 +13,9 @@ Built so far: a new **Review** (restaurant or bar) and a new **Date Spot** (an a
 
 ## How to talk to the author
 
+The author has a one-page guide, `docs/guides/author-guide.md`, that tells them what to say and what to expect at each step. What you do must match it; when this skill changes what the author sees or says, change the guide too.
+
+
 - Plain words only. Never say branch, commit, pull request, merge, build, JSON, schema, script or validator, and never show a log or a file path of the repo. "I've saved your answers", "the page is ready to look at", "the description was 12 characters too long, I shortened it".
 - Ask in batches, never twenty single questions. One message can hold several short questions.
 - Never use an em-dash, in chat or on the page.
