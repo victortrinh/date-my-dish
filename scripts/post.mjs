@@ -12,12 +12,19 @@
 //       rules against the PR's base. Prints number warnings for the
 //       reviewer.
 //
+//   node scripts/post.mjs status [--stdout]
+//       Write the Post Status document (POST-STATUS.md): every post and
+//       where it stands, from the published collections, the open post
+//       branches (`post/{slug}` on origin; fetch first), the open pull
+//       requests (through `gh`) and the Carousels on disk. Refreshed on every
+//       merge to main by post-status.yml. Never edit the document by hand.
+//
 //   node scripts/post.mjs companion <slug> <proposal.json>
 //       Merge a Companion File proposal. Fields already in the file are
 //       never overwritten.
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import { applyCompanion } from "../src/content-contracts/companion.mjs";
@@ -26,6 +33,7 @@ import { IMAGE_BUDGETS } from "./posts/images.mjs";
 import { writeCompanion } from "./posts/companion.mjs";
 import { publishGate } from "./posts/gate.mjs";
 import { contentRoutes, frenchCheck } from "./posts/french.mjs";
+import { CAROUSEL_DIR, POST_BRANCH_PREFIX, STATUS_FILE, branchSlug, postStatus, renderPostStatus } from "./posts/status.mjs";
 
 const COLLECTION_PATHS = {
   spots: "src/content/date-spots.json",
@@ -129,7 +137,57 @@ async function check() {
   console.log(`Post check passed for ${count} published post(s).`);
 }
 
-const commands = { check, companion };
+/** The post a branch carries, read from its collections and Companion Files. */
+function postAtRef(ref, slug) {
+  const collections = collectionsAtRef(ref);
+  for (const collection of /** @type {const} */ (["spots", "profiles", "recipes"])) {
+    const record = collections[collection].find((candidate) => candidate.id === slug);
+    if (record) return { collection, record };
+  }
+  return null;
+}
+
+function git(...gitArgs) {
+  return execFileSync("git", gitArgs, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+}
+
+function status() {
+  const companions = readCompanions();
+  /** @type {Record<string, any[]>} */
+  const collections = {};
+  for (const [key, path] of Object.entries(COLLECTION_PATHS)) {
+    collections[key] = readJson(path, []).map((record) => (companions.has(record.id) ? applyCompanion(record, companions.get(record.id)) : record));
+  }
+
+  const refs = git("for-each-ref", "--format=%(refname:lstrip=3)", `refs/remotes/origin/${POST_BRANCH_PREFIX}`).split("\n").filter(Boolean);
+  const branches = refs.filter((name) => branchSlug(name)).map((name) => {
+    const ref = `refs/remotes/origin/${name}`;
+    return { name, date: git("log", "-1", "--format=%cs", ref), post: postAtRef(ref, /** @type {string} */ (branchSlug(name))) };
+  });
+
+  // Without the pull requests a post waiting for review would read as a
+  // Draft, so a failing `gh` stops the refresh rather than write that.
+  /** @type {{ number: number, url: string, headRefName: string, updatedAt: string }[]} */
+  const listed = JSON.parse(execFileSync("gh", ["pr", "list", "--state", "open", "--limit", "200", "--json", "number,url,headRefName,updatedAt"], { encoding: "utf8" }));
+  const pullRequests = listed
+    .filter((pr) => branchSlug(pr.headRefName))
+    .map((pr) => ({ branch: pr.headRefName, number: pr.number, url: pr.url, date: String(pr.updatedAt).slice(0, 10) }));
+
+  const carousels = existsSync(CAROUSEL_DIR)
+    ? readdirSync(CAROUSEL_DIR, { withFileTypes: true }).filter((entry) => entry.isDirectory() && existsSync(join(CAROUSEL_DIR, entry.name, "caption.txt"))).map((entry) => entry.name)
+    : [];
+
+  const today = new Date().toISOString().slice(0, 10);
+  const document = renderPostStatus(postStatus({ collections, branches, pullRequests, carousels, today }));
+  if (args.includes("--stdout")) {
+    process.stdout.write(document);
+    return;
+  }
+  writeFileSync(STATUS_FILE, document);
+  console.log(`Wrote ${STATUS_FILE}.`);
+}
+
+const commands = { check, companion, status };
 if (!Object.hasOwn(commands, command)) {
   console.error(`Usage: node scripts/post.mjs <${Object.keys(commands).join("|")}> [options]. See the header of this file.`);
   process.exitCode = 1;
