@@ -16,7 +16,8 @@
     "test": "npx playwright test",
     "test:update-snapshots": "npx playwright test --update-snapshots",
     "test:contracts": "node --test tests/contracts/*.test.mjs",
-    "post:check": "node scripts/post.mjs check"
+    "post:check": "node scripts/post.mjs check",
+    "carousel": "node scripts/instagram-carousel.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.0.0",

@@ -1,0 +1,36 @@
+{
+  "$comment": "Hashtag sets for Instagram Carousel captions (scripts/lib/instagram-carousel.mjs). Every caption carries the base set, the set for the post's neighbourhood (keyed exactly as the record spells it) and every cuisine set whose match word appears in the post's English cuisine. A post whose neighbourhood or cuisine has no set fails to render: add one here. Instagram allows 30 hashtags; keep each set short.",
+  "base": ["#datemydish", "#montrealfood", "#mtlfood", "#montrealrestaurants", "#datenight", "#restomtl"],
+  "neighbourhoods": {
+    "the Plateau": ["#plateaumontroyal", "#leplateau"],
+    "Verdun": ["#verdun", "#verdunmtl"],
+    "Rosemont": ["#rosemont", "#rosemontmtl"],
+    "Mile End": ["#mileend", "#mileendmtl"],
+    "Ville-Émard": ["#villeemard", "#sudouest"],
+    "Villeray": ["#villeray", "#villeraymtl"],
+    "Old Montreal": ["#oldmontreal", "#vieuxmontreal"],
+    "the Village": ["#villagemtl", "#levillage"],
+    "Saint-Henri": ["#sainthenri", "#sudouest"],
+    "Little Italy": ["#littleitaly", "#petiteitalie"],
+    "Griffintown": ["#griffintown"],
+    "Hochelaga": ["#hochelaga", "#homa"],
+    "Outremont": ["#outremont"],
+    "Côte-des-Neiges": ["#cotedesneiges"],
+    "Downtown": ["#downtownmontreal", "#centrevillemtl"],
+    "Chinatown": ["#chinatownmtl", "#quartierchinois"]
+  },
+  "cuisines": [
+    { "match": ["korean"], "tags": ["#koreanfood", "#cuisinecoreenne"] },
+    { "match": ["italian"], "tags": ["#italianfood", "#cuisineitalienne"] },
+    { "match": ["chinese"], "tags": ["#chinesefood", "#cuisinechinoise"] },
+    { "match": ["japanese"], "tags": ["#japanesefood", "#cuisinejaponaise"] },
+    { "match": ["quebecois", "québécois", "québec", "quebec"], "tags": ["#quebecfood", "#cuisinequebecoise"] },
+    { "match": ["tasting menu"], "tags": ["#tastingmenu", "#menudegustation"] },
+    { "match": ["seasonal"], "tags": ["#seasonalfood", "#cuisinedesaison"] },
+    { "match": ["rotisserie", "comfort food"], "tags": ["#comfortfood", "#rotisserie"] },
+    { "match": ["grill", "wood-fired"], "tags": ["#woodfired", "#grill"] },
+    { "match": ["byow"], "tags": ["#apportezvotrevin", "#byow"] },
+    { "match": ["french"], "tags": ["#frenchfood", "#bistro"] },
+    { "match": ["cocktail", "bar"], "tags": ["#cocktailbar", "#mtlbars"] }
+  ]
+}
