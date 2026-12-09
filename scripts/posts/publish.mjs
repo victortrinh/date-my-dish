@@ -186,6 +186,8 @@ ${frame("Français", fr)}
 `;
 }
 
+const POST_KINDS = { restaurant: "restaurant review", bar: "bar review", activity: "Date Spot (an activity)", "chef-led-experience": "Date Spot (a Chef-led Experience)" };
+
 /**
  * The pull request the repo owner reviews. Merging it publishes the post,
  * so it says what to look at, and that the French is a translation to approve.
@@ -207,11 +209,11 @@ export function pullRequestBody({ record, sourcePath, photos, checks, edit = und
   return `## ${record.name}, ${record.neighbourhood}
 
 ${edit
-    ? `An edit to a live ${record.spotType === "bar" ? "bar" : "restaurant"} review, from an Author Session. **Merging this publishes the change.**
+    ? `An edit to a live ${POST_KINDS[record.spotType] ?? "restaurant review"}, from an Author Session. **Merging this publishes the change.**
 
 - The author ${edit.kind === "revisit" ? "went back: the Checked date moves" : "is correcting a mistake: the Checked date does not move"} (Checked: ${edit.checked ?? "the publish date"}).
 - What the author asked: "${edit.request}"`
-    : `A new ${record.spotType === "bar" ? "bar" : "restaurant"} review from an Author Session. **Merging this publishes it**, and queues its Pinterest pins as usual.`}
+    : `A new ${POST_KINDS[record.spotType] ?? "restaurant review"} from an Author Session. **Merging this publishes it**, and queues its Pinterest pins as usual.`}
 
 - English: \`${en}\` (live at ${site}${en} once merged)
 - French: \`${fr}\`

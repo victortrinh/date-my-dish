@@ -10,6 +10,7 @@
 
 import { checkAuthorJudgment, checkSourceAppendOnly } from "./author-source.mjs";
 import { contributorJudgment, contributorLinkProblems, contributorSourceCheck } from "./contributors.mjs";
+import { checkDateSpotJudgment, isDateSpot } from "./date-spot-session.mjs";
 import { contentRoutes, frenchCheck } from "./french.mjs";
 import { publishGate } from "./gate.mjs";
 import { checkEdit } from "./edit.mjs";
@@ -53,7 +54,7 @@ export function postCheck({ collections, sources, base }) {
         warnings.push(...links.warnings);
         continue;
       }
-      problems.push(...checkAuthorJudgment(post, found));
+      problems.push(...(isDateSpot(post) ? checkDateSpotJudgment(post, found, records) : checkAuthorJudgment(post, found)));
       const before = base ? (base.collections.spots ?? []).find((candidate) => candidate.id === post.id) ?? null : null;
       problems.push(...sourceCheck(post, found, { base: Boolean(base), before }));
       if (base) problems.push(...checkEdit(post, before, found, base.sources.get(found.slug)));

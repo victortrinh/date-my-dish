@@ -1,5 +1,5 @@
 import { z } from "astro/zod";
-import { OCCASIONS, SPOT_TYPES, VERDICTS, isoDate, slug, text } from "./date-spot.mjs";
+import { DATE_SPOT_CATEGORIES, OCCASIONS, SPOT_TYPES, VERDICTS, isoDate, slug, text } from "./date-spot.mjs";
 
 // The Author Source, sources/{slug}.json: what the author said about one
 // post, as said, with dates. Every list is append-only: a later answer on the
@@ -21,11 +21,18 @@ export const SIGNAL_VALUES = /** @type {const} */ (["ideal", "caveat", "not-for"
 export const REVIEW_OPTIONAL_SECTIONS = /** @type {const} */ ([
   "verdict-detail", "room", "meet-chef", "drinks", "what-to-order", "real-cost", "my-note", "make-a-night", "before-you-book",
 ]);
+/**
+ * The Optional Sections of a Date Spot, offered to the author once each.
+ * `host` is offered only for a Chef-led Experience.
+ */
+export const DATE_SPOT_OPTIONAL_SECTIONS = /** @type {const} */ ([
+  "when-it-works", "what-it-is", "how-to-do-it-well", "pair-it-with", "booking", "transit", "step-free", "host",
+]);
 /** The Optional Sections of a Chef page, offered once each. */
 export const CHEF_OPTIONAL_SECTIONS = /** @type {const} */ (["portrait", "standfirst", "the-venue", "dinner-and-date", "at-home", "short-version"]);
 /** The Optional Sections of a Chef Recipe Card, offered once each. */
 export const RECIPE_CARD_OPTIONAL_SECTIONS = /** @type {const} */ (["photo", "times", "equipment", "chef-notes", "testing-notes", "pair-it-with"]);
-const OFFERABLE = [...new Set([...REVIEW_OPTIONAL_SECTIONS, ...CHEF_OPTIONAL_SECTIONS, ...RECIPE_CARD_OPTIONAL_SECTIONS])];
+const OFFERABLE = [...new Set([...REVIEW_OPTIONAL_SECTIONS, ...DATE_SPOT_OPTIONAL_SECTIONS, ...CHEF_OPTIONAL_SECTIONS, ...RECIPE_CARD_OPTIONAL_SECTIONS])];
 /** Public facts Claude looks up and the author confirms. */
 export const FACT_FIELDS = /** @type {const} */ (["address", "hours", "google-rating", "booking-url", "instagram", "website", "phone", "map-url"]);
 
@@ -33,6 +40,7 @@ export const FACT_FIELDS = /** @type {const} */ (["address", "hours", "google-ra
 const valued = {
   "spot-type": SPOT_TYPES,
   verdict: VERDICTS,
+  category: DATE_SPOT_CATEGORIES,
   payment: /** @type {const} */ (["paid", "hosted", "other"]),
   edit: /** @type {const} */ (["revisit", "correction"]),
   // A Chef page or Recipe Card: chef or bartender.
@@ -43,17 +51,21 @@ const valued = {
  * Answer topics:
  * - `name`, `neighbourhood`, `cuisine`, `price-per-person`, `visit-date`,
  *   `verdict-reason` (the wording the author accepted): free answers
- * - `spot-type`, `verdict`, `payment`: the answer plus its `value`
+ * - `spot-type`, `verdict`, `payment`, `category` (a Date Spot's): the
+ *   answer plus its `value`
  * - `edit`: an edit to a live post, asked "Did you go back, or is this a
  *   correction?"; `value` `revisit` (the Checked date moves) or
  *   `correction` (it does not). The answer holds what the author asked
  *   to change, in their words.
  * - `signal:{occasion}`: one Good-for row, `value` one of SIGNAL_VALUES
+ * - `when:{situation}`: one When it works row of a Date Spot, keyed by the
+ *   situation's slug ("After dinner, summer" is `when:after-dinner-summer`),
+ *   `value` one of SIGNAL_VALUES
  * - `offer:{section}`: an Optional Section offered once; `value: "skip"`
  *   when the author declined it
  * - `other:{anything}`: any other question the session asked
  */
-const topic = z.string().regex(/^(?:[a-z-]+|signal:[a-z-]+|offer:[a-z-]+|other:[a-z0-9-]+)$/);
+const topic = z.string().regex(/^(?:[a-z-]+|signal:[a-z-]+|when:[a-z0-9-]+|offer:[a-z-]+|other:[a-z0-9-]+)$/);
 
 const answer = object({
   date: isoDate,
@@ -69,6 +81,9 @@ const answer = object({
     const occasion = entry.topic.slice("signal:".length);
     if (!OCCASIONS.includes(/** @type {never} */ (occasion))) issue(`unknown occasion "${occasion}": one of ${OCCASIONS.join(", ")}`);
     if (!SIGNAL_VALUES.includes(/** @type {never} */ (entry.value))) issue(`a signal needs a value: one of ${SIGNAL_VALUES.join(", ")}`);
+  }
+  if (entry.topic.startsWith("when:") && !SIGNAL_VALUES.includes(/** @type {never} */ (entry.value))) {
+    issue(`a When it works row needs a value: one of ${SIGNAL_VALUES.join(", ")}`);
   }
   if (entry.topic.startsWith("offer:")) {
     const section = entry.topic.slice("offer:".length);

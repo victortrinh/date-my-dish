@@ -78,6 +78,8 @@ Optional, in design order: the author's full verdict paragraph (shown under the 
 
 Required: name, category (one of the first four above), neighbourhood, a signal with its reason, address, practical info (hours, cost, season), a hero photo with alt text, EN and FR.
 
+The Author Session makes a Date Spot the same way as a Review, with its own interview: the category and the signal are always asked, never guessed; When it works rows are the author's own situations, each with the state the author gave; and Pair it with links only to published Reviews (`scripts/posts/date-spot-session.mjs`, run by the post check). The host's name and the walking time on a Pair it with card are facts the Source Check holds to the Author Source.
+
 Optional: borough (one of Ahuntsic-Cartierville, Côte-des-Neiges–Notre-Dame-de-Grâce, Le Plateau-Mont-Royal, Le Sud-Ouest, Mercier–Hochelaga-Maisonneuve, Outremont, Rosemont–La Petite-Patrie, Verdun, Ville-Marie, Villeray–Saint-Michel–Parc-Extension, spelled as listed here; it feeds the listing's borough filter), When it works rows, What it actually is, How to do it well, Pair it with (published reviews only), booking, transit, step-free access, map, a Chef-led Experience's named host.
 
 ### Chef

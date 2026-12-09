@@ -17,8 +17,8 @@
 //                   the step to continue from.
 
 import { STATUSES } from "./status.mjs";
-import { reviewGaps } from "./author-source.mjs";
 import { contributorResume, isContributorSource } from "./contributors.mjs";
+import { interviewGaps } from "./date-spot-session.mjs";
 import { suggestionsLine } from "./suggestions.mjs";
 
 // Git-ignored, on the author's machine: when their last session started,
@@ -144,20 +144,21 @@ export function sessionStart({ rows, lastSession, today, suggestions = [], waiti
  */
 export function resumeState({ source, placedPhotos, record, companion }) {
   if (isContributorSource(source.postType)) return contributorResume({ source, placedPhotos, record, companion });
-  const gaps = reviewGaps(source);
+  const gaps = interviewGaps(source);
   const latest = new Map();
   for (const answer of source.answers ?? []) latest.set(answer.topic, answer.value ?? answer.answer);
   const name = latest.get("name") ?? record?.name ?? source.slug;
 
-  const interview = gaps.required.filter((gap) => !["story", "fact:address", "hero"].includes(gap.topic));
+  const interview = gaps.required.filter((gap) => !["story", "fact:address", "fact:hours", "hero"].includes(gap.topic));
   const photos = source.photos ?? [];
   /** @type {"story" | "gaps" | "facts" | "photos" | "authors-words" | "draft" | "checks"} */
   let next = "checks";
   if (!(source.story ?? []).length) next = "story";
   else if (interview.length || gaps.signals.length || gaps.offers.length) next = "gaps";
-  else if (gaps.required.some((gap) => gap.topic === "fact:address")) next = "facts";
+  else if (gaps.required.some((gap) => gap.topic.startsWith("fact:"))) next = "facts";
   else if (!photos.length || gaps.required.some((gap) => gap.topic === "hero") || !placedPhotos.length) next = "photos";
-  else if (!(source.authorsWords ?? []).length) next = "authors-words";
+  // A Date Spot has no My note: its Author's Words are the signal states, already answered.
+  else if (source.postType !== "date-spot" && !(source.authorsWords ?? []).length) next = "authors-words";
   else if (!record || !companion) next = "draft";
   else if (!record.locales?.["fr-CA"]) next = "french";
 
