@@ -66,6 +66,8 @@ Run `node scripts/post.mjs source gaps {slug}`. It lists, from what is saved:
 
 Run it again after each batch of answers, until `required` is empty.
 
+**What readers search for.** As soon as the neighbourhood and cuisine are saved, run `node scripts/seo/query-lists.mjs for {slug}`. It prints the search queries people used this past week for that neighbourhood and that cuisine. Use them for two things only: to choose which gaps and Optional Sections to ask about first (queries about price, groups, parking or a dish tell you what readers want answered), and later to word the question H2s the way readers ask them. A query is never a claim: nothing in it goes on the page unless the author said it, so ask ("Did it feel right for a group of four?") and never fill an answer in. When the lists are empty, carry on without them and say nothing about it to the author.
+
 **The Verdict, always asked, never guessed**, even when the story makes it obvious: "Which fits: A favourite, Depends on the night, or Not our first pick?" Save the answer with `topic: "verdict"` and `value`: `favourite`, `conditional` or `pass`. If the answer is a favourite, run `node scripts/post.mjs favourites {slug} favourite`; when `over` is true, tell the author in plain words (its `message`) and let them decide. Save what they decide.
 
 **The reason**: propose a one-line reason built from the author's own words ("If you want a relaxed dinner with careful plating, it works.") and ask them to accept or change it. Save the accepted wording with `topic: "verdict-reason"`.
