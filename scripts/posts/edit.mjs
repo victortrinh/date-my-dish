@@ -17,19 +17,40 @@
 //   - checkEdit(...): the post check against the PR's base, for a post that
 //     is live there: the Checked date moves exactly when the author said
 //     they went back, an Author Source that grew on a live post records the
-//     edit, and on a migrated post a changed Verdict or Good-for state is
-//     the author's answer. The append-only and dated-update rules live in
+//     edit, the publish date and address never change, and on a migrated
+//     post a changed Verdict, Good-for or When it works state is the
+//     author's answer. The append-only and dated-update rules live in
 //     gate.mjs; what an edit adds to a migrated post is checked by the
 //     Source Check.
+//   - linkReviewToChef(...): the one change a new Chef page makes to the
+//     live Review of its restaurant: Meet the chef links to the chef page.
+//
+// Every post type is edited the same way. A Chef page and a Recipe Card
+// have no Checked date, Google lines or update lines: their edit is always
+// saved as a correction, and `applyEdit` refuses a Google line or an update
+// line for them.
 
 import { companionSchema } from "../../src/content-contracts/companion.mjs";
 import { parseGoogleLine } from "./companion.mjs";
 import { latestAnswer } from "./author-source.mjs";
+import { kindOf } from "./contributors.mjs";
+import { isDateSpot, whenTopic } from "./date-spot-session.mjs";
+import { slugify } from "./slug.mjs";
 
 export const EDIT_TOPIC = "edit";
 export const EDIT_QUESTION = "Did you go back, or is this a correction?";
 export const EDIT_KINDS = /** @type {const} */ (["revisit", "correction"]);
 const LOCALES = /** @type {const} */ (["en", "fr-CA"]);
+
+/**
+ * Which post a record is, in the edit's terms.
+ * @param {Record<string, any>} record
+ * @returns {"review" | "date-spot" | "chef" | "recipe-card"}
+ */
+export const editType = (record) => kindOf(record) ?? (isDateSpot(record) ? "date-spot" : "review");
+
+/** Chef pages and Recipe Cards have no Checked date: an edit to one is a correction. */
+const hasChecked = (record) => !kindOf(record);
 
 /** A record's Checked date: the Companion File's, or the publish date. */
 export const checkedDate = (record) => record?.freshness?.lastChecked ?? record?.freshness?.published ?? null;
@@ -58,20 +79,34 @@ function added(source, baseSource) {
  */
 export function editState(record, source) {
   const en = record.locales?.en ?? {};
-  return {
+  const type = editType(record);
+  const common = {
     slug: record.id,
+    type,
+    migrated: Boolean(source && "migrated" in source),
+    lastEdit: source ? latestAnswer(source, EDIT_TOPIC) ?? null : null,
+  };
+  if (type === "chef") {
+    return { ...common, name: record.subject?.name, role: record.subject?.role ?? "chef", venue: record.subject?.venue, review: record.companionDateSpot ?? null, recipeCard: en.contributorRecipe ?? null, published: record.published ?? null, checked: null };
+  }
+  if (type === "recipe-card") {
+    return { ...common, name: en.title, chef: record.contributor?.name, serves: en.serves, published: record.published ?? null, checked: null };
+  }
+  const state = {
+    ...common,
     name: record.name,
     neighbourhood: record.neighbourhood,
-    migrated: Boolean(source && "migrated" in source),
     checked: checkedDate(record),
     published: record.freshness?.published ?? null,
     verdict: record.reviewVerdict ?? null,
     verdictReason: en.verdictReason ?? null,
-    goodFor: (en.goodFor ?? []).map((row) => ({ occasion: row.occasion, assessment: row.assessment })),
     googleReviews: record.googleReviews ?? [],
     updates: en.materialUpdates ?? [],
-    lastEdit: source ? latestAnswer(source, EDIT_TOPIC) ?? null : null,
   };
+  if (type === "date-spot") {
+    return { ...state, spotType: record.spotType, category: record.category ?? null, whenItWorks: (en.whenItWorks ?? []).map((row) => ({ situation: row.situation, assessment: row.assessment })) };
+  }
+  return { ...state, goodFor: (en.goodFor ?? []).map((row) => ({ occasion: row.occasion, assessment: row.assessment })) };
 }
 
 /** "locales.en.goodFor[2].reason" → ["locales", "en", "goodFor", 2, "reason"] */
@@ -101,7 +136,8 @@ function setAt(target, path, value) {
 // publish date are the post's identity.
 const GUARDED = [
   [/^id$/, "the post's id never changes"],
-  [/^(?:lastChecked|freshness(?:\..*)?)$/, "the Checked date follows the author's answer (revisit or correction); the publish date never changes"],
+  [/^(?:lastChecked|freshness(?:\..*)?|published)$/, "the Checked date follows the author's answer (revisit or correction); the publish date never changes"],
+  [/^(?:postType|recipeOrigin)$/, "a live post stays the same kind of post"],
   [/^googleReviews(?:[.[].*)?$/, "give a new Google line as \"googleReview\"; earlier lines never change"],
   [/^locales\.[^.]+\.materialUpdates(?:[.[].*)?$/, "give the update line as \"update\" ({ \"en\", \"fr-CA\" }); earlier lines never change"],
   [/^locales\.[^.]+\.slug$/, "a live post's address never changes"],
@@ -130,6 +166,13 @@ export function applyEdit({ record, companion, source, changes, today }) {
     throw new Error(`Ask the author first: "${EDIT_QUESTION}" and save the answer (topic "edit", value "revisit" or "correction") in sources/${source.slug}.json`);
   }
   const kind = answer.value;
+  const dated = hasChecked(record);
+  if (!dated && kind !== "correction") {
+    throw new Error(`A ${editType(record) === "chef" ? "Chef page" : "Recipe Card"} has no Checked date: save the edit as a correction (value "correction")`);
+  }
+  if (!dated && (changes.googleReview !== undefined || changes.update !== undefined)) {
+    throw new Error(`A ${editType(record) === "chef" ? "Chef page" : "Recipe Card"} has no Google line or update line`);
+  }
   const nextRecord = structuredClone(record);
   const nextCompanion = structuredClone(companion ?? { id: record.id });
   const changed = [];
@@ -165,15 +208,15 @@ export function applyEdit({ record, companion, source, changes, today }) {
     changed.push("companion:materialUpdates (appended)");
   }
 
-  const before = companion?.lastChecked ?? checkedDate(record);
-  if (kind === "revisit") {
+  const before = dated ? companion?.lastChecked ?? checkedDate(record) : null;
+  if (dated && kind === "revisit") {
     nextCompanion.lastChecked = today;
     if (before !== today) changed.push("companion:lastChecked");
   }
 
   const valid = companionSchema.safeParse(nextCompanion);
   if (!valid.success) throw new Error(`Companion File: ${valid.error.issues.map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`).join("; ")}`);
-  return { record: nextRecord, companion: nextCompanion, kind, checked: { before, after: kind === "revisit" ? today : before }, changed };
+  return { record: nextRecord, companion: nextCompanion, kind, checked: dated ? { before, after: kind === "revisit" ? today : before } : { before: null, after: null }, changed };
 }
 
 /**
@@ -193,8 +236,19 @@ export function checkEdit(record, before, source, baseSource) {
   const revisit = edits.findLast((entry) => entry.value === "revisit");
   const was = checkedDate(before);
   const now = checkedDate(record);
+  const published = (post) => post.freshness?.published ?? post.published ?? null;
 
-  if (now !== was && !revisit) {
+  if (published(record) !== published(before)) {
+    problems.push(`${id}: the publish date changed from ${published(before)} to ${published(record)}; it never changes on a live post`);
+  }
+  for (const locale of LOCALES) {
+    const was = before.locales?.[locale]?.slug;
+    if (was && record.locales?.[locale]?.slug !== was) problems.push(`${id}: the ${locale} address changed from "${was}"; a live post's address never changes`);
+  }
+
+  if (!hasChecked(record)) {
+    if (revisit) problems.push(`${id}: a ${editType(record) === "chef" ? "Chef page" : "Recipe Card"} has no Checked date, so its edit is a correction (the "edit" answer in ${where} has value "revisit")`);
+  } else if (now !== was && !revisit) {
     problems.push(`${id}: the Checked date moved from ${was} to ${now}, but the author did not say they went back (no "edit" answer with value "revisit" in ${where}). A correction leaves the Checked date as it was.`);
   } else if (revisit && now !== revisit.date) {
     problems.push(`${id}: the author went back (${revisit.date}), so the Checked date is ${revisit.date}, not ${now}.`);
@@ -222,6 +276,60 @@ export function checkEdit(record, before, source, baseSource) {
         problems.push(`${id}: Good for ${row.occasion} is now "${row.assessment}" but the author did not give it (no "signal:${row.occasion}" answer with that value in ${where})`);
       }
     }
+    const situations = before.locales?.en?.whenItWorks ?? [];
+    for (const row of record.locales?.en?.whenItWorks ?? []) {
+      const old = situations.find((candidate) => candidate.situation === row.situation);
+      if (old && old.assessment === row.assessment) continue;
+      const topic = whenTopic(row.situation);
+      if (latestAnswer(source, topic)?.value !== row.assessment) {
+        problems.push(`${id}: When it works "${row.situation}" is now "${row.assessment}" but the author did not give it (no "${topic}" answer with that value in ${where})`);
+      }
+    }
   }
   return problems;
+}
+
+// ---------------------------------------------------------------------------
+// A new Chef page and the live Review of its restaurant
+// ---------------------------------------------------------------------------
+
+const sameName = (a, b) => Boolean(a && b) && slugify(a) === slugify(b);
+const MEET_FIELDS = /** @type {const} */ (["meetChef", "meetTheBartender"]);
+
+/**
+ * The live Review a Chef page belongs to, and where its Meet section stands.
+ * @param {Record<string, any>} chef the Chef page
+ * @param {Record<string, any>[]} spots the published Reviews and Date Spots
+ * @returns {{ review: Record<string, any> | null, field: "meetChef" | "meetTheBartender" | null, linked: boolean, names: boolean }}
+ *   `names`: the Review's Meet section names this chef; `linked`: it links
+ *   to this chef page in both languages
+ */
+export function reviewLink(chef, spots) {
+  const review = (spots ?? []).find((spot) => spot.id === chef.companionDateSpot) ?? null;
+  const field = review ? MEET_FIELDS.find((key) => review.locales?.en?.[key]) ?? null : null;
+  const lead = field ? review?.locales?.en?.[field] : null;
+  const names = Boolean(lead) && sameName(lead.name, chef.subject?.name);
+  const linked = names && LOCALES.every((locale) => review?.locales?.[locale]?.[/** @type {string} */ (field)]?.profileId === chef.id);
+  return { review, field, linked, names };
+}
+
+/**
+ * Link a live Review's Meet the chef (or Meet the bartender) to the new Chef
+ * page of the chef it names, in both languages. Nothing else changes: the
+ * link is an id, not a claim, so the Review's Author Source and Checked date
+ * stay as they are (like a Make a night of it pick's spotId).
+ * @param {Record<string, any>} review the Review record as it is in the collection (no Companion File merged)
+ * @param {Record<string, any>} chef the Chef page
+ * @returns {Record<string, any>} the Review record with the link
+ */
+export function linkReviewToChef(review, chef) {
+  if (review.id !== chef.companionDateSpot) throw new Error(`${chef.id} belongs to "${chef.companionDateSpot ?? "no published review"}", not ${review.id}`);
+  const { field, names } = reviewLink(chef, [review]);
+  if (!field) throw new Error(`${review.id} has no Meet the chef section. Adding one changes what the review says: it is an edit to the review, in the author's words (Edit a live post).`);
+  if (!names) throw new Error(`${review.id}'s Meet section is about ${review.locales.en[field].name}, not ${chef.subject?.name}`);
+  const next = structuredClone(review);
+  for (const locale of LOCALES) {
+    if (next.locales?.[locale]?.[field]) next.locales[locale][field].profileId = chef.id;
+  }
+  return next;
 }

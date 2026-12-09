@@ -6,14 +6,16 @@
 // calls it in the pre-build step and in the PR check (adding the photo
 // budgets, which read the files), and the contract tests call it directly.
 // On a pull request, an edit to a live post is held to the edit rules
-// (edit.mjs): the Checked date moves only when the author went back.
+// (edit.mjs), whatever the post type: the Checked date moves only when the
+// author went back. A Chef page whose restaurant's Review names the chef in
+// Meet the chef needs that Review to link to it (`post.mjs link`).
 
 import { checkAuthorJudgment, checkSourceAppendOnly } from "./author-source.mjs";
 import { contributorJudgment, contributorLinkProblems, contributorSourceCheck } from "./contributors.mjs";
 import { checkDateSpotJudgment, isDateSpot } from "./date-spot-session.mjs";
 import { contentRoutes, frenchCheck } from "./french.mjs";
 import { publishGate } from "./gate.mjs";
-import { checkEdit } from "./edit.mjs";
+import { checkEdit, reviewLink } from "./edit.mjs";
 import { sourceCheck } from "./source-check.mjs";
 
 /**
@@ -47,17 +49,23 @@ export function postCheck({ collections, sources, base }) {
         problems.push(`${post.id}: no Author Source names this post (sources/${post.id}.json)`);
         continue;
       }
+      const before = base ? (base.collections[key] ?? []).find((candidate) => candidate.id === post.id) ?? null : null;
+      if (base) problems.push(...checkEdit(post, before, found, base.sources.get(found.slug)));
       if (key !== "spots") {
         // Chef pages and Recipe Cards: the chef's words as supplied, and their links.
         const links = contributorLinkProblems(post, collections);
         problems.push(...contributorJudgment(post, found), ...contributorSourceCheck(post, found), ...links.problems);
         warnings.push(...links.warnings);
+        if (key === "profiles" && post.companionDateSpot) {
+          const link = reviewLink(post, collections.spots ?? []);
+          if (link.names && !link.linked) {
+            problems.push(`${post.id}: the review ${link.review?.id} names ${post.subject?.name} in its Meet section but does not link to this chef page (run "node scripts/post.mjs link ${post.id}")`);
+          }
+        }
         continue;
       }
       problems.push(...(isDateSpot(post) ? checkDateSpotJudgment(post, found, records) : checkAuthorJudgment(post, found)));
-      const before = base ? (base.collections.spots ?? []).find((candidate) => candidate.id === post.id) ?? null : null;
       problems.push(...sourceCheck(post, found, { base: Boolean(base), before }));
-      if (base) problems.push(...checkEdit(post, before, found, base.sources.get(found.slug)));
     }
   }
   if (base) {
