@@ -3,15 +3,13 @@
   "records": [
     "othym"
   ],
-  "notion": {
-    "pageId": "a6d7eb1b-98f4-4df9-9c1c-7271bded63da",
-    "number": 81,
-    "postType": "Restaurant Reviews",
-    "status": "Published",
+  "migrated": {
+    "from": "notion",
+    "on": "2026-12-09",
     "title": "Othym Review: Seasonal Québec Cooking and BYOW Details",
     "borough": "Ville-Marie",
     "publishDate": null,
-    "lastEditedTime": 1792725297077
+    "lastEdited": 1792725297077
   },
   "metadata": {
     "URL": "/en/reviews/village/othym/",
@@ -622,7 +620,7 @@
       "bytes": 100512,
       "alt": "",
       "hero": true,
-      "notionFile": "DSCF6051.jpg"
+      "originalFile": "DSCF6051.jpg"
     },
     {
       "src": "/images/date-spots/othym-photo-2.webp",
@@ -631,7 +629,7 @@
       "bytes": 59484,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6045.jpg"
+      "originalFile": "DSCF6045.jpg"
     },
     {
       "src": "/images/date-spots/othym-photo-3.webp",
@@ -640,7 +638,7 @@
       "bytes": 56102,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6069.jpg"
+      "originalFile": "DSCF6069.jpg"
     },
     {
       "src": "/images/date-spots/othym-photo-4.webp",
@@ -650,7 +648,7 @@
       "large": "/images/date-spots/othym-photo-4-large.webp",
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6079.jpg"
+      "originalFile": "DSCF6079.jpg"
     },
     {
       "src": "/images/date-spots/othym-photo-5.webp",
@@ -659,7 +657,7 @@
       "bytes": 54872,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6059.jpg"
+      "originalFile": "DSCF6059.jpg"
     },
     {
       "src": "/images/date-spots/othym-photo-6.webp",
@@ -669,7 +667,7 @@
       "large": "/images/date-spots/othym-photo-6-large.webp",
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6087.jpg"
+      "originalFile": "DSCF6087.jpg"
     },
     {
       "src": "/images/date-spots/othym-photo-7.webp",
@@ -678,7 +676,7 @@
       "bytes": 67530,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6095.jpg"
+      "originalFile": "DSCF6095.jpg"
     },
     {
       "src": "/images/date-spots/othym-photo-8.webp",
@@ -687,7 +685,7 @@
       "bytes": 56900,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6057.jpg"
+      "originalFile": "DSCF6057.jpg"
     },
     {
       "src": "/images/date-spots/othym-photo-9.webp",
@@ -696,10 +694,10 @@
       "bytes": 69092,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6055.jpg"
+      "originalFile": "DSCF6055.jpg"
     }
   ],
-  "legacy": {
+  "previousReview": {
     "name": "othym-montreal",
     "en": {
       "texts": [

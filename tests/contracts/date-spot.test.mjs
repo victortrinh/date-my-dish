@@ -328,7 +328,7 @@ test("editorial targets warn without blocking", () => {
   assert.ok(editorialWarnings(favourites).some((warning) => /one in four/.test(warning)));
 });
 
-test("borough is optional and, when set, one of the Montréal boroughs as Notion spells them", () => {
+test("borough is optional and, when set, one of the Montréal boroughs", () => {
   accepts(fixture("activity"));
   const inBorough = fixture("activity"); inBorough.borough = "Côte-des-Neiges–Notre-Dame-de-Grâce"; accepts(inBorough);
   const hyphenated = fixture("activity"); hyphenated.borough = "Côte-des-Neiges-Notre-Dame-de-Grâce"; rejects(hyphenated);

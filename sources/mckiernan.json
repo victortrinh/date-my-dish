@@ -3,15 +3,13 @@
   "records": [
     "mckiernan"
   ],
-  "notion": {
-    "pageId": "db13ded7-a3ca-450a-8b03-b4f198bed99f",
-    "number": 53,
-    "postType": "Restaurant Reviews",
-    "status": "Published",
+  "migrated": {
+    "from": "notion",
+    "on": "2026-12-09",
     "title": "McKiernan Brunch Review: Food, Prices, and the Canal Walk",
     "borough": "Le Sud-Ouest",
     "publishDate": null,
-    "lastEditedTime": 1792725297726
+    "lastEdited": 1792725297726
   },
   "metadata": {
     "URL": "/en/reviews/ville-emard/mckiernan/",
@@ -570,7 +568,7 @@
       "bytes": 66356,
       "alt": "",
       "hero": true,
-      "notionFile": "DSCF3689.jpg"
+      "originalFile": "DSCF3689.jpg"
     },
     {
       "src": "/images/date-spots/mckiernan-photo-2.webp",
@@ -580,7 +578,7 @@
       "large": "/images/date-spots/mckiernan-photo-2-large.webp",
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF3700.jpg"
+      "originalFile": "DSCF3700.jpg"
     },
     {
       "src": "/images/date-spots/mckiernan-photo-3.webp",
@@ -590,7 +588,7 @@
       "large": "/images/date-spots/mckiernan-photo-3-large.webp",
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF3686.jpg"
+      "originalFile": "DSCF3686.jpg"
     },
     {
       "src": "/images/date-spots/mckiernan-photo-4.webp",
@@ -599,10 +597,10 @@
       "bytes": 55320,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF3694.jpg"
+      "originalFile": "DSCF3694.jpg"
     }
   ],
-  "legacy": {
+  "previousReview": {
     "name": "mckiernan-montreal",
     "en": {
       "texts": [

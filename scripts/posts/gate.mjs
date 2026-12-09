@@ -1,18 +1,18 @@
-// scripts/notion-story/gate.mjs
+// scripts/posts/gate.mjs
 //
-// The publish gate for imported posts. It runs every collection, with its
+// The publish gate. It runs every collection, with its
 // Companion Files merged in, through the real content contracts (required
 // fields, EN and FR parity), resolves links across collections, and adds the
 // checks a schema can't express: Google snapshots and update lines are
 // append-only, a changed recommendation carries a new dated update line, no
 // author placeholder or em-dash reaches the page, and no venue is published
-// twice. The same gate runs in the Importer routine and in CI.
+// twice. The same gate runs before every build and in CI.
 
 import { dateSpotsSchema } from "../../src/content-contracts/date-spot.mjs";
 import { contributorRecipesSchema } from "../../src/content-contracts/contributor-recipe.mjs";
 import { extendedProfilesSchema } from "../../src/content-contracts/extended-profile.mjs";
 import { checkCrossReferences } from "../../src/content-contracts/cross-references.mjs";
-import { slugify } from "./fields.mjs";
+import { slugify } from "./slug.mjs";
 
 export const COLLECTIONS = /** @type {const} */ ({
   spots: { label: "Date Spots and Reviews", schema: dateSpotsSchema },
@@ -139,7 +139,7 @@ export function checkDuplicateVenues(spots) {
   const problems = [];
   for (const spot of spots) {
     const key = `${slugify(spot.name ?? "")}|${slugify(spot.city ?? "Montréal")}`;
-    if (seen.has(key)) problems.push(`${spot.id}: same venue as ${seen.get(key)} (${spot.name}). Flag the duplicate Notion rows instead of publishing twice.`);
+    if (seen.has(key)) problems.push(`${spot.id}: same venue as ${seen.get(key)} (${spot.name}). A venue is published once.`);
     else seen.set(key, spot.id);
   }
   return problems;

@@ -1,9 +1,9 @@
-// scripts/notion-story/french.mjs
+// scripts/posts/french.mjs
 //
-// Deterministic checks on the Quebec French the Importer writes
-// (docs/editorial-publishing-system.md, "French"; routines/importer.md,
-// step 9). The translation itself is the routine's work; these checks make
-// sure it kept the English structure and facts:
+// Deterministic checks on a post's Quebec French
+// (docs/editorial-publishing-system.md, "French"). The translation itself is
+// written elsewhere; these checks make sure it kept the English structure
+// and facts:
 //
 //   - Parity: the FR has the same sections, signals, dish tags, links and
 //     dates as the EN, path by path (the content contract only says that the
@@ -12,14 +12,10 @@
 //     trailing slash, and points at the FR page of whatever the EN link
 //     points at.
 //   - Untranslated copy and France-French usage the site does not use.
-//   - For the seven pre-rework reviews, the FR traces to their existing FR
-//     MDX (the Verbatim Check, run with the old FR as its source). An FR
-//     sentence that does not trace is allowed only where the EN at the same
-//     path has Notion text the old EN never had, and is listed for the PR.
 
 import { LOCALE_ONLY_KEYS, STRUCTURAL_KEYS } from "../../src/content-contracts/date-spot.mjs";
 import { dateSpotDetailPath, neighbourhoodSlug } from "../../src/content-contracts/date-spot-paths.mjs";
-import { proseStrings, sentences, traces, words } from "./verbatim.mjs";
+import { proseStrings, words } from "./sentence-trace.mjs";
 
 const FR = "fr-CA";
 
@@ -123,7 +119,7 @@ export function frenchRouteProblem(href, routes) {
   return null;
 }
 
-/** Reader copy of a locale, by path, with the same exclusions as the Verbatim Check. */
+/** Reader copy of a locale, by path, without identifiers, enums and Companion File fields. */
 const byPath = (copy) => new Map(proseStrings(copy ?? {}).map(({ path, text }) => [path, text]));
 
 /**
@@ -220,7 +216,7 @@ const numbers = (text) => (String(text).replace(LINK, "$1").match(/\d+(?:[.,]\d+
 
 /**
  * Prose fields whose numbers differ between EN and FR. A warning, not a
- * failure: "6 pm" is "18 h" in Quebec French. Listed in the PR for Victor.
+ * failure: "6 pm" is "18 h" in Quebec French. Listed for the reviewer.
  * @param {Record<string, any>} en
  * @param {Record<string, any>} fr
  */
@@ -236,55 +232,20 @@ export function numberWarnings(en, fr) {
 }
 
 /**
- * The Verbatim Check for the seven pre-rework reviews, with their existing
- * FR MDX as the source. The FR at a path may carry new (translated)
- * sentences only as many as the EN at that path has sentences the old EN
- * MDX never had: Notion text that is new since the old review.
- * @param {Record<string, any>} en the Notion-derived EN copy (Companion File not merged)
- * @param {Record<string, any>} fr the FR copy, Companion File not merged
- * @param {{ en: { texts: string[] }, fr: { texts: string[] } }} legacy old EN and FR text blocks
- * @returns {{ ok: boolean, offending: { path: string, sentence: string }[], translated: { path: string, sentence: string }[] }}
- */
-export function legacyFrenchCheck(en, fr, legacy) {
-  const oldEn = legacy.en.texts.map(words);
-  const oldFr = legacy.fr.texts.map(words);
-  const enByPath = byPath(en);
-  const offending = [];
-  const translated = [];
-  for (const [path, text] of byPath(fr)) {
-    const untraced = sentences(text).filter((sentence) => !traces(sentence, oldFr));
-    if (untraced.length === 0) continue;
-    const newInEn = sentences(enByPath.get(path) ?? "").filter((sentence) => !traces(sentence, oldEn)).length;
-    const target = untraced.length <= newInEn ? translated : offending;
-    target.push(...untraced.map((sentence) => ({ path, sentence })));
-  }
-  return { ok: offending.length === 0, offending, translated };
-}
-
-/**
  * Every FR check on one record.
- * @param {Record<string, any>} record the Notion-derived record (Companion File not merged)
  * @param {Record<string, any>} merged the record as it will publish (Companion File merged)
- * @param {{ routes: ReturnType<typeof contentRoutes>, legacy?: { en: { texts: string[] }, fr: { texts: string[] } } | null }} options
- * @returns {{ problems: string[], warnings: string[], translated: { path: string, sentence: string }[] }}
+ * @param {{ routes: ReturnType<typeof contentRoutes> }} options
+ * @returns {{ problems: string[], warnings: string[] }}
  */
-export function frenchCheck(record, merged, { routes, legacy }) {
-  const id = record.id;
+export function frenchCheck(merged, { routes }) {
+  const id = merged.id;
   const en = merged.locales?.en;
   const fr = merged.locales?.[FR];
-  if (!en || !fr) return { problems: [`${id}: no ${en ? FR : "en"} copy. Every imported post has an EN and a Quebec French version.`], warnings: [], translated: [] };
+  if (!en || !fr) return { problems: [`${id}: no ${en ? FR : "en"} copy. Every post has an EN and a Quebec French version.`], warnings: [] };
   const problems = [
     ...parityDifferences(en, fr).map((line) => `${id}: parity: ${line}`),
     ...linkProblems(en, fr, routes).map((line) => `${id}: ${line}`),
     ...usageProblems(en, fr).map((line) => `${id}: ${line}`),
   ];
-  let translated = [];
-  if (legacy) {
-    const result = legacyFrenchCheck(record.locales?.en ?? {}, record.locales?.[FR] ?? {}, legacy);
-    for (const { path, sentence } of result.offending) {
-      problems.push(`${id}: locales.fr-CA.${path}: does not trace to the existing FR review after section fitting and the Allowed Edits: "${sentence}"`);
-    }
-    translated = result.translated;
-  }
-  return { problems, warnings: numberWarnings(en, fr).map((line) => `${id}: ${line}`), translated };
+  return { problems, warnings: numberWarnings(en, fr).map((line) => `${id}: ${line}`) };
 }

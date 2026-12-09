@@ -1,6 +1,6 @@
-// scripts/notion-story/images.mjs
+// scripts/posts/images.mjs
 //
-// Download and optimise a post's Notion photos: the hero at most 1200px
+// Optimise a post's photos: the hero at most 1200px
 // wide and under 200 KB, every other photo at most 900px wide and under
 // 150 KB, WebP, with a real descriptive filename built from the slug and
 // the author's alt text (docs/editorial-publishing-system.md, "SEO rules"
@@ -9,10 +9,8 @@
 // most 2400px wide and under 400 KB), which only the full-screen photo
 // viewer loads, on a click.
 
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import sharp from "sharp";
-import { slugify } from "./fields.mjs";
+import { slugify } from "./slug.mjs";
 
 export const IMAGE_BUDGETS = {
   hero: { maxWidth: 1200, maxBytes: 200 * 1024 },
@@ -91,40 +89,4 @@ export function largeFilename(filename) {
 export async function viewerCopy(input, pageWidth) {
   const { data, width } = await optimiseImage(input, IMAGE_BUDGETS.viewer);
   return width > pageWidth ? data : null;
-}
-
-/**
- * Download every source image, optimise it, and write it under the
- * collection's image folder. The hero is `heroIndex` (the first photo
- * unless the agent picks another).
- * @param {import("./parse.mjs").SourceImage[]} images
- * @param {{ slug: string, postType: keyof typeof IMAGE_DIRS, heroIndex?: number, root?: string, fetchImpl?: typeof fetch }} options
- * @returns {Promise<{ src: string, width: number, height: number, bytes: number, large?: string, alt: string, hero: boolean, notionFile: string }[]>}
- */
-export async function downloadImages(images, { slug, postType, heroIndex = 0, root = ".", fetchImpl = fetch }) {
-  const dir = IMAGE_DIRS[postType];
-  const taken = new Set();
-  const results = [];
-  for (const [index, image] of images.entries()) {
-    if (!/^https?:/.test(image.url)) throw new Error(`Image "${image.file}" has no downloadable URL (was the page fetched with signed file URLs?)`);
-    const response = await fetchImpl(image.url);
-    if (!response.ok) throw new Error(`Could not download image "${image.file}": HTTP ${response.status}`);
-    const hero = index === heroIndex;
-    const input = Buffer.from(await response.arrayBuffer());
-    const { data, width, height } = await optimiseImage(input, hero ? IMAGE_BUDGETS.hero : IMAGE_BUDGETS.other);
-    const filename = imageFilename(slug, image.alt, index, taken);
-    const outPath = join(root, dir, filename);
-    mkdirSync(dirname(outPath), { recursive: true });
-    writeFileSync(outPath, data);
-    const publicDir = `/${dir.replace(/^public\//, "")}`;
-    const result = { src: `${publicDir}/${filename}`, width, height, bytes: data.length, alt: image.alt, hero, notionFile: image.file };
-    const large = hero ? null : await viewerCopy(input, width);
-    if (large) {
-      const largeName = largeFilename(filename);
-      writeFileSync(join(root, dir, largeName), large);
-      result.large = `${publicDir}/${largeName}`;
-    }
-    results.push(result);
-  }
-  return results;
 }

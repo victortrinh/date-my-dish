@@ -8,7 +8,7 @@
 // Usage:
 //   node scripts/venue-maintenance-reminders.mjs [--dry-run]
 
-import { dueForRecheck } from "./notion-story/maintenance.mjs";
+import { dueForRecheck } from "./posts/recheck.mjs";
 import { loadCollection } from "../src/content-contracts/load.mjs";
 
 const ISSUE_TITLE = "Venue maintenance reminders";
@@ -21,10 +21,9 @@ function buildBody(due, today) {
   const lines = [
     `As of ${today}, these Date Spots are due for a fact recheck.`,
     "",
-    "For each one: revisit or re-verify the facts, then in its Notion Story bump",
-    "`Last checked` and, if anything material changed, add a dated Material",
-    "update in both locales. Republish through the normal Notion Story PR flow",
-    "-- this issue never edits content itself.",
+    "For each one: revisit or re-verify the facts, then move its Checked date",
+    "and, if anything material changed, add a dated update line in both",
+    "locales. This issue never edits content itself.",
     "",
     ...due.map((spot) => `- [ ] **${spot.name}** (\`${spot.id}\`) -- last checked ${spot.lastChecked}. ${spot.reason}.`),
   ];

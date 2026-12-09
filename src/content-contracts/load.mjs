@@ -28,7 +28,7 @@ export function readCompanions(dir = DEFAULT_EDITORIAL_DIR) {
 }
 
 /**
- * The Notion-derived records in `sourcePath`, each with its Companion File
+ * The post records in `sourcePath`, each with its Companion File
  * merged over it. Records stay unvalidated: parse them with the collection
  * schema.
  * @param {string} sourcePath a collection JSON array

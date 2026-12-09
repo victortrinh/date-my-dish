@@ -1,0 +1,141 @@
+// scripts/post.mjs
+//
+// The deterministic steps of publishing a post, run before every build and
+// again by CI.
+//
+//   node scripts/post.mjs check [--base <git ref>]
+//       The publish gate over every published post (content contracts with
+//       Companion Files merged, links, no author placeholders or em-dashes,
+//       no venue twice), the photo budgets, and the French checks: EN and
+//       FR parity path by path, FR routes and links, untranslated copy and
+//       Quebec usage. With --base, also the append-only and dated-update
+//       rules against the PR's base. Prints number warnings for the
+//       reviewer.
+//
+//   node scripts/post.mjs companion <slug> <proposal.json>
+//       Merge a Companion File proposal. Fields already in the file are
+//       never overwritten.
+
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import sharp from "sharp";
+import { applyCompanion } from "../src/content-contracts/companion.mjs";
+import { DEFAULT_EDITORIAL_DIR, readCompanions } from "../src/content-contracts/load.mjs";
+import { IMAGE_BUDGETS } from "./posts/images.mjs";
+import { writeCompanion } from "./posts/companion.mjs";
+import { publishGate } from "./posts/gate.mjs";
+import { contentRoutes, frenchCheck } from "./posts/french.mjs";
+
+const COLLECTION_PATHS = {
+  spots: "src/content/date-spots.json",
+  recipes: "src/content/contributor-recipes.json",
+  profiles: "src/content/extended-profiles.json",
+};
+
+const args = process.argv.slice(2);
+const command = args[0];
+const option = (name) => {
+  const index = args.indexOf(`--${name}`);
+  return index === -1 ? undefined : args[index + 1];
+};
+const readJson = (path, fallback) => (existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : fallback);
+
+function companion() {
+  const [, slug, proposalPath] = args;
+  if (!slug || !proposalPath) throw new Error("Usage: companion <slug> <proposal.json>");
+  const proposal = { ...JSON.parse(readFileSync(proposalPath, "utf8")), id: slug };
+  console.log(JSON.stringify(writeCompanion(proposal), null, 2));
+}
+
+/** A file as it is at a git ref, or null when it did not exist there. */
+function readAtRef(ref, path) {
+  try {
+    return execFileSync("git", ["show", `${ref}:${path}`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  } catch {
+    return null;
+  }
+}
+
+/** The merged collections as they are at a git ref (the PR's base). */
+function collectionsAtRef(ref) {
+  const companions = new Map();
+  let names = "";
+  try {
+    names = execFileSync("git", ["ls-tree", "--name-only", `${ref}:${DEFAULT_EDITORIAL_DIR}`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  } catch {
+    names = "";
+  }
+  for (const name of names.split("\n").filter((file) => file.endsWith(".json"))) {
+    const companionFile = JSON.parse(readAtRef(ref, `${DEFAULT_EDITORIAL_DIR}/${name}`) ?? "null");
+    if (companionFile?.id) companions.set(companionFile.id, companionFile);
+  }
+  /** @type {Record<string, any[]>} */
+  const collections = {};
+  for (const [key, path] of Object.entries(COLLECTION_PATHS)) {
+    const records = JSON.parse(readAtRef(ref, path) ?? "[]");
+    collections[key] = records.map((record) => (companions.has(record.id) ? applyCompanion(record, companions.get(record.id)) : record));
+  }
+  return collections;
+}
+
+async function imageProblems(record) {
+  const problems = [];
+  const hero = record.image?.src;
+  const photos = Object.values(record.photos ?? {});
+  const large = new Set(photos.map((photo) => photo.large).filter(Boolean));
+  const paths = [hero, ...photos.map((photo) => photo.src), ...large].filter(Boolean);
+  for (const src of paths) {
+    const file = join("public", src);
+    if (!existsSync(file)) continue; // validate-date-spots reports missing files
+    const budget = src === hero ? IMAGE_BUDGETS.hero : large.has(src) ? IMAGE_BUDGETS.viewer : IMAGE_BUDGETS.other;
+    const bytes = readFileSync(file).length;
+    const { width = 0 } = await sharp(file).metadata();
+    if (bytes > budget.maxBytes) problems.push(`${record.id}: ${src} is ${Math.round(bytes / 1024)} KB; the budget is ${budget.maxBytes / 1024} KB`);
+    if (width > budget.maxWidth) problems.push(`${record.id}: ${src} is ${width}px wide; the budget is ${budget.maxWidth}px`);
+  }
+  return problems;
+}
+
+async function check() {
+  const companions = readCompanions();
+  const problems = [];
+  const frWarnings = [];
+  /** @type {Record<string, any[]>} */
+  const merged = {};
+  for (const [key, path] of Object.entries(COLLECTION_PATHS)) {
+    merged[key] = readJson(path, []).map((record) => (companions.has(record.id) ? applyCompanion(record, companions.get(record.id)) : record));
+  }
+  const routes = contentRoutes(merged);
+  for (const records of Object.values(merged)) {
+    for (const record of records) {
+      problems.push(...(await imageProblems(record)));
+      const fr = frenchCheck(record, { routes });
+      problems.push(...fr.problems);
+      frWarnings.push(...fr.warnings);
+    }
+  }
+  const base = option("base");
+  const gate = publishGate(/** @type {any} */ (merged), base ? collectionsAtRef(base) : {});
+  problems.push(...gate.problems);
+
+  if (frWarnings.length) console.log(`French warnings (for the reviewer):\n${frWarnings.map((line) => `  - ${line}`).join("\n")}`);
+  if (problems.length) {
+    console.error(`Post check failed:\n${problems.map((line) => `  - ${line}`).join("\n")}`);
+    process.exitCode = 1;
+    return;
+  }
+  const count = Object.values(merged).reduce((sum, records) => sum + records.length, 0);
+  console.log(`Post check passed for ${count} published post(s).`);
+}
+
+const commands = { check, companion };
+if (!Object.hasOwn(commands, command)) {
+  console.error(`Usage: node scripts/post.mjs <${Object.keys(commands).join("|")}> [options]. See the header of this file.`);
+  process.exitCode = 1;
+} else {
+  Promise.resolve(commands[/** @type {keyof typeof commands} */ (command)]()).catch((error) => {
+    console.error(`[FATAL] ${error.message}`);
+    process.exitCode = 1;
+  });
+}

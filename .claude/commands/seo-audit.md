@@ -11,8 +11,8 @@ Read the spec's "SEO rules", "Edit policy" and "Performance budgets" first. Term
   - `metaDescription`: 120 to 160 characters, aim for 150 to 160. Write the FR one from the FR prose; never translate the EN meta.
   - `imageAlt`: describes the plate or the place, no "Image of" prefix.
   - Internal links: `pairItWith` (Date Spots), pointing only at published posts.
-- **Make a night of it.** Make a night of it picks are the author's, imported from Notion into the record (`locales.*.makeANight` in `src/content/date-spots.json`); a pick with no published Date Spot shows unlinked. The one link edit there: when a pick's venue now has a published Date Spot, add that Date Spot's id as the pick's `spotId`, in both locales, changing nothing else in the pick. Never set `makeANight` in a Companion File: it would replace the author's picks.
-- **No prose edits.** Prose belongs to the read-only Notion database. Never change a sentence, heading, paragraph order or table cell in the collection JSON (`src/content/date-spots.json`, `extended-profiles.json`, `contributor-recipes.json`). Prose problems (spelling, an H2 that could be phrased as a searcher's question, an overlong paragraph) are reported for Victor to fix in Notion; the Importer carries the fix over on the next sync.
+- **Make a night of it.** Make a night of it picks are the author's, kept in the record (`locales.*.makeANight` in `src/content/date-spots.json`); a pick with no published Date Spot shows unlinked. The one link edit there: when a pick's venue now has a published Date Spot, add that Date Spot's id as the pick's `spotId`, in both locales, changing nothing else in the pick. Never set `makeANight` in a Companion File: it would replace the author's picks.
+- **No prose edits.** Prose belongs to the author. Never change a sentence, heading, paragraph order or table cell in the collection JSON (`src/content/date-spots.json`, `extended-profiles.json`, `contributor-recipes.json`). Prose problems (spelling, an H2 that could be phrased as a searcher's question, an overlong paragraph) are reported for the author to accept or refuse.
 - **No new content.** Never create a post, a Companion File for a post that has none, or any other file under `src/content/`. Report content gaps; never fill them.
 - Never change Victor's calls: verdict and reason, Good-for and When-it-works signals, Spot Type, category, neighbourhood, Checked date, update lines, Google Snapshot lines, Instagram handle, booking link.
 - Never pad toward a word count or add sections to raise the internal-link count.
@@ -58,4 +58,4 @@ Read the spec's "SEO rules", "Edit policy" and "Performance budgets" first. Term
 
 ## Output
 
-A scorecard per locale: pass, warn or fail for each check above, the Companion File changes you made (field, before, after, reason), and a separate list of prose suggestions and content gaps for Victor, each quoting the sentence and naming the post and its Notion row (`notion/published.json`).
+A scorecard per locale: pass, warn or fail for each check above, the Companion File changes you made (field, before, after, reason), and a separate list of prose suggestions and content gaps for Victor, each quoting the sentence and naming the post.

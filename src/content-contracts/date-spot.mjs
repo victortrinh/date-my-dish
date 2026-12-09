@@ -14,11 +14,11 @@ const object = (shape) => z.object(shape).strict();
 // The four fixed Date Spot categories, in the order "Make a night of it"
 // always shows them. Category and neighbourhood listings key off these too.
 export const DATE_SPOT_CATEGORIES = /** @type {const} */ (["activities-sports", "arts-culture", "games-entertainment", "nature-scenic"]);
-// A review's "Make a night of it" picks come from its Notion text, which also
-// names Social and Romantic places (a market, a promenade). Those picks keep
+// A review's "Make a night of it" picks are the author's, and also
+// name Social and Romantic places (a market, a promenade). Those picks keep
 // the fifth category, last; a Date Spot page never carries it.
 export const NIGHT_CATEGORIES = /** @type {const} */ ([...DATE_SPOT_CATEGORIES, "social-romantic"]);
-// Montréal boroughs, spelled as the Notion Borough property spells them. The
+// Montréal boroughs, spelled as the City of Montréal spells them. The
 // Date Spots listing filters by borough; neighbourhood stays the finer place
 // name used in titles, breadcrumbs and neighbourhood guides.
 export const BOROUGHS = /** @type {const} */ ([

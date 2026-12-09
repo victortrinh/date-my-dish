@@ -18,7 +18,7 @@ for (const [locale, route] of Object.entries(restaurant)) {
     expect(await page.locator("[data-dish-tag]").evaluateAll((tags) => tags.map((tag) => tag.getAttribute("data-dish-tag")))).toEqual(["order-this", "worth-it", "skip"]);
     await expect(page.locator("#order li").nth(2).locator("[data-dish-tag]")).toHaveCount(0);
     // The verdict, Checked date, update line, venue facts and meta title come
-    // from the Companion File, which wins over the Notion-derived record.
+    // from the Companion File, which wins over the post record.
     await expect(page.locator("#verdict [data-verdict]")).toHaveAttribute("data-verdict", "favourite");
     await expect(page).toHaveTitle(new RegExp(`Companion ${locale.toUpperCase()} Title`));
     await expect(page.locator("#note time")).toHaveAttribute("datetime", "2026-01-04");
@@ -144,7 +144,7 @@ test("the occasion filter matches ideal and caveat signals and combines with the
 // The seven reviews published before the rework lived at flat
 // /{locale}/{reviews|critiques}/{slug}-montreal/ URLs. Each one 301s, in one
 // hop, to its nested URL: the neighbourhood and slug its record renders at
-// (public/_redirects; the Notion H1 and Slug decide both).
+// (public/_redirects; the record's neighbourhood and slug decide both).
 const legacyReviews = {
   "giwa-verdun": ["verdun", "giwa"],
   "hoogan-et-beaufort": ["rosemont", "hoogan-et-beaufort"],

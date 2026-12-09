@@ -1,16 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import {
-  CATEGORY_SLUGS, contentRoutes, expectedFrenchHref, frenchCheck, frenchRouteProblem, legacyFrenchCheck, linkProblems,
+  CATEGORY_SLUGS, contentRoutes, expectedFrenchHref, frenchCheck, frenchRouteProblem, linkProblems,
   numberWarnings, parityDifferences, usageProblems,
-} from "../../scripts/notion-story/french.mjs";
-import { LEGACY_REVIEWS, legacyTexts, readLegacyReview } from "../../scripts/notion-story/legacy.mjs";
-import { publishGate } from "../../scripts/notion-story/gate.mjs";
+} from "../../scripts/posts/french.mjs";
+import { publishGate } from "../../scripts/posts/gate.mjs";
 import { dateSpotSchema } from "../../src/content-contracts/date-spot.mjs";
 import { dateSpotFixture, extendedProfileFixture } from "./date-spot-fixtures.mjs";
 
-// Mechanical records only: no real post is translated or imported here.
+// Mechanical records only: no real post is translated here.
 
 /**
  * A restaurant fixture whose FR is a section-by-section "translation" of the
@@ -48,9 +47,9 @@ function translatedPair(id = "test-only-fr", name = "Test Venue") {
 const collectionsWith = (record) => ({ spots: [record], recipes: [], profiles: [extendedProfileFixture("test-only-profile")] });
 const routesFor = (record) => contentRoutes(collectionsWith(record));
 
-test("an imported post has an FR version with the same sections as the EN, and passes every FR check", () => {
+test("a post has an FR version with the same sections as the EN, and passes every FR check", () => {
   const record = translatedPair();
-  const result = frenchCheck(record, record, { routes: routesFor(record) });
+  const result = frenchCheck(record, { routes: routesFor(record) });
   assert.deepEqual(result.problems, []);
   assert.deepEqual(parityDifferences(record.locales.en, record.locales["fr-CA"]), []);
   // The contract agrees: same modules, signals, dish tags and dates.
@@ -60,7 +59,7 @@ test("an imported post has an FR version with the same sections as the EN, and p
 test("an FR copy is required", () => {
   const record = translatedPair();
   delete record.locales["fr-CA"];
-  assert.match(frenchCheck(record, record, { routes: routesFor(record) }).problems[0], /no fr-CA copy/);
+  assert.match(frenchCheck(record, { routes: routesFor(record) }).problems[0], /no fr-CA copy/);
 });
 
 test("parity names the module, signal, dish tag, date or count the FR changed", () => {
@@ -157,92 +156,13 @@ test("FR copy left in English, the EN meta reused, and France-French usage are c
   assert.ok(!problems.some((line) => /essentials\.address|whatToOrder\.dishes\[\d\]\.name/.test(line)));
 });
 
-test("a changed number is a warning for Victor, not a failure", () => {
+test("a changed number is a warning for the reviewer, not a failure", () => {
   const record = translatedPair();
   record.locales["fr-CA"].opening = record.locales["fr-CA"].opening.replace("40", "50");
-  const result = frenchCheck(record, record, { routes: routesFor(record) });
+  const result = frenchCheck(record, { routes: routesFor(record) });
   assert.deepEqual(result.problems, []);
   assert.equal(numberWarnings(record.locales.en, record.locales["fr-CA"]).length, 1);
   assert.match(result.warnings[0], /opening: numbers differ/);
-});
-
-// ---------------------------------------------------------------------------
-// The seven pre-rework reviews: FR reused from their old FR MDX
-// ---------------------------------------------------------------------------
-
-// The old MDX is retired once the reviews are imported (#541); their EN and
-// FR text lives on in each source snapshot's `legacy` block.
-const sourcesDir = new URL("../../notion/sources/", import.meta.url);
-const snapshots = readdirSync(sourcesDir).filter((file) => file.endsWith(".json")).map((file) => JSON.parse(readFileSync(new URL(file, sourcesDir), "utf8")));
-/** @param {number} number */
-const legacyFromSnapshot = (number) => snapshots.find((source) => source.notion?.number === number)?.legacy ?? null;
-
-test("the seven pre-rework reviews keep their old EN and FR text in their source snapshots", () => {
-  assert.equal(Object.keys(LEGACY_REVIEWS).length, 7);
-  for (const [number, name] of Object.entries(LEGACY_REVIEWS)) {
-    const legacy = legacyFromSnapshot(Number(number));
-    assert.equal(legacy?.name, name, `row #${number}`);
-    assert.ok(legacy && legacy.en.texts.length > 20 && legacy.fr.texts.length > 20, name);
-  }
-  assert.equal(legacyFromSnapshot(125), null);
-  assert.equal(readLegacyReview(125), null);
-});
-
-test("legacyTexts keeps the reader text of an old review and drops imports, components and markup", () => {
-  const { texts, headings } = legacyTexts([
-    "---", 'title: "Titre"', "keywords: [\"mot\"]", "faqs:", '  - question: "Faut-il réserver?"', '    answer: "Oui, surtout le vendredi."', "---", "",
-    'import { Picture } from "astro:assets";', "", "Premier **paragraphe** sur",
-    "deux lignes.", "", "## L'ambiance", "", "<Picture", "  src={img}", '  alt="Une photo"', "/>", "", "- Un élément", "- Un autre", "",
-    "| Plat | Avis |", "|---|---|", "| Crudo | Très bon |",
-  ].join("\n"));
-  assert.deepEqual(headings, ["L'ambiance"]);
-  assert.deepEqual(texts, ["Titre", "Faut-il réserver?", "Oui, surtout le vendredi.", "Premier paragraphe sur deux lignes.", "L'ambiance", "Un élément", "Un autre", "Plat", "Avis", "Crudo", "Très bon"]);
-});
-
-const moccioneLegacy = /** @type {NonNullable<ReturnType<typeof readLegacyReview>>} */ (legacyFromSnapshot(55));
-
-test("FR prose fitted from the existing FR MDX passes the Verbatim Check against it", () => {
-  // EN as the old EN said it; FR moved into the new sections with Allowed
-  // Edits only (paragraph split, punctuation, an internal link).
-  const en = {
-    room: "Walk in and you'll notice the lighting first. Warm, flattering, dimmed just enough to feel intentional.",
-    whatToOrder: { dishes: [{ name: "Baba tiramisu", tag: "order-this", note: "Boozy, creamy, coffee-cocoa forward. Do not skip dessert here." }] },
-  };
-  const fr = {
-    room: "Tu remarques l'éclairage en premier.\n\nChaud, flatteur, tamisé juste assez pour que ça paraisse [intentionnel](/fr/lieux/)!",
-    whatToOrder: { dishes: [{ name: "Baba tiramisu", tag: "order-this", note: "Imbibé d'alcool, crémeux, dominé par le café-cacao. Ne skippe pas le dessert ici." }] },
-  };
-  const result = legacyFrenchCheck(en, fr, moccioneLegacy);
-  assert.deepEqual(result.offending, []);
-  assert.deepEqual(result.translated, []);
-});
-
-test("an FR sentence with no counterpart fails, unless the EN at that path is Notion text the old review never had", () => {
-  const en = { room: "Walk in and you'll notice the lighting first." };
-  const invented = legacyFrenchCheck(en, { room: "Tu remarques l'éclairage en premier. Le pain vaut à lui seul le détour." }, moccioneLegacy);
-  assert.deepEqual(invented.offending, [{ path: "room", sentence: "Le pain vaut à lui seul le détour." }]);
-
-  // A flipped opinion does not trace either.
-  const flipped = legacyFrenchCheck({ note: "Do not skip dessert here." }, { note: "Skippe le dessert ici." }, moccioneLegacy);
-  assert.equal(flipped.ok, false);
-
-  // New Notion text in the EN: its FR is a fresh translation, listed for the PR.
-  const updated = legacyFrenchCheck(
-    { room: "Walk in and you'll notice the lighting first. Ask for the tables along the wall, they are the quietest in the room." },
-    { room: "Tu remarques l'éclairage en premier. Demande les tables le long du mur, ce sont les plus calmes de la salle." },
-    moccioneLegacy,
-  );
-  assert.deepEqual(updated.offending, []);
-  assert.deepEqual(updated.translated, [{ path: "room", sentence: "Demande les tables le long du mur, ce sont les plus calmes de la salle." }]);
-});
-
-test("frenchCheck runs the legacy Verbatim Check on the Notion-derived FR, not the Companion File fields", () => {
-  const record = translatedPair();
-  const legacy = { en: { texts: [] }, fr: { texts: [] } };
-  const result = frenchCheck(record, record, { routes: routesFor(record), legacy });
-  // Nothing in a mechanical fixture traces to an empty old review; the EN is all "new", so the FR is all fresh translation.
-  assert.deepEqual(result.problems, []);
-  assert.ok(result.translated.length > 0);
 });
 
 test("CATEGORY_SLUGS mirrors the site's category slugs", () => {

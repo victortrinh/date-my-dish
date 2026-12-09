@@ -4,13 +4,13 @@ import {
   metaDescription, metaTitle, nightPick, pairing, slug, text, whenItWorks,
 } from "./date-spot.mjs";
 
-// The Companion File, src/content/editorial/{slug}.json: everything Notion
-// does not carry and DMD controls. Notion owns the prose; this file owns the
+// The Companion File, src/content/editorial/{slug}.json: everything about a
+// post that is not its prose. The record holds the prose; this file owns the
 // verdict, signals, neighbourhood, borough, Checked date and update lines, Google
 // snapshot, Instagram, booking link, meta fields, alt text and internal
-// links. The Importer pre-fills it, Victor approves it, and a later import
-// never overwrites it. The loaders merge it over the Notion-derived record,
-// and its fields win.
+// links. A proposal only fills what is missing and never overwrites a field
+// that is there. The loaders merge it over the post record, and its fields
+// win.
 
 /** @template {z.ZodRawShape} T @param {T} shape */
 const object = (shape) => z.object(shape).strict();
@@ -45,7 +45,7 @@ export const companionSchema = object({
 const LOCALES = /** @type {const} */ (["en", "fr-CA"]);
 
 /**
- * Merge a Companion File over a Notion-derived record. Every field the
+ * Merge a Companion File over a post record. Every field the
  * Companion File sets replaces the record's; fields it leaves out keep the
  * record's value. The result is unvalidated: run it through the collection
  * schema afterwards.

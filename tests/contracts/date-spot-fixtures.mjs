@@ -177,7 +177,7 @@ export function acceptanceCollection() {
 /**
  * Companion Files for the acceptance build. The restaurant's verdict,
  * Checked date, update line, venue facts and meta title come from here, not
- * from the Notion-derived record, so the browser tests prove the merge.
+ * from the post record, so the browser tests prove the merge.
  */
 export function acceptanceCompanions() {
   const locale = (lang) => ({

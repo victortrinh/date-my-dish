@@ -3,15 +3,13 @@
   "records": [
     "cabaret-lenfer"
   ],
-  "notion": {
-    "pageId": "3e4c3484-e8de-81d9-b3b6-f7af3edf00e6",
-    "number": 125,
-    "postType": "Restaurant Reviews",
-    "status": "Ready to Publish",
+  "migrated": {
+    "from": "notion",
+    "on": "2026-12-09",
     "title": "Cabaret l'Enfer Review: Tasting Menu, Chef's Counter, and What to Know",
     "borough": "Le Plateau-Mont-Royal",
     "publishDate": null,
-    "lastEditedTime": 1792725660294
+    "lastEdited": 1792725660294
   },
   "metadata": {
     "URL": "/en/reviews/plateau/cabaret-lenfer/",
@@ -695,7 +693,7 @@
       "bytes": 200756,
       "alt": "",
       "hero": true,
-      "notionFile": "DSCF7409.jpg"
+      "originalFile": "DSCF7409.jpg"
     },
     {
       "src": "/images/date-spots/cabaret-lenfer-photo-2.webp",
@@ -704,7 +702,7 @@
       "bytes": 124330,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF7406.jpg"
+      "originalFile": "DSCF7406.jpg"
     },
     {
       "src": "/images/date-spots/cabaret-lenfer-photo-3.webp",
@@ -714,7 +712,7 @@
       "large": "/images/date-spots/cabaret-lenfer-photo-3-large.webp",
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF7431.jpg"
+      "originalFile": "DSCF7431.jpg"
     },
     {
       "src": "/images/date-spots/cabaret-lenfer-photo-4.webp",
@@ -724,7 +722,7 @@
       "large": "/images/date-spots/cabaret-lenfer-photo-4-large.webp",
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF7414.jpg"
+      "originalFile": "DSCF7414.jpg"
     },
     {
       "src": "/images/date-spots/cabaret-lenfer-photo-5.webp",
@@ -733,7 +731,7 @@
       "bytes": 102846,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF7413.jpg"
+      "originalFile": "DSCF7413.jpg"
     },
     {
       "src": "/images/date-spots/cabaret-lenfer-photo-6.webp",
@@ -743,7 +741,7 @@
       "large": "/images/date-spots/cabaret-lenfer-photo-6-large.webp",
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF7419.jpg"
+      "originalFile": "DSCF7419.jpg"
     },
     {
       "src": "/images/date-spots/cabaret-lenfer-photo-7.webp",
@@ -752,7 +750,7 @@
       "bytes": 36532,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF7422.jpg"
+      "originalFile": "DSCF7422.jpg"
     },
     {
       "src": "/images/date-spots/cabaret-lenfer-photo-8.webp",
@@ -761,7 +759,7 @@
       "bytes": 67510,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF7394.jpg"
+      "originalFile": "DSCF7394.jpg"
     },
     {
       "src": "/images/date-spots/cabaret-lenfer-photo-9.webp",
@@ -770,7 +768,7 @@
       "bytes": 41736,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF7427.jpg"
+      "originalFile": "DSCF7427.jpg"
     },
     {
       "src": "/images/date-spots/cabaret-lenfer-photo-10.webp",
@@ -779,7 +777,7 @@
       "bytes": 32342,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF7425.jpg"
+      "originalFile": "DSCF7425.jpg"
     },
     {
       "src": "/images/date-spots/cabaret-lenfer-photo-11.webp",
@@ -788,7 +786,7 @@
       "bytes": 40646,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF7440.jpg"
+      "originalFile": "DSCF7440.jpg"
     },
     {
       "src": "/images/date-spots/cabaret-lenfer-photo-12.webp",
@@ -797,7 +795,7 @@
       "bytes": 44402,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF7462.jpg"
+      "originalFile": "DSCF7462.jpg"
     },
     {
       "src": "/images/date-spots/cabaret-lenfer-photo-13.webp",
@@ -806,7 +804,7 @@
       "bytes": 22720,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF7481.jpg"
+      "originalFile": "DSCF7481.jpg"
     },
     {
       "src": "/images/date-spots/cabaret-lenfer-photo-14.webp",
@@ -815,7 +813,7 @@
       "bytes": 36212,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF7478.jpg"
+      "originalFile": "DSCF7478.jpg"
     },
     {
       "src": "/images/date-spots/cabaret-lenfer-photo-15.webp",
@@ -824,7 +822,7 @@
       "bytes": 30818,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF7437.jpg"
+      "originalFile": "DSCF7437.jpg"
     },
     {
       "src": "/images/date-spots/cabaret-lenfer-photo-16.webp",
@@ -833,7 +831,7 @@
       "bytes": 27604,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF7393.jpg"
+      "originalFile": "DSCF7393.jpg"
     },
     {
       "src": "/images/date-spots/cabaret-lenfer-photo-17.webp",
@@ -842,7 +840,7 @@
       "bytes": 54716,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF7458.jpg"
+      "originalFile": "DSCF7458.jpg"
     },
     {
       "src": "/images/date-spots/cabaret-lenfer-photo-18.webp",
@@ -851,7 +849,7 @@
       "bytes": 45878,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF7453.jpg"
+      "originalFile": "DSCF7453.jpg"
     },
     {
       "src": "/images/date-spots/cabaret-lenfer-photo-19.webp",
@@ -861,7 +859,7 @@
       "large": "/images/date-spots/cabaret-lenfer-photo-19-large.webp",
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF7468.jpg"
+      "originalFile": "DSCF7468.jpg"
     }
   ]
 }
