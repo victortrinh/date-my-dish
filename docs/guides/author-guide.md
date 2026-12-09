@@ -35,7 +35,7 @@ Right after "publish", Claude makes the Carousel: numbered pictures and one capt
 
 ## 6. Fix a live post
 
-Say what changed: "fix the price on Giwa", "Moccione is closed on Mondays now", "I went back to Othym and it was better". Claude always asks first: **"Did you go back, or is this a correction?"** Then it makes only that change, shows you the preview, and you say "publish" as before. For now this works for reviews; for a date idea, chef page or recipe, tell the site owner.
+Say what changed: "fix the price on Giwa", "Moccione is closed on Mondays now", "I went back to Othym and it was better". Claude always asks first: **"Did you go back, or is this a correction?"** Then it makes only that change, shows you the preview, and you say "publish" as before. This works for every post: a review, a date idea, a chef page or a recipe. A chef page or a recipe has no "Checked" date, so Claude skips the question there; paste the chef's new words exactly as the chef sent them. When you make a chef page for a restaurant you already reviewed, Claude links the review's "Meet the chef" section to the new page for you.
 
 ## Good to know
 

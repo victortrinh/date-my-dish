@@ -197,12 +197,14 @@ const POST_KINDS = { restaurant: "restaurant review", bar: "bar review", activit
  *   photos: string[],
  *   checks: string[],
  *   edit?: { kind: string, request: string, checked: string | null },
+ *   linkedReview?: string,
  *   site?: string,
  * }} input `record` with its Companion File merged; `edit` when the post is
- *   already live
+ *   already live; `linkedReview` when a new Chef page also links the live
+ *   Review of its restaurant
  */
-export function pullRequestBody({ record, sourcePath, photos, checks, edit = undefined, site = "https://datemydish.com" }) {
-  if (kindOf(record)) return contributorRequestBody({ record, sourcePath, photos, checks, site });
+export function pullRequestBody({ record, sourcePath, photos, checks, edit = undefined, linkedReview = undefined, site = "https://datemydish.com" }) {
+  if (kindOf(record)) return contributorRequestBody({ record, sourcePath, photos, checks, edit, linkedReview, site });
   const en = dateSpotDetailPath(/** @type {any} */ (record), "en");
   const fr = dateSpotDetailPath(/** @type {any} */ (record), "fr");
   const verdict = { favourite: "A favourite", conditional: "Depends on the night", pass: "Not our first pick" }[record.reviewVerdict] ?? record.reviewVerdict;
@@ -240,16 +242,20 @@ Review the Author Source against the page: every fact and every sentence of the 
 /**
  * The pull request for a Chef page or a Recipe Card: the same review, with
  * the chef's words to compare with what the chef supplied.
- * @param {{ record: Record<string, any>, sourcePath: string, photos: string[], checks: string[], site: string }} input
+ * @param {{ record: Record<string, any>, sourcePath: string, photos: string[], checks: string[], edit?: { request: string }, linkedReview?: string, site: string }} input
  */
-function contributorRequestBody({ record, sourcePath, photos, checks, site }) {
+function contributorRequestBody({ record, sourcePath, photos, checks, edit, linkedReview, site }) {
   const { en, fr } = contributorPaths(record);
   const chef = kindOf(record) === "chef";
   const heading = chef ? `${record.subject.name}, ${record.subject.role ?? "chef"} at ${record.subject.venue}` : `${contributorName(record)}, by ${record.contributor.name}`;
   return `## ${heading}
 
-A new ${chef ? "chef page" : "recipe card"} from an Author Session. **Merging this publishes it.**
+${edit
+    ? `An edit to a live ${chef ? "chef page" : "recipe card"}, from an Author Session. **Merging this publishes the change.** It is a correction: the page has no Checked date.
 
+- What the author asked: "${edit.request}"`
+    : `A new ${chef ? "chef page" : "recipe card"} from an Author Session. **Merging this publishes it.**`}
+${linkedReview ? `- It also links the live review \`${linkedReview}\` to this chef page: its Meet the chef section gets \`profileId: "${record.id}"\` in both languages, and nothing else on it changes.\n` : ""}
 - English: \`${en}\` (live at ${site}${en} once merged)
 - French: \`${fr}\`
 - Author Source: \`${sourcePath}\`

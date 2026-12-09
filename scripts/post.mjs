@@ -103,17 +103,25 @@
 //       Write .author-session/{slug}-preview.html, the English and French
 //       pages side by side at phone width on the local site.
 //   node scripts/post.mjs edit <slug>
-//       Before an edit to a live post, run on its own branch: where the post
-//       stands on origin's main (Checked date, Verdict, Good-for states,
-//       Google and update lines, the last edit) and the SEO suggestions
-//       waiting on it.
+//       Before an edit to a live post (any type), run on its own branch:
+//       where the post stands on origin's main (a Review's or Date Spot's
+//       Checked date, Verdict, Good-for or When it works states, Google and
+//       update lines; a Chef page's or Recipe Card's name and links; the last
+//       edit) and the SEO suggestions waiting on it.
 //   node scripts/post.mjs edit <slug> apply <changes.json | ->
 //       Make one edit: { "record": { path: value }, "companion": { path:
 //       value }, "googleReview": "4.7 · 240 reviews, 9 December 2026",
 //       "update": { "en", "fr-CA" } }. Only the fields named change (null
 //       removes one); a Google line and an update line are appended. Needs
 //       today's "edit" answer in the Author Source: a revisit moves the
-//       Checked date to today, a correction leaves it.
+//       Checked date to today, a correction leaves it. A Chef page or Recipe
+//       Card has no Checked date, Google line or update line: its edit is a
+//       correction.
+//   node scripts/post.mjs link <chef-slug>
+//       On a Chef page's branch: link the live Review of the chef's
+//       restaurant (companionDateSpot) to the chef page, by setting its Meet
+//       the chef (or Meet the bartender) profileId in both languages. Refuses
+//       a Review whose Meet section is missing or names someone else.
 //   node scripts/post.mjs publish <slug> [--send]
 //       Run every check (validators, post check against origin's main, then
 //       the build and its validators) and print each problem in plain words
@@ -158,7 +166,7 @@ import { contentRoutes, frenchCheck } from "./posts/french.mjs";
 import { carouselMessage, captionProblems } from "./posts/carousel.mjs";
 import { postPhotos } from "./lib/pinterest-pins.mjs";
 import { hashtagsFor, planCarousel, renderCarousel, reviewUrls } from "./lib/instagram-carousel.mjs";
-import { applyEdit, editState } from "./posts/edit.mjs";
+import { applyEdit, editState, linkReviewToChef, reviewLink } from "./posts/edit.mjs";
 import {
   CONTRIBUTOR_TYPES, contributorGaps, contributorName, contributorRequestTitle, isContributorSource, kindOf,
 } from "./posts/contributors.mjs";
@@ -598,7 +606,12 @@ function livePost(slug) {
   } catch {
     ref = "HEAD";
   }
-  return collectionsAtRef(ref).spots.find((candidate) => candidate.id === slug) ?? null;
+  const collections = collectionsAtRef(ref);
+  for (const records of Object.values(collections)) {
+    const found = records.find((candidate) => candidate.id === slug);
+    if (found) return found;
+  }
+  return null;
 }
 
 function edit() {
@@ -615,12 +628,27 @@ function edit() {
     return;
   }
   if (action !== "apply") throw new Error(`Unknown edit action "${action}": apply`);
-  const { record, companionFile, companionPath } = draftPost(slug);
+  const { record, companionFile, companionPath, collection } = draftPost(slug);
   const result = applyEdit({ record, companion: companionFile, source: found, changes: readArgument(file), today: localToday() });
-  const { records } = upsertRecord(readJson(COLLECTION_PATHS.spots, []), result.record);
-  writeFileSync(COLLECTION_PATHS.spots, `${JSON.stringify(records, null, 2)}\n`);
+  const { records } = upsertRecord(readJson(COLLECTION_PATHS[collection], []), result.record);
+  writeFileSync(COLLECTION_PATHS[collection], `${JSON.stringify(records, null, 2)}\n`);
   writeFileSync(companionPath, `${JSON.stringify(result.companion, null, 2)}\n`);
   print({ kind: result.kind, checked: result.checked, changed: result.changed });
+}
+
+function link() {
+  const [, slug] = args;
+  if (!slug) throw new Error("Usage: link <chef-slug>");
+  const chef = readJson(COLLECTION_PATHS.profiles, []).find((candidate) => candidate.id === slug);
+  if (!chef) throw new Error(`${slug} is not a Chef page on this branch`);
+  if (!chef.companionDateSpot) throw new Error(`${slug} names no published review of its restaurant (companionDateSpot)`);
+  const spots = readJson(COLLECTION_PATHS.spots, []);
+  const review = spots.find((candidate) => candidate.id === chef.companionDateSpot);
+  if (!review) throw new Error(`${chef.companionDateSpot} is not a published review`);
+  if (reviewLink(chef, [review]).linked) return print({ review: review.id, linked: true, changed: false });
+  const { records } = upsertRecord(spots, linkReviewToChef(review, chef));
+  writeFileSync(COLLECTION_PATHS.spots, `${JSON.stringify(records, null, 2)}\n`);
+  print({ review: review.id, linked: true, changed: true });
 }
 
 function preview() {
@@ -682,6 +710,8 @@ async function publish() {
   const body = pullRequestBody({
     record: merged, sourcePath: `${DEFAULT_SOURCES_DIR}/${slug}.json`, photos, checks: report.lines.filter((line) => line.startsWith("Checked")),
     edit: live ? { kind: edits.at(-1)?.value ?? "correction", request: edits.at(-1)?.answer ?? "", checked: merged.freshness?.lastChecked ?? null } : undefined,
+    linkedReview: kindOf(merged) === "chef" && merged.companionDateSpot && reviewLink(merged, mergedCollections().spots).linked
+      && !reviewLink(merged, [livePost(merged.companionDateSpot)].filter(Boolean)).linked ? merged.companionDateSpot : undefined,
   });
   let url = null;
   try {
@@ -691,7 +721,7 @@ async function publish() {
       const bodyFile = join(dirname(LAST_SESSION_FILE), `${slug}-request.md`);
       mkdirSync(dirname(bodyFile), { recursive: true });
       writeFileSync(bodyFile, body);
-      url = execFileSync("gh", ["pr", "create", "--base", "main", "--head", branch, "--title", kindOf(merged) && !live ? contributorRequestTitle(merged) : `${live ? "Edit" : "Publish"} ${kindOf(merged) ? contributorName(merged) : merged.name}, ${merged.neighbourhood}`, "--body-file", bodyFile], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim().split("\n").at(-1);
+      url = execFileSync("gh", ["pr", "create", "--base", "main", "--head", branch, "--title", kindOf(merged) ? (live ? `Edit ${contributorName(merged)}` : contributorRequestTitle(merged)) : `${live ? "Edit" : "Publish"} ${merged.name}, ${merged.neighbourhood}`, "--body-file", bodyFile], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim().split("\n").at(-1);
     } catch (error) {
       print({ ...report, sent: false, saved: true, error: String(/** @type {Error} */ (error).message).split("\n")[0], message: "The post is saved and sent, but the request for review could not be opened from this computer. Tell the site owner the post is ready." });
       process.exitCode = 1;
@@ -753,7 +783,7 @@ async function carousel() {
 
 const commands = {
   check, companion, source, favourites, photo, inbox, record, status, "session-start": sessionStartCommand, resume, suggestions, "seo-check": seoCheck,
-  french, preview, publish, carousel, edit,
+  french, preview, publish, carousel, edit, link,
 };
 if (!Object.hasOwn(commands, command)) {
   console.error(`Usage: node scripts/post.mjs <${Object.keys(commands).join("|")}> [options]. See the header of this file.`);
