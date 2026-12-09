@@ -12,18 +12,18 @@ Victor Vu is the reporter; bylines print "Victor". Practical copy uses the edito
 
 ## Post types
 
-| Post type | Design board | Notion source (`Post Type` value) |
-|---|---|---|
-| Review (Spot Type `restaurant` or `bar`) | Review page | `Restaurant Reviews` |
-| Date Spot (Spot Type `activity` or `chef-led`) | Date spot page | `Date Spots` |
-| Chef | Chef page | `Chef Interviews` |
-| Chef Recipe Card | Recipe card, linked from a review and a chef page | `Chef Interviews` rows that contain a recipe |
+| Post type | Design board |
+|---|---|
+| Review (Spot Type `restaurant` or `bar`) | Review page |
+| Date Spot (Spot Type `activity` or `chef-led`) | Date spot page |
+| Chef | Chef page |
+| Chef Recipe Card | Recipe card, linked from a review and a chef page |
 
 Restaurant and Bar share one review template. A bar puts the drinks first and swaps Meet the chef for Meet the bartender, What to order for What to eat, and Before you book for Before you go.
 
 The pages form a loop: a review's Make a night of it opens Date Spot pages, a Date Spot's Pair it with opens reviews, and a review's chef links to their chef page and recipe card. Navigation exposes a destination only once it has published content.
 
-Home recipes, informative articles and affiliate articles are not DMD post types. Their Notion rows are ignored and their old pages stay retired (404, no redirect).
+Home recipes, informative articles and affiliate articles are not DMD post types. No Author Session makes one, and their old pages stay retired (404, no redirect).
 
 ### URLs
 
@@ -49,9 +49,9 @@ No numbers from DMD anywhere: no rating, date score, stars or ranking.
 
 - **Verdict**: stored as `favourite`, `conditional` or `pass`; displayed as `A favourite`, `Depends on the night`, `Not our first pick`. Always paired with a one-line reason. It is also the listing filter ("Filter by our take"). Keep `favourite` scarce, about one in four; the build warns above that.
 - **Good-for and When-it-works rows**: `Ideal`, `Works, with a caveat`, `Better for another night`, each with a reason line. A review's Good for rows use the fixed occasions: First date, Anniversary, Casual midweek, Impressing a cook, Double date, Solo at the bar, Late night.
-- **Google rating**: the venue's own number, shown only in the essentials card as a dated snapshot ("4.6 · 312 reviews, as of 18 September 2026, not updated since") and labelled as theirs. A recheck appends a new dated line and never overwrites. It never appears in DMD's structured data. The number is read by hand from the venue's Google Maps page: no Places API key, no scraping. The author writes it in the Notion essentials table's `Google reviews` row as `4.6 · 312 reviews, 13 October 2026`; the importer turns that line into a snapshot (a newer line is appended and moves the Checked date) and ignores anything it cannot parse, the placeholder included.
-- **Book and Map**: the Book button links the venue's own reservation page (OpenTable, Libro, Resy or its site), from `Booking link: https://...` in the author's metadata block or the companion file; a walk-in place with no booking page has no button. The Map button is always there: the companion file's `mapUrl`, or a Google Maps search for the name and address (a documented Maps URL, free, no key).
-- **Hero photo**: the venue's sign or storefront when there is a good one, so the reader recognises the door. Put it first among the Notion photos; the importer takes the first photo as the hero (`next --hero <index>` picks another).
+- **Google rating**: the venue's own number, shown only in the essentials card as a dated snapshot ("4.6 · 312 reviews, as of 18 September 2026, not updated since") and labelled as theirs. A recheck appends a new dated line and never overwrites. It never appears in DMD's structured data. The number is read from the venue's public Google Maps page during the Author Session (no Places API key, no scraping), confirmed by the author, and recorded in the Companion File as a dated line such as `4.6 · 312 reviews, 13 October 2026`. A newer line is appended, never overwrites, and moves the Checked date only when the author says they went back.
+- **Book and Map**: the Book button links the venue's own reservation page (OpenTable, Libro, Resy or its site), looked up in the Author Session, confirmed by the author and kept in the companion file; a walk-in place with no booking page has no button. The Map button is always there: the companion file's `mapUrl`, or a Google Maps search for the name and address (a documented Maps URL, free, no key).
+- **Hero photo**: the venue's sign or storefront when there is a good one, so the reader recognises the door. The author chooses the hero in the Author Session; the first photo is never assumed to be it.
 
 ## What every post must have, and what is optional
 
@@ -78,7 +78,7 @@ Optional, in design order: the author's full verdict paragraph (shown under the 
 
 Required: name, category (one of the first four above), neighbourhood, a signal with its reason, address, practical info (hours, cost, season), a hero photo with alt text, EN and FR.
 
-Optional: borough (one of Ahuntsic-Cartierville, Côte-des-Neiges–Notre-Dame-de-Grâce, Le Plateau-Mont-Royal, Le Sud-Ouest, Mercier–Hochelaga-Maisonneuve, Outremont, Rosemont–La Petite-Patrie, Verdun, Ville-Marie, Villeray–Saint-Michel–Parc-Extension, spelled as in Notion; it feeds the listing's borough filter), When it works rows, What it actually is, How to do it well, Pair it with (published reviews only), booking, transit, step-free access, map, a Chef-led Experience's named host.
+Optional: borough (one of Ahuntsic-Cartierville, Côte-des-Neiges–Notre-Dame-de-Grâce, Le Plateau-Mont-Royal, Le Sud-Ouest, Mercier–Hochelaga-Maisonneuve, Outremont, Rosemont–La Petite-Patrie, Verdun, Ville-Marie, Villeray–Saint-Michel–Parc-Extension, spelled as listed here; it feeds the listing's borough filter), When it works rows, What it actually is, How to do it well, Pair it with (published reviews only), booking, transit, step-free access, map, a Chef-led Experience's named host.
 
 ### Chef
 
@@ -93,6 +93,19 @@ Required: title, the chef's name and the source of the recipe, ingredients, step
 Optional: photo, active and total time, equipment, notes from the chef, DMD testing notes, Pair it with.
 
 ## SEO rules
+
+### Drafting hierarchy
+
+Claude drafts every post under a fixed order. When two levels pull against each other, the higher one wins:
+
+1. **Truth.** Nothing on the page that the author did not say or confirm: no dish, price, fact or opinion of Claude's own. Truth outranks every level below it; a post is never made to rank better by saying something the author did not.
+2. **The page contract.** The required fields for the post type, Locale Pair parity and the performance budgets. The contract outranks SEO and voice: a question heading or a stronger opening never removes a required field or breaks a budget.
+3. **SEO and AI-SEO.** An opening sentence that names the venue, neighbourhood, cuisine and chef and answers whether it is worth it and for whom; H2s phrased as questions and answered in their first sentence; named entities (chef, dishes, neighbourhood, price) stated plainly; meta fields and internal links within the rules below. SEO outranks voice: a line of the author's that buries the answer is moved lower in its section, never cut.
+4. **Voice and style.** DMD's Editorial Voice in practical copy and the author's own voice in Author's Words. Voice decides only what the levels above leave open.
+
+Keyword input comes from the per-neighbourhood and per-cuisine query data the Monday ranking job writes into `data/seo/`. Missing data is not an error: the post is drafted without it.
+
+### Rules
 
 - One H1 per page. Every H2 is phrased the way a person would ask it ("Is Moccione worth it?", "What to order at Moccione", "How much does dinner at Moccione cost?"); dish names are H3s.
 - Meta title: leads with `{Name}, {Neighbourhood}` (reviews: `{Name}, {Neighbourhood}: Review & Date Night Guide`, shortened when the name is long). The rendered `<title>`, including any site suffix, stays at 60 characters or fewer. Meta description: 120 to 160 characters (aim for 150 to 160).
@@ -114,25 +127,57 @@ These block a PR (Lighthouse PR check and `validate-build`):
 | JavaScript on a review page | 15 KB or less |
 | Hero image | 200 KB or less, AVIF and WebP with WebP fallback, width and height set |
 | Below-the-fold images | `loading="lazy"` |
-| Photo viewer copy | 2400px wide and 400 KB or less (`{name}-large.webp`, the photo's `large`), made by the Importer only when the Notion original is wider than the page copy; only the full-screen photo viewer loads it, on a click |
+| Photo viewer copy | 2400px wide and 400 KB or less (`{name}-large.webp`, the photo's `large`), made at photo intake only when the author's original is wider than the page copy; only the full-screen photo viewer loads it, on a click |
 | Third-party embeds | none on load; the map loads on click |
 
 ## Where content comes from
 
-### Notion is read-only and taken as it is
+### The repo is the only source of truth
 
-All posts are fetched from the public Notion database at `https://congruous-eyebrow-e80.notion.site/9ce95183503543d68450194d1010824b`, without authentication. DMD never writes to Notion and cannot change its schema or page format. The importer adapts to whatever the authors put there: the existing properties (`Post Title`, `Post Type`, `Status`, `Borough`, `Recipe #`, `Publish Date`, and so on) and free-form page bodies with the author's own headings.
+Every post lives in this repository: the content collections (`src/content/date-spots.json`, `src/content/extended-profiles.json`, `src/content/contributor-recipes.json`), one Companion File per post, one Author Source per post and the post's photos under `public/images/`. Nothing is fetched from an outside source at build time. The renderers, content contracts and page validators read only these files.
 
-The importer reads only rows where:
+### Author Session
 
-- `Post Type` is `Restaurant Reviews`, `Date Spots` or `Chef Interviews`, and
-- `Status` is `Ready to Publish` or `Published`.
+A post is made or edited in an **Author Session**: one conversation in the Code tab of the Claude desktop app, on a local clone of the repo, in which the author makes or edits a post. The author starts it in their own words ("make a new post", "I went to a restaurant last night", "fix the price on Giwa"); a slash command exists as a shortcut but is never required. The target machine is Windows, so nothing in the session may depend on a Mac-only tool.
 
-Every other `Post Type` (`Recipes`, `Informative Posts`, `Affiliate Links`, empty) is ignored in code. Two rows that resolve to the same venue are flagged in the PR rather than published twice.
+1. **Start.** Claude refreshes the Post Status document, then reports unfinished drafts, posts that went live since the last session (with their links) and SEO suggestions waiting on the author's posts.
+2. **Story, then gaps.** The author tells the visit in one go, typed or dictated. Claude asks only for the required fields still missing, offers each Optional Section once, and looks up public facts itself (Google rating, booking link, address, opening hours) for the author to confirm. Claude always asks for the Verdict and for each Good-for Signal state; it never guesses them. Claude proposes the wording of the Verdict's reason for the author to accept or change. Claude warns when a new `favourite` would push favourites above one in four. Text that fits no section is asked about, never placed by guess.
+3. **Photos.** The author drops originals into a git-ignored inbox folder (JPEG, PNG or HEIC). Claude shows each one back, asks which is the hero and what each dish is, writes the alt text and file names, optimises them within the budgets above, and empties the inbox once they are in the post.
+4. **Draft.** Claude drafts the post under the drafting hierarchy (SEO rules). Before the author sees it, a second Claude pass reads the draft against the Author Source and removes any opinion or fact the author did not give.
+5. **Preview.** The local dev server in the app's browser pane, phone width first, English then French. The author asks for changes in plain words and the preview updates.
+6. **Publish.** The author says "publish". Claude runs every check, fixes what is in its power, explains the rest in plain language ("the description was 12 characters too long, I shortened it") and sends the post on (Publishing below). The Carousel is made in the same session.
 
-### Notion owns the prose; the companion file owns everything else
+Each post has its own branch, committed as the session goes (Author Source, photos, draft). The author is never shown the words branch, commit, pull request or build. A session stopped halfway is resumed in a later conversation from that branch.
 
-Each published post has a companion file, `src/content/editorial/{slug}.json`. It holds what Notion does not carry and what DMD controls:
+### Author Source
+
+`sources/{slug}.json` holds, for one post: the author's story and answers as given, with dates; the photo list with what each photo shows; the facts Claude looked up and the author confirmed, marked as such; and which text is Author's Words. An edit to a live post is appended with its date; nothing in an Author Source is overwritten. The eight posts published before Author Sessions carry `migrated` (their text was converted once from the retired Notion snapshots).
+
+### Edit policy
+
+**Author's Words** are the parts of a post that are the author's own judgment and voice: My note, the Verdict and every Good-for or When-it-works signal state, and chef quotes (a Chef's answers). Claude may correct Author's Words; it never writes them. The only changes allowed to Author's Words, the **Allowed Edits**, are:
+
+- spelling, grammar and punctuation (Quebec French conventions on the FR side)
+- removing em-dashes
+- splitting an overlong paragraph
+- adding internal links on existing words
+
+Never: adding or removing a sentence, changing an opinion or a fact, or editing a negation or a number away.
+
+Everything else on the page (the opening, the practical sections, dish descriptions, Before you book, headings, meta fields, alt text) is practical copy that Claude writes from what the author said and confirmed, under the drafting hierarchy. It may be worded freely; it may not say anything the Author Source does not hold.
+
+### Source Check
+
+The **Source Check** enforces both rules in the pre-build step and the PR check:
+
+- A number, price, address, dish name or person's name on the English page must appear in the Author Source.
+- Author's Words must trace sentence by sentence to the author's text after the Allowed Edits, using the word-level matcher in `scripts/posts/sentence-trace.mjs`, where a negation or a number can never be edited away.
+
+Migrated posts are exempt from the fact part until they are next edited; an edit is checked for what it adds. When the check fails, the remedy is to ask the author or remove the claim, never to loosen the check.
+
+### The Companion File owns the editorial fields
+
+Each published post has a companion file, `src/content/editorial/{slug}.json`. It holds what DMD controls beside the prose:
 
 - verdict and its reason, Good-for and When-it-works signals
 - Spot Type, category, neighbourhood, borough
@@ -141,41 +186,48 @@ Each published post has a companion file, `src/content/editorial/{slug}.json`. I
 - meta title and meta description per locale
 - alt text and internal links
 
-The importer pre-fills the companion file on first import (verdict and reason proposed from the review's own text, neighbourhood from the address, borough from the `Borough` property when it names one of the boroughs above, category from the title, Checked from the publish date, the Google snapshot from the essentials table, the booking link from the metadata block). Victor approves or edits it in the PR. On later imports the importer never overwrites a companion file field.
-
-### Edit policy
-
-The prose on the site is the Notion text. The only changes allowed are:
-
-- spelling, grammar and punctuation (Quebec French conventions on the FR side)
-- removing em-dashes
-- meta title and meta description, written when missing
-- alt text
-- rephrasing an H2 into the question a searcher would type, without changing its meaning
-- adding internal links on existing words
-- splitting an overlong paragraph
-
-Never: adding or removing sentences, changing opinions or facts, or inventing a section. A verbatim check fails the PR if any sentence on the page cannot be traced back to the Notion source after the allowed edits. Every edit is visible in the PR diff.
-
-### Fitting free-form text into sections
-
-The importer maps the author's headings onto the design's sections with a fixed heading map (for example "The Vibe" to The room, "What to Order" to What to order, "Before and After" to Make a night of it, "The Real Cost" to The real cost). Headings the map does not know are placed by the importer agent. Text that fits no section is listed in the PR as unplaced, and Victor decides whether to drop it. Nothing is deleted silently.
+Its fields win over the record. The Author Session fills it from the interview (neighbourhood and borough from the confirmed address, Checked from the publish date, the Google snapshot and booking link from confirmed lookups). A later session never overwrites a companion file field unless the author asks for that change.
 
 ### French
 
-Notion holds English. The importer translates EN into Quebec French (souper, déjeuner, dîner; portions; tasses). The FR is marked as a translation in the PR and is never published without Victor's approval. A missing FR meta description is written from the FR prose, not translated from the EN meta. The seven reviews published before the rework reuse their existing FR text, reorganised into the new sections.
+The Author Session translates the finished EN into Quebec French (souper, déjeuner, dîner; portions; tasses) in the same session, and the preview shows both. A missing FR meta description is written from the FR prose, not translated from the EN meta. The FR is never published without the repo owner's approval while the author cannot judge it.
 
-The FR is translated section by section from the section-fitted EN, so both keep the same structure. The deterministic checks hold it to that: the same sections, signals, dish tags, links and dates as the EN; FR internal links on FR routes (`/fr/critiques/...`, `/fr/lieux/...`); and, for the seven older reviews, the Verbatim Check run against their existing FR, where only text that is new in Notion since the old review may be freshly translated (and is listed in the PR).
+The FR is translated section by section from the EN, so both keep the same structure. The deterministic French checks (`scripts/posts/french.mjs`) hold it to that: the same sections, signals, dish tags, links and dates as the EN; FR internal links on FR routes (`/fr/critiques/...`, `/fr/lieux/...`); no copy left in English; no France-French usage.
 
 ## Publishing
 
-1. **Importer** (Claude cloud routine on Victor's claude.ai account, Wednesdays): fetches the next eligible Notion row, downloads and optimises its images, fits the text into sections, applies the allowed edits, translates to FR, writes or updates the collection JSON and the companion file, and opens a draft PR listing every edit, the section mapping, unplaced text and the translation.
-2. **Deterministic checks**, run by the routine and again by CI on the PR: Notion fetch, image optimisation, verbatim check, publish gate (required fields, EN and FR parity, append-only Google snapshots and update lines, links resolve), source and build validators, performance budgets.
-3. **Merge** is the act of publishing. Nothing else publishes.
-4. **Updates**: when a published Notion row is edited (detected by its last-edited time), the importer opens an update PR that keeps the companion file intact. A changed verdict, or a changed or removed signal, needs a new dated update line; a signal row added for an occasion that had none does not.
-5. **Failure**: nothing on the site changes. The importer opens or updates a `notion-story` issue saying what blocked it.
+### Post Status
 
-`notion/published.json` records which Notion rows are live and when they were last synced.
+One generated document at the repo root lists every post and its **Post Status**. It is built from the published collections, the open post branches, the open pull requests and the Checked dates, refreshed on every merge to `main` and at the start of each Author Session, and never edited by hand. It is the list of what is live.
+
+| Post Status | Meaning |
+|---|---|
+| Draft | Started in an Author Session, not sent yet |
+| Waiting for review | Sent, not merged |
+| Published | Live |
+| Changes pending | Live, with an unmerged edit |
+| Recheck due | Live, six months since Checked or seasonal (`scripts/posts/recheck.mjs`) |
+
+Each row shows the name, post type, neighbourhood, Verdict, status, date of last change, live link, and whether its Carousel was made. Whether the Carousel was posted is not tracked. The refresh commit on merge is automation state and may merge itself under the auto-merge rule; a publishing PR never does.
+
+### Two phases
+
+1. **Repo owner merges (now).** "Publish" opens a pull request. The repo owner reviews it, approves the French, and merges. **Merge is the act of publishing**; nothing else publishes.
+2. **Direct (later).** "Publish" goes live once every check passes, with no second person. The switch is one documented setting, turned on by the repo owner once the first posts have gone through phase one.
+
+The author works under their own GitHub account, so the history shows who published what. They learn a post is live from the Post Status document and from the next session's opening report; there is no notification system.
+
+### Checks
+
+Run by Claude before "publish" and again by CI on the PR: `scripts/post.mjs check` (the publish gate: content contracts with Companion Files merged, links resolve, no author placeholders or em-dashes, no venue twice, photo budgets; the French checks; with `--base`, append-only Google snapshots and update lines and dated updates against the base), the Source Check, the source and build validators, and the performance budgets.
+
+### Editing a live post
+
+The same Author Session ("fix the price on Giwa"). Claude asks whether the author went back or is correcting a mistake: the Checked date moves only on a real recheck, never for a typo. A changed Verdict, or a changed or removed signal, needs a new dated update line; a signal row added for an occasion that had none does not. Google snapshots are appended, never overwritten. The publish gate enforces these rules against the base. The edit is added to the post's Author Source with its date.
+
+### Rollout
+
+The Notion Importer is retired and nothing fetches from Notion. The Author Session, the Source Check, photo intake, the Post Status document, the Carousel, the query data for the interview and the weekly SEO routine's new limits are being built (issues #674 to #687); until each lands, the part of this document that describes it is the target, not yet the behaviour. Until the Author Session for a Review is in place there is no way to publish a new post; this is accepted.
 
 ## Pinterest
 
@@ -185,18 +237,25 @@ The FR is translated section by section from the section-fitted EN, so both keep
 - Publishing a post queues its pins: on merge, `social-post-on-deploy.yml` runs `scripts/social-post.mjs`, which renders each pin (1000x1500, one per post photo; a single-photo post gets a title pin and a verdict pin) into `data/pinterest/` and opens a PR adding them to `data/social-posts-log.json`. Merging that PR approves posting; `pinterest-pin-rotation.yml` posts the queue daily, one pin per scheduled day. Its log PR auto-merges (`auto-merge.yml`), and a run refuses to post while the last one is still open, since an unmerged log would post the same pins again.
 - Pins created before the rework stay up; the 301 redirects keep them working.
 
+## Instagram
+
+- A **Carousel** is the scripted Instagram image set and caption for one post, made in the Author Session right after "publish". The author posts it by hand; DMD never posts to Instagram and does not track whether a Carousel was posted.
+- Slides are rendered by script, the same way as the pins: real post photos only, with an overlay drawn from the Greystone evening tokens. No AI-generated images.
+- 1080 by 1350 (4:5), numbered in order. A cover slide (hero photo, name, neighbourhood, Verdict), three to six photo slides each with a one-line overlay (the dish name, and its tag when the author tagged it), and a closing slide pointing to the full review. A single-photo post still makes a valid set.
+- The caption is written fresh for Instagram: one bilingual caption, English then French, with a fixed hashtag set per neighbourhood and cuisine kept in the repo. It obeys the truth rule and carries no em-dashes. It is shown in chat ready to copy and saved as text beside the slides, on the post's branch.
+- The author may ask for another cover photo or slide order; the script re-renders.
+
 ## Scheduled work
 
 | Job | Runs as | What it does |
 |---|---|---|
-| Importer | Claude cloud routine, Wednesdays; prompt in `routines/importer.md` | Publishing flow above |
-| Weekly SEO maintenance | Claude cloud routine, Sundays; prompt in `routines/weekly-seo-maintenance.md` | Audits published posts. Edits only companion file fields (meta, alt text, internal links) and opens a PR. Prose suggestions go into an issue, because prose belongs to Notion. Never pads word counts. |
-| `weekly-seo-ranking.yml` | GitHub Actions, Mondays | GSC and SERP data into `data/seo/`, keywords derived from published posts |
+| Weekly SEO maintenance | Claude cloud routine, Sundays; prompt in `routines/weekly-seo-maintenance.md` | Audits published posts. Edits Companion File fields (meta, alt text, internal links) and may restructure practical copy it did not author (heading wording, moving the answer to the top of a section), in a PR the repo owner reviews. Never adds or changes a claim and never touches Author's Words: those suggestions are stored for the author and surfaced at the start of their next Author Session. Never pads word counts. |
+| `weekly-seo-ranking.yml` | GitHub Actions, Mondays | GSC and SERP data into `data/seo/`, keywords derived from published posts, and the per-neighbourhood and per-cuisine query data the Author Session drafts with |
 | `weekly-seo-audit.yml` | GitHub Actions, Sundays | Full Lighthouse audit into `data/lighthouse/` |
-| `venue-maintenance.yml` | GitHub Actions, monthly | Flags reviews and Date Spots due a recheck (six months since Checked, or seasonal). Report only. |
+| `venue-maintenance.yml` | GitHub Actions, monthly | Flags reviews and Date Spots due a recheck (six months since Checked, or seasonal). Report only; the same calculation marks Recheck due in the Post Status document. |
 | `social-post-on-deploy.yml` | GitHub Actions, on merge of a publish PR | Queues pins for newly published posts and opens a PR with them |
 | `pinterest-pin-rotation.yml` | GitHub Actions, daily | Posts queued pins |
 | `token-refresh.yml` | GitHub Actions, 1st and 25th | Refreshes the Pinterest access token pin posting needs |
 | `playwright-weekly.yml` | GitHub Actions, Sundays | Full E2E suite |
 
-No scheduled job edits prose on the site. Each routine prompt is committed under `routines/`; changing the file is how the routine changes.
+No scheduled job writes a claim or touches Author's Words. Each routine prompt is committed under `routines/`; changing the file is how the routine changes. The repo owner turns routines on and off on their claude.ai account; no code can.

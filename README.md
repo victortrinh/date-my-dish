@@ -56,9 +56,9 @@ The pages form a loop: a review's "Make a night of it" opens Date Spots, a Date 
 
 ## How content is published
 
-- **Notion is the source.** Posts are written in a public, read-only Notion database. The site never writes to it and never rewrites its prose; only a short list of Allowed Edits (spelling, punctuation, em-dash removal, meta fields, alt text, internal links) applies.
-- **The Importer** is a Claude cloud routine ([`routines/importer.md`](routines/importer.md)) that runs `scripts/notion-import.mjs`. It fetches the next eligible row, optimises its photos, fits the text into the page sections, translates it into Quebec French, pre-fills the post's Companion File (`src/content/editorial/{slug}.json`: verdict, signals, neighbourhood, meta fields, alt text, links) and opens a draft PR.
-- **Checks** run in the routine and again in CI: the Verbatim Check (every sentence traces to Notion), the publish gate, the content contracts, the source and build validators and the performance budgets.
+- **The repo is the source.** A post is made in an Author Session: the author tells Claude about the visit in the Claude desktop app, adds photos, previews the page and says "publish". The author's own words and confirmed facts are kept in the post's Author Source (`sources/{slug}.json`); the editorial fields live in its Companion File (`src/content/editorial/{slug}.json`).
+- **Truth first.** Nothing goes on a page that the author did not say or confirm. My note, the Verdict and signal states, and chef quotes are the author's own words; Claude may only correct them.
+- **Checks** run before "publish" and again in CI: `scripts/post.mjs check` (the publish gate and the French checks), the content contracts, the source and build validators and the performance budgets.
 - **Merging the PR publishes.** Nothing else does.
 
 ## Tech Stack
@@ -68,7 +68,7 @@ The pages form a loop: a review's "Make a night of it" opens Date Spots, a Date 
 | **Framework** | [Astro](https://astro.build) + TypeScript (strict) |
 | **Styling** | [Tailwind CSS](https://tailwindcss.com) with class-based dark mode |
 | **Content** | JSON collections validated by Zod contracts (`src/content-contracts/`), with Companion Files merged over them |
-| **Source** | Read-only public Notion database, fetched with `notion-client` |
+| **Source** | The repo: Author Sources under `sources/`, written in Author Sessions |
 | **Search** | [Pagefind](https://pagefind.app), static search index |
 | **i18n** | Subdirectory routing (`/en/`, `/fr/`) with type-safe translations |
 | **Hosting** | [Cloudflare](https://workers.cloudflare.com) via Wrangler |
@@ -105,9 +105,9 @@ src/
 ├── layouts/                  # BaseLayout, DateSpotLayout
 ├── pages/{en,fr}/            # Routes
 └── worker.ts                 # Cloudflare worker (maintenance mode, redirects)
-notion/                       # published.json and the Notion source snapshots
+sources/                      # Author Sources, one per post
 routines/                     # Prompts for the Claude cloud routines
-scripts/                      # Importer, validators, SEO and Pinterest scripts
+scripts/                      # Publishing checks, validators, SEO and Pinterest scripts
 tests/                        # Contract tests, Playwright specs, fixtures
 ```
 
@@ -120,10 +120,10 @@ tests/                        # Contract tests, Playwright specs, fixtures
 | `npm run dev` | Start the dev server |
 | `npm run build` | Production build, gated by every validator |
 | `npm run check` | TypeScript and content contract validation |
-| `npm run test:contracts` | Content contract and Importer tests |
+| `npm run test:contracts` | Content contract and publishing check tests |
 | `npm run validate:source` | Pre-build guards |
 | `npm run validate:build` | Post-build guards against `dist/` |
-| `npm run notion:list` | List the eligible Notion rows |
+| `npm run post:check` | Publish gate and French checks |
 | `npm run preview` | Build and run the Cloudflare worker locally |
 | `npm run deploy` | Build and deploy |
 | `npx playwright test` | Playwright E2E tests |
@@ -132,9 +132,8 @@ tests/                        # Contract tests, Playwright specs, fixtures
 
 | Job | Runs as | What it does |
 |---|---|---|
-| Importer | Claude cloud routine, Wednesdays | Imports the next Notion row into a draft PR |
 | Weekly SEO maintenance | Claude cloud routine, Sundays | Fixes Companion File meta, alt text and links; reports prose suggestions as an issue |
-| `playwright-pr-check.yml` | Pull requests | Content contracts, Importer check, E2E smoke tests |
+| `playwright-pr-check.yml` | Pull requests | Content contracts, post check, E2E smoke tests |
 | `lighthouse-pr-check.yml` | Pull requests | Performance budgets and Lighthouse scores per post type |
 | `weekly-seo-ranking.yml` | Mondays | Search Console and SERP data into `data/seo/` |
 | `weekly-seo-audit.yml` | Sundays | Full Lighthouse audit into `data/lighthouse/` |

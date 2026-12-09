@@ -14,14 +14,14 @@ _Avoid_: Date idea, generic listing
 
 **Spot Type**:
 `restaurant`, `bar`, `activity` or `chef-led`. Restaurant and bar make a Review; activity and chef-led make a Date Spot.
-_Avoid_: Post Type (that is the Notion property)
+_Avoid_: Post Type (the four post types are Review, Date Spot, Chef and Chef Recipe Card)
 
 **Chef-led Experience**:
 A Date Spot whose activity is delivered by a named chef or bartender, such as a cooking class, tasting or supper club.
 _Avoid_: Restaurant event
 
 **Chef**:
-A post built from the chef page design: a Q&A with the chef behind a reviewed venue.
+A post built from the chef page design: a Q&A with the chef behind a reviewed venue. The chef's answers are quotes and are Author's Words.
 _Avoid_: Extended Profile, founder profile
 
 **Chef Recipe Card**:
@@ -62,30 +62,40 @@ _Avoid_: Canada-wide guide
 
 ## Content sources
 
-**Notion Source**:
-The public, read-only Notion database every post is fetched from. DMD never writes to it and takes its properties and free-form page bodies as they are.
-_Avoid_: CMS we control, Notion Story template
+**Author Session**:
+One conversation in the Code tab of the Claude desktop app in which the author makes or edits a post: story, gaps, photos, draft, preview, French, publish and Carousel. Started in the author's own words; a slash command is only a shortcut.
+_Avoid_: Import, CMS
 
-**Companion File**:
-`src/content/editorial/{slug}.json`: the fields Notion does not carry and DMD controls (verdict, signals, neighbourhood, borough, Checked date, Google Snapshot, Instagram, meta fields, alt text, internal links). Pre-filled by the Importer, approved by Victor, never overwritten by a later import.
-_Avoid_: Overlay, frontmatter
+**Author Source**:
+`sources/{slug}.json`: the author's raw story and answers for one post, with dates, the photo list with what each photo shows, and the public facts Claude looked up and the author confirmed, marked as such. Appended on every edit, never overwritten. The eight posts published before Author Sessions carry `migrated`.
+_Avoid_: Snapshot, source page
 
-**Importer**:
-The Claude cloud routine that turns an eligible Notion row into a draft PR: sections fitted, allowed edits applied, FR translated, Companion File pre-filled.
-_Avoid_: Auto-publisher (merging the PR is what publishes)
+**Author's Words**:
+My note, the Verdict and every signal state, and chef quotes. Claude may correct them with Allowed Edits; it never writes them. Everything else on a page is practical copy Claude drafts from the Author Source.
+_Avoid_: Prose (too broad), quotes Claude composed
 
 **Allowed Edit**:
-One of the only changes the site may make to Notion prose: spelling, grammar, punctuation, em-dash removal, meta fields, alt text, an H2 rephrased as a question without changing its meaning, internal links on existing words, splitting a long paragraph.
+One of the only changes Claude may make to Author's Words: spelling, grammar, punctuation, em-dash removal, splitting a long paragraph, internal links on existing words. A negation or a number is never edited away.
 _Avoid_: Rewrite, polish, padding
 
-**Verbatim Check**:
-The PR check that fails when a sentence on a page cannot be traced to its Notion source after Allowed Edits.
+**Source Check**:
+The build and PR check that every number, price, address, dish name and person's name on the English page appears in the Author Source, and that Author's Words trace sentence by sentence to the author's text after Allowed Edits. A failure is fixed by asking the author or removing the claim, never by loosening the check.
+_Avoid_: Fact check by eye
 
-**Unplaced Text**:
-Notion text the Importer could not fit into any section, listed in the PR for Victor to keep or drop.
+**Companion File**:
+`src/content/editorial/{slug}.json`: the editorial fields DMD controls beside the prose (verdict, signals, neighbourhood, borough, Checked date, Google Snapshot, Instagram, meta fields, alt text, internal links). Its fields win over the record. Filled in the Author Session, never overwritten by a later session unless the author asks.
+_Avoid_: Overlay, frontmatter
+
+**Post Status**:
+Where a post stands, in plain words: Draft, Waiting for review, Published, Changes pending or Recheck due. Listed for every post in one generated document at the repo root, never edited by hand.
+_Avoid_: Branch, PR state, sync state
+
+**Carousel**:
+The scripted Instagram image set (1080 by 1350 slides from real post photos, drawn from the design tokens) and bilingual caption for one post, made in the Author Session on "publish" and posted by the author by hand.
+_Avoid_: Instagram post (DMD never posts it), AI image
 
 **Locale Pair**:
-The English and Quebec French versions of a post, published together. FR is translated by the Importer and approved by Victor.
+The English and Quebec French versions of a post, published together. FR is translated in the Author Session and approved by the repo owner.
 _Avoid_: Partial translation, EN-only page
 
 **Checked Date**:
@@ -93,5 +103,5 @@ The month the venue facts were last verified. Defaults to the publish date, prin
 _Avoid_: Silently refreshed page
 
 **Retired Legacy Content**:
-Home recipes, informative articles and affiliate articles. Their pages are gone (404, no redirect) and their Notion rows are ignored.
+Home recipes, informative articles and affiliate articles. Their pages are gone (404, no redirect) and no Author Session makes one.
 _Avoid_: Archived content, redirect target

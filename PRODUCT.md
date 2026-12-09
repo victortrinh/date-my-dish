@@ -22,7 +22,7 @@ Reporting by a named reporter (Victor), with a qualitative Verdict instead of sc
 
 ## Operating Context
 
-Content comes from a public, read-only Notion database through the Importer routine; prose is never rewritten on the site (see `docs/editorial-publishing-system.md` and `CONTEXT.md`). Astro on Cloudflare, EN and FR pages built side by side.
+Posts are made in Author Sessions with Claude and kept in the repo; nothing goes on a page that the author did not say or confirm (see `docs/editorial-publishing-system.md` and `CONTEXT.md`). Astro on Cloudflare, EN and FR pages built side by side.
 
 ## Capabilities and Constraints
 
@@ -40,7 +40,7 @@ Content comes from a public, read-only Notion database through the Importer rout
 
 ## Evidence on Hand
 
-Real venue photography from Notion (`public/images/date-spots/`), real reviews, chef profiles and recipe cards. No testimonials, ratings or press to show, and none may be invented.
+Real venue photography from the author (`public/images/date-spots/`), real reviews, chef profiles and recipe cards. No testimonials, ratings or press to show, and none may be invented.
 
 ## Product Principles
 
