@@ -244,7 +244,7 @@ The Notion Importer is retired and nothing fetches from Notion. The Source Check
 - A **Carousel** is the scripted Instagram image set and caption for one post, made in the Author Session right after "publish". The author posts it by hand; DMD never posts to Instagram and does not track whether a Carousel was posted.
 - Slides are rendered by script, the same way as the pins: real post photos only, with an overlay drawn from the Greystone evening tokens. No AI-generated images.
 - 1080 by 1350 (4:5), numbered in order. A cover slide (hero photo, name, neighbourhood, Verdict), three to six photo slides each with a one-line overlay (the dish name, and its tag when the author tagged it), and a closing slide pointing to the full review. A single-photo post still makes a valid set.
-- The caption is written fresh for Instagram: one bilingual caption, English then French, with a fixed hashtag set per neighbourhood and cuisine kept in the repo. It obeys the truth rule and carries no em-dashes. It is shown in chat ready to copy and saved as text beside the slides, on the post's branch.
+- The caption is written fresh for Instagram: one bilingual caption, English then French, with a fixed hashtag set per neighbourhood and cuisine kept in the repo. It obeys the truth rule and carries no em-dashes. It is shown in chat ready to copy and saved as text beside the slides, on the post's branch. `post.mjs carousel {slug} make` refuses a caption with an em-dash, the French before the English, hashtags other than the post's set, or a number or name that is neither in the Author Source nor on the page.
 - The author may ask for another cover photo or slide order; the script re-renders.
 
 ## Scheduled work

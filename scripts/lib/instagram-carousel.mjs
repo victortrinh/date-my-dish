@@ -413,12 +413,14 @@ export async function renderSlide({ slide, sourcePath, outPath, tokens = readTok
 /**
  * Render a post's whole Carousel into {dir}/{id}/: the numbered slides and
  * caption.txt. Slides from an earlier render are removed first, so a new
- * cover or order never leaves a stale slide behind.
+ * cover or order never leaves a stale slide behind. `caption` replaces the
+ * assembled caption.
  * @returns {Promise<{ dir: string, slides: string[], caption: string }>}
  */
-export async function renderCarousel(spot, { dir = CAROUSEL_DIR, publicDir = "public", cover, order, sets } = {}) {
+export async function renderCarousel(spot, { dir = CAROUSEL_DIR, publicDir = "public", cover, order, sets, caption: givenCaption } = {}) {
   const slides = planCarousel(spot, { cover, order });
-  const caption = assembleCaption(spot, sets);
+  // The Author Session passes the caption Claude wrote (checked by scripts/posts/carousel.mjs).
+  const caption = givenCaption?.trim() || assembleCaption(spot, sets);
   const tokens = readTokens();
   const outDir = join(dir, spot.id);
   mkdirSync(outDir, { recursive: true });
