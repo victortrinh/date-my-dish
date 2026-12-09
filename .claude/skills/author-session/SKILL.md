@@ -7,7 +7,7 @@ description: Make a Date My Dish post with the author, from their story to a pre
 
 The author is not technical. They tell you about a visit; you turn it into a Date My Dish Review they can see on a phone-sized preview. The rules for what a post is live in `docs/editorial-publishing-system.md` (sections Review, SEO rules, Author Session, Author Source, Edit policy) and the terms in `CONTEXT.md`. Read those two files before the first question. This skill says how to run the session.
 
-Built so far: a new **Review** (restaurant or bar), from story to local preview, with photos given as file paths. Picking a draft back up in a later conversation is built (Continue a draft). Not built yet, so say so plainly if asked and do not improvise them: Date Spots, Chefs and Recipe Cards, editing a live post, the photo inbox folder, "publish", the Carousel.
+Built so far: a new **Review** (restaurant or bar), from story to local preview, with photos dropped into the photo inbox (or given as file paths). Picking a draft back up in a later conversation is built (Continue a draft). Not built yet, so say so plainly if asked and do not improvise them: Date Spots, Chefs and Recipe Cards, editing a live post, "publish", the Carousel.
 
 ## How to talk to the author
 
@@ -120,20 +120,35 @@ The neighbourhood and borough come from the confirmed address. The borough is on
 
 ## 5. Photos
 
-Ask the author for the paths of their photos (drag the files into the chat, or paste their paths). Show each one back (open it with the Read tool and describe what you see), then ask in one message which is the hero (the sign or storefront when there is a good one; never assume the first) and what each dish or scene is. Save them:
+Tell the author to drop the original photos (JPEG, PNG or HEIC, straight from the phone) into the **photo-inbox** folder of the Date My Dish folder and to say "photos are in". Run `node scripts/post.mjs inbox` first so the folder exists, and give its full path. Then list what is there:
+
+```
+node scripts/post.mjs inbox
+```
+
+It prints each photo's `file`, `format`, `width` and `height`, and for HEIC a `preview` JPEG. Show each one back (open the `preview` for HEIC, otherwise the photo in `photo-inbox/` itself, with the Read tool, and describe what you see), then ask in one message which is the hero (the sign or storefront when there is a good one; never assume the first) and what each dish or scene is. A photo the author does not want is skipped. Anything listed under `unsupported` (a video, a PDF) cannot go in: ask for a photo instead, or for it to be taken out of the folder.
+
+Write the plan with the Write tool to `.author-session/photos.json`, with alt text that describes the plate or place in plain words from what the author said, and place them all:
 
 ```json
-{ "photos": [{ "file": "the path as given", "shows": "what the author said it shows", "hero": true }] }
+[
+  { "file": "IMG_4521.HEIC", "alt": "The red neon sign above the door", "shows": "the sign", "hero": true },
+  { "file": "IMG_4522.HEIC", "alt": "Grilled octopus with charred lemon", "shows": "the octopus", "key": "octopus" },
+  { "file": "IMG_4523.jpg", "skip": true }
+]
 ```
 
-Then put each into the post, writing alt text that describes the plate or place in plain words from what the author said:
-
 ```
-node scripts/post.mjs photo {slug} "C:\path\to\photo.jpg" --alt "The red neon sign above the door" --hero
-node scripts/post.mjs photo {slug} "C:\path\to\dish.jpg" --alt "Grilled octopus with charred lemon"
+node scripts/post.mjs inbox place {slug} .author-session/photos.json
 ```
 
-Each prints the `src`, `width`, `height` (and `large` for a viewer copy) to declare in the record: the hero as `image`, every other photo under `photos` with a short key (`octopus`), referenced from a dish card or a section's photo strip.
+Every photo in the inbox must be in the plan once and exactly one is the hero, or nothing happens and the problems are printed. It makes the page copies (and viewer copies) within the photo budgets, names them from the alt text, saves the photo list to the Author Source and empties the inbox. It prints `image` (the record's hero, as is), `imageAlt` (the Companion File's `imageAlt`), `photos` (the record's `photos`, as is, by key) and `photoAlts` (the `alt` of each `{ "photo": key, "alt" }` reference in a dish card or a section's photo strip).
+
+A photo the author gives as a path instead (or one added later) goes in one at a time; save it to the Author Source first (`{ "photos": [{ "file", "shows", "hero"? }] }`):
+
+```
+node scripts/post.mjs photo {slug} "C:\path\to\dish.heic" --alt "Grilled octopus with charred lemon"
+```
 
 ## 6. Author's Words
 

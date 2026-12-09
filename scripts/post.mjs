@@ -56,6 +56,16 @@
 //   node scripts/post.mjs photo <slug> <original> --alt <alt text> [--hero]
 //       Put one of the author's photos into the post within the photo
 //       budgets, named from the alt text; prints what the record declares.
+//   node scripts/post.mjs inbox
+//       List the photos the author dropped into photo-inbox/ (git-ignored;
+//       created when missing): format, width and height, and for HEIC a
+//       JPEG preview to open in their place.
+//   node scripts/post.mjs inbox place <slug> <plan.json | ->
+//       Place them all: [{ "file", "alt", "shows", "hero"?, "key"? } or
+//       { "file", "skip": true }], every inbox photo once, exactly one hero.
+//       Writes the page and viewer copies within the budgets, appends the
+//       photo list to the Author Source, empties the inbox and prints what
+//       the record declares (image, photos) with the alt text apart.
 //   node scripts/post.mjs record <record.json | ->
 //       Put a draft record into src/content/date-spots.json (replacing the
 //       record with the same id).
@@ -68,6 +78,7 @@ import { applyCompanion } from "../src/content-contracts/companion.mjs";
 import { DEFAULT_EDITORIAL_DIR, readCompanions } from "../src/content-contracts/load.mjs";
 import { IMAGE_BUDGETS, IMAGE_DIRS, placePhoto } from "./posts/images.mjs";
 import { writeCompanion } from "./posts/companion.mjs";
+import { listInbox, placeInbox } from "./posts/inbox.mjs";
 import {
   DEFAULT_SOURCES_DIR, addToAuthorSource, favouriteShare, initAuthorSource, readAllAuthorSources, readAuthorSource, reviewGaps,
   today as localToday, upsertRecord,
@@ -141,6 +152,17 @@ async function photo() {
     write: (path, data) => writeFileSync(path, data),
   });
   print({ ...placed, provenance: "dmd-held-photograph" });
+}
+
+async function inbox() {
+  const [, action, slug] = args;
+  if (!action) return print(await listInbox());
+  if (action !== "place" || !slug) throw new Error("Usage: inbox, or inbox place <slug> <plan.json | ->");
+  // The Author Source must exist before anything is written or removed.
+  if (!readAuthorSource(slug)) throw new Error(`sources/${slug}.json does not exist; start it with "source init ${slug}"`);
+  const placed = await placeInbox({ slug, plan: readArgument(args[3]) });
+  addToAuthorSource(slug, { photos: placed.sourcePhotos }, { date: option("date") });
+  print(placed);
 }
 
 function record() {
@@ -370,7 +392,7 @@ function resume() {
   print(resumeState({ source: found, placedPhotos, record: draft, companion: readCompanions().get(slug) ?? null }));
 }
 
-const commands = { check, companion, source, favourites, photo, record, status, "session-start": sessionStartCommand, resume };
+const commands = { check, companion, source, favourites, photo, inbox, record, status, "session-start": sessionStartCommand, resume };
 if (!Object.hasOwn(commands, command)) {
   console.error(`Usage: node scripts/post.mjs <${Object.keys(commands).join("|")}> [options]. See the header of this file.`);
   process.exitCode = 1;
