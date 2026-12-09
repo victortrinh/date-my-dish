@@ -156,6 +156,13 @@ test("FR copy left in English, the EN meta reused, and France-French usage are c
   assert.ok(!problems.some((line) => /essentials\.address|whatToOrder\.dishes\[\d\]\.name/.test(line)));
 });
 
+test("a long postal address identical in both languages is not English left in", () => {
+  const record = translatedPair();
+  record.locales.en.essentials.address = "1234 rue Rachel Est, Montréal, QC H2J 2J4";
+  record.locales["fr-CA"].essentials.address = "1234 rue Rachel Est, Montréal, QC H2J 2J4";
+  assert.ok(!usageProblems(record.locales.en, record.locales["fr-CA"]).some((line) => /address/.test(line)));
+});
+
 test("a changed number is a warning for the reviewer, not a failure", () => {
   const record = translatedPair();
   record.locales["fr-CA"].opening = record.locales["fr-CA"].opening.replace("40", "50");

@@ -22,6 +22,27 @@
 //   node scripts/post.mjs companion <slug> <proposal.json>
 //       Merge a Companion File proposal. Fields already in the file are
 //       never overwritten.
+//
+// The Author Session's steps (see .claude/skills/author-session/SKILL.md).
+// JSON arguments are file paths, or "-" to read standard input, so nothing
+// depends on shell quoting (the author's machine runs Windows).
+//
+//   node scripts/post.mjs source init <slug> [--type review]
+//       Start the post's Author Source, sources/{slug}.json.
+//   node scripts/post.mjs source add <slug> <additions.json | ->
+//       Append to it: { "story": [...], "answers": [...], "facts": [...],
+//       "photos": [...], "authorsWords": [...] }. Entries without a date get
+//       today's. Nothing already there changes.
+//   node scripts/post.mjs source gaps <slug>
+//       What the interview still needs, as JSON.
+//   node scripts/post.mjs favourites <slug> <verdict>
+//       Whether this Verdict pushes "A favourite" above one in four.
+//   node scripts/post.mjs photo <slug> <original> --alt <alt text> [--hero]
+//       Put one of the author's photos into the post within the photo
+//       budgets, named from the alt text; prints what the record declares.
+//   node scripts/post.mjs record <record.json | ->
+//       Put a draft record into src/content/date-spots.json (replacing the
+//       record with the same id).
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -29,8 +50,12 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { applyCompanion } from "../src/content-contracts/companion.mjs";
 import { DEFAULT_EDITORIAL_DIR, readCompanions } from "../src/content-contracts/load.mjs";
-import { IMAGE_BUDGETS } from "./posts/images.mjs";
+import { IMAGE_BUDGETS, IMAGE_DIRS, placePhoto } from "./posts/images.mjs";
 import { writeCompanion } from "./posts/companion.mjs";
+import {
+  DEFAULT_SOURCES_DIR, addToAuthorSource, checkAuthorJudgment, checkSourceAppendOnly, favouriteShare, initAuthorSource,
+  readAllAuthorSources, readAuthorSource, reviewGaps, upsertRecord,
+} from "./posts/author-source.mjs";
 import { publishGate } from "./posts/gate.mjs";
 import { contentRoutes, frenchCheck } from "./posts/french.mjs";
 import { CAROUSEL_DIR, POST_BRANCH_PREFIX, STATUS_FILE, branchSlug, postStatus, renderPostStatus } from "./posts/status.mjs";
@@ -48,6 +73,105 @@ const option = (name) => {
   return index === -1 ? undefined : args[index + 1];
 };
 const readJson = (path, fallback) => (existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : fallback);
+/** A JSON argument: a file path, or "-" for standard input. */
+const readArgument = (path) => {
+  if (!path) throw new Error("Give a JSON file path, or - to read standard input");
+  return JSON.parse(readFileSync(path === "-" ? 0 : path, "utf8"));
+};
+const print = (value) => console.log(JSON.stringify(value, null, 2));
+
+/** The published collections with their Companion Files merged. */
+function mergedCollections() {
+  const companions = readCompanions();
+  /** @type {Record<string, any[]>} */
+  const merged = {};
+  for (const [key, path] of Object.entries(COLLECTION_PATHS)) {
+    merged[key] = readJson(path, []).map((record) => (companions.has(record.id) ? applyCompanion(record, companions.get(record.id)) : record));
+  }
+  return merged;
+}
+
+function source() {
+  const [, action, slug] = args;
+  if (!slug) throw new Error("Usage: source <init|add|gaps> <slug> [...]");
+  if (action === "init") return print(initAuthorSource(slug, /** @type {any} */ (option("type") ?? "review")));
+  if (action === "add") {
+    const next = addToAuthorSource(slug, readArgument(args[3]), { date: option("date") });
+    return console.log(`Saved sources/${slug}.json (${next.story.length} story, ${next.answers.length} answers, ${next.facts.length} facts, ${next.photos.length} photos).`);
+  }
+  if (action === "gaps") {
+    const found = readAuthorSource(slug);
+    if (!found) throw new Error(`sources/${slug}.json does not exist`);
+    return print(reviewGaps(found));
+  }
+  throw new Error(`Unknown source action "${action}": init, add or gaps`);
+}
+
+function favourites() {
+  const [, slug, verdict] = args;
+  if (!slug || !verdict) throw new Error("Usage: favourites <slug> <verdict>");
+  print(favouriteShare(mergedCollections().spots, slug, verdict));
+}
+
+async function photo() {
+  const [, slug, original] = args;
+  const alt = option("alt");
+  if (!slug || !original || !alt) throw new Error("Usage: photo <slug> <original> --alt <alt text> [--hero]");
+  const dir = IMAGE_DIRS.review;
+  // Names already used by this post's photos stay taken.
+  const taken = new Set(existsSync(dir) ? readdirSync(dir).filter((name) => name.startsWith(`${slug}-`)).map((name) => name.replace(/\.webp$/, "")) : []);
+  const placed = await placePhoto({
+    slug, original: readFileSync(original), alt, hero: args.includes("--hero"), index: taken.size, taken, dir,
+    write: (path, data) => writeFileSync(path, data),
+  });
+  print({ ...placed, provenance: "dmd-held-photograph" });
+}
+
+function record() {
+  const draft = readArgument(args[1]);
+  const path = COLLECTION_PATHS.spots;
+  const { records, added } = upsertRecord(readJson(path, []), draft);
+  writeFileSync(path, `${JSON.stringify(records, null, 2)}\n`);
+  console.log(`${added ? "Added" : "Replaced"} ${draft.id} in ${path}.`);
+}
+
+/** Author Sources as they are at a git ref, by slug. */
+function sourcesAtRef(ref) {
+  let names = "";
+  try {
+    names = execFileSync("git", ["ls-tree", "--name-only", `${ref}:${DEFAULT_SOURCES_DIR}`], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  } catch {
+    names = "";
+  }
+  const sources = new Map();
+  for (const name of names.split("\n").filter((file) => file.endsWith(".json"))) {
+    const found = JSON.parse(readAtRef(ref, `${DEFAULT_SOURCES_DIR}/${name}`) ?? "null");
+    if (found?.slug) sources.set(found.slug, found);
+  }
+  return sources;
+}
+
+/**
+ * Every post has an Author Source, and the author's judgment reaches the
+ * page only as given. With a base, sources are append-only.
+ * @param {Record<string, any[]>} merged
+ * @param {string | undefined} base
+ */
+function authorSourceProblems(merged, base) {
+  const { byRecord, problems } = readAllAuthorSources();
+  for (const [key, records] of Object.entries(merged)) {
+    for (const post of records) {
+      const found = byRecord.get(post.id);
+      if (!found) problems.push(`${post.id}: no Author Source names this post (sources/${post.id}.json)`);
+      else if (key === "spots") problems.push(...checkAuthorJudgment(post, found));
+    }
+  }
+  if (base) {
+    const before = sourcesAtRef(base);
+    for (const found of new Set(byRecord.values())) problems.push(...checkSourceAppendOnly(found, before.get(found.slug)));
+  }
+  return problems;
+}
 
 function companion() {
   const [, slug, proposalPath] = args;
@@ -106,14 +230,9 @@ async function imageProblems(record) {
 }
 
 async function check() {
-  const companions = readCompanions();
   const problems = [];
   const frWarnings = [];
-  /** @type {Record<string, any[]>} */
-  const merged = {};
-  for (const [key, path] of Object.entries(COLLECTION_PATHS)) {
-    merged[key] = readJson(path, []).map((record) => (companions.has(record.id) ? applyCompanion(record, companions.get(record.id)) : record));
-  }
+  const merged = mergedCollections();
   const routes = contentRoutes(merged);
   for (const records of Object.values(merged)) {
     for (const record of records) {
@@ -126,6 +245,7 @@ async function check() {
   const base = option("base");
   const gate = publishGate(/** @type {any} */ (merged), base ? collectionsAtRef(base) : {});
   problems.push(...gate.problems);
+  problems.push(...authorSourceProblems(merged, base));
 
   if (frWarnings.length) console.log(`French warnings (for the reviewer):\n${frWarnings.map((line) => `  - ${line}`).join("\n")}`);
   if (problems.length) {
@@ -187,7 +307,7 @@ function status() {
   console.log(`Wrote ${STATUS_FILE}.`);
 }
 
-const commands = { check, companion, status };
+const commands = { check, companion, source, favourites, photo, record, status };
 if (!Object.hasOwn(commands, command)) {
   console.error(`Usage: node scripts/post.mjs <${Object.keys(commands).join("|")}> [options]. See the header of this file.`);
   process.exitCode = 1;

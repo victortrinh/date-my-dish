@@ -90,3 +90,28 @@ export async function viewerCopy(input, pageWidth) {
   const { data, width } = await optimiseImage(input, IMAGE_BUDGETS.viewer);
   return width > pageWidth ? data : null;
 }
+
+/**
+ * Put one of the author's photos into a post: the page copy within its
+ * budget, named from the alt text, plus a viewer copy when the original is
+ * wider than the page copy (never for the hero). Returns what the record
+ * declares for it.
+ * @param {{ slug: string, original: Buffer, alt: string, hero?: boolean, index?: number, taken?: Set<string>, dir?: string, write: (path: string, data: Buffer) => void }} options
+ * @returns {Promise<{ src: string, width: number, height: number, large?: string }>}
+ */
+export async function placePhoto({ slug, original, alt, hero = false, index = 0, taken = new Set(), dir = IMAGE_DIRS.review, write }) {
+  const filename = imageFilename(slug, alt, index, taken);
+  const page = await optimiseImage(original, hero ? IMAGE_BUDGETS.hero : IMAGE_BUDGETS.other);
+  const publicPath = dir.replace(/^public/, "");
+  write(`${dir}/${filename}`, page.data);
+  /** @type {{ src: string, width: number, height: number, large?: string }} */
+  const placed = { src: `${publicPath}/${filename}`, width: page.width, height: page.height };
+  if (!hero) {
+    const large = await viewerCopy(original, page.width);
+    if (large) {
+      write(`${dir}/${largeFilename(filename)}`, large);
+      placed.large = `${publicPath}/${largeFilename(filename)}`;
+    }
+  }
+  return placed;
+}

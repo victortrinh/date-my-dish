@@ -188,6 +188,9 @@ export function linkProblems(en, fr, routes) {
   return problems;
 }
 
+// A postal address is written the same way in both languages, however long.
+const SAME_IN_BOTH = /(?:^|\.)address$/;
+
 /**
  * FR copy left in English, an EN meta description reused as the FR one,
  * and France-French usage the site writes the Quebec way.
@@ -199,7 +202,7 @@ export function usageProblems(en, fr) {
   const enByPath = byPath(en);
   for (const [path, text] of byPath(fr)) {
     // Names, addresses and prices read the same in both languages; a sentence does not.
-    if (words(text).length >= 6 && text.trim() === enByPath.get(path)?.trim()) problems.push(`locales.fr-CA.${path}: still in English (identical to the EN)`);
+    if (words(text).length >= 6 && !SAME_IN_BOTH.test(path) && text.trim() === enByPath.get(path)?.trim()) problems.push(`locales.fr-CA.${path}: still in English (identical to the EN)`);
     for (const { pattern, use } of QUEBEC_USAGE) {
       const found = text.match(pattern);
       if (found) problems.push(`locales.fr-CA.${path}: "${found[0]}" is France French; the site writes ${use}`);
