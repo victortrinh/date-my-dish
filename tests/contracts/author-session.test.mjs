@@ -80,7 +80,11 @@ test("appending keeps what is there, and a later answer supersedes an earlier on
   assert.deepEqual(second.answers.slice(0, first.answers.length), first.answers);
   assert.equal(latestAnswer(second, "verdict").value, "favourite");
   assert.deepEqual(first.answers.at(0).value, "conditional", "the input is not mutated");
-  assert.throws(() => appendToSource({ slug: "giwa", migrated: { from: "notion" } }, { story: [] }, DAY), /migrated/);
+  // A migrated source takes an edit in the new lists; its converted text stays.
+  const migrated = appendToSource({ slug: "giwa", records: ["giwa"], migrated: { from: "notion" }, sections: [] }, { story: [{ text: "We went back." }] }, DAY);
+  assert.deepEqual(migrated.story, [{ date: DAY, text: "We went back." }]);
+  assert.deepEqual(migrated.sections, []);
+  assert.throws(() => appendToSource({ slug: "giwa", migrated: { from: "notion" } }, { answers: [{ topic: "verdict", question: "?", answer: "x", value: "nope" }] }, DAY), /verdict needs a value/);
 });
 
 test("an Author Source is append-only against the base", () => {

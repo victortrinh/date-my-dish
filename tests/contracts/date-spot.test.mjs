@@ -185,14 +185,17 @@ test("the Google rating is a dated, append-only snapshot of their number", () =>
   spot.instagram = "venue.handle";
   accepts(spot);
   const outOfOrder = structuredClone(spot); outOfOrder.googleReviews.reverse(); rejects(outOfOrder);
-  const future = fixture(); future.googleReviews = [{ average: 4.6, count: 1, asOf: "2026-02-01" }]; rejects(future);
+  // Read again on a correction, the snapshot postdates a Checked date that did not move.
+  const later = fixture(); later.googleReviews = [{ average: 4.6, count: 1, asOf: "2026-02-01" }]; accepts(later);
   const handle = fixture(); handle.instagram = "@venue"; rejects(handle);
 });
 
-test("update lines are dated between publication and Checked, in order", () => {
+test("update lines are dated after publication, in order", () => {
   accepts(bothLocales(fixture(), (copy) => { copy.materialUpdates = [{ date: "2026-01-02", note: token }, { date: "2026-01-03", note: token }]; }));
   rejects(bothLocales(fixture(), (copy) => { copy.materialUpdates = [{ date: "2026-01-03", note: token }, { date: "2026-01-02", note: token }]; }));
-  rejects(bothLocales(fixture(), (copy) => { copy.materialUpdates = [{ date: "2026-01-05", note: token }]; }));
+  // A correction's update line postdates a Checked date that did not move.
+  accepts(bothLocales(fixture(), (copy) => { copy.materialUpdates = [{ date: "2026-01-05", note: token }]; }));
+  rejects(bothLocales(fixture(), (copy) => { copy.materialUpdates = [{ date: "2026-01-01", note: token }]; }));
   const drift = fixture(); drift.locales.en.materialUpdates.push({ date: "2026-01-03", note: token }); rejects(drift);
 });
 

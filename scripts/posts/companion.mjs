@@ -52,13 +52,8 @@ export function mergeCompanion(existing, proposed) {
       const newer = value.filter((/** @type {{ asOf: string }} */ snapshot) => snapshot.asOf > last);
       if (newer.length) {
         companion.googleReviews.push(...newer);
+        // The Checked date moves only when the author went back (edit.mjs).
         added.push(key);
-        // Reading Google again is a recheck: a snapshot never postdates "Checked".
-        const asOf = newer.at(-1).asOf;
-        if (isSet(companion.lastChecked) && companion.lastChecked < asOf) {
-          companion.lastChecked = asOf;
-          added.push("lastChecked");
-        }
       }
       continue;
     }

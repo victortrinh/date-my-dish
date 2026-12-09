@@ -348,7 +348,6 @@ export const dateSpotSchema = z.discriminatedUnion("spotType", [
   let previousSnapshot = "";
   for (const [index, snapshot] of (spot.googleReviews ?? []).entries()) {
     if (snapshot.asOf <= previousSnapshot) issue(["googleReviews", index, "asOf"], "Google review snapshots must be appended in date order");
-    if (snapshot.asOf > lastChecked) issue(["googleReviews", index, "asOf"], "A Google review snapshot cannot postdate the Checked date");
     previousSnapshot = snapshot.asOf;
   }
   const venue = spot.spotType === "restaurant" || spot.spotType === "bar";
@@ -356,9 +355,9 @@ export const dateSpotSchema = z.discriminatedUnion("spotType", [
     const copy = spot.locales[locale];
     let previousUpdate = "";
     for (const [index, update] of (copy.materialUpdates ?? []).entries()) {
-      if (update.date < published || update.date > lastChecked) {
-        issue(["locales", locale, "materialUpdates", index, "date"], "Update must fall between publication and the Checked date");
-      }
+      // A correction is dated the day it is made and leaves the Checked date
+      // where it was, so an update line may postdate it.
+      if (update.date < published) issue(["locales", locale, "materialUpdates", index, "date"], "Update cannot precede publication");
       if (update.date < previousUpdate) issue(["locales", locale, "materialUpdates", index, "date"], "Update lines are appended in date order");
       previousUpdate = update.date;
     }

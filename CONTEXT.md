@@ -103,7 +103,7 @@ The English and Quebec French versions of a post, published together. FR is tran
 _Avoid_: Partial translation, EN-only page
 
 **Checked Date**:
-The month the venue facts were last verified. Defaults to the publish date, printed as "Checked {month}", and feeds `dateModified`.
+The month the venue facts were last verified. Defaults to the publish date, printed as "Checked {month}", and feeds `dateModified`. It moves only when the author says they went back (an edit answered `revisit`), never for a correction.
 _Avoid_: Silently refreshed page
 
 **Retired Legacy Content**:
