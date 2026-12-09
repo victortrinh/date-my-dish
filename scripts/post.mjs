@@ -105,6 +105,17 @@
 //       the build and its validators) and print each problem in plain words
 //       with who fixes it. With --send, once everything passes: save, push
 //       the post's branch and open the pull request the repo owner merges.
+//   node scripts/post.mjs carousel <slug> plan
+//       What the Carousel will show (slides, photo keys for another cover or
+//       order), the post's fixed hashtags and review links, and what the
+//       caption must keep to.
+//   node scripts/post.mjs carousel <slug> make <caption.txt | -> [--cover <photo>] [--order <photo,photo>]
+//       Check the caption Claude wrote (no em-dash, English then French, the
+//       fixed hashtags, every number and name in the Author Source or on the
+//       page), render the numbered slides and caption.txt into
+//       data/instagram/{slug}/, save them on the post's branch and send them
+//       when the branch is already sent. Prints where the slides are, the
+//       caption and the message for the author. Run again to re-render.
 
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -129,6 +140,9 @@ import {
 import { FR, applyTranslation, splitLocale, translationSheet } from "./posts/translate.mjs";
 import { PUBLISH_STEPS, plainProblem, previewPage, previewUrls, problemLines, publishReport, pullRequestBody } from "./posts/publish.mjs";
 import { contentRoutes, frenchCheck } from "./posts/french.mjs";
+import { carouselMessage, captionProblems } from "./posts/carousel.mjs";
+import { postPhotos } from "./lib/pinterest-pins.mjs";
+import { hashtagsFor, planCarousel, renderCarousel, reviewUrls } from "./lib/instagram-carousel.mjs";
 
 const COLLECTION_PATHS = {
   spots: "src/content/date-spots.json",
@@ -614,9 +628,55 @@ async function publish() {
   print({ ...report, sent: true, url, message: "Your post is waiting for review. It goes live once the site owner approves the French and accepts it." });
 }
 
+async function carousel() {
+  const [, slug, action, file] = args;
+  if (!slug || !["plan", "make"].includes(action)) throw new Error("Usage: carousel <slug> plan | make <caption.txt | -> [--cover <photo>] [--order <photo,photo>]");
+  const { merged } = draftPost(slug);
+  const cover = option("cover");
+  const order = option("order")?.split(",").map((key) => key.trim()).filter(Boolean);
+  const slides = planCarousel(merged, { cover, order });
+  const hashtags = hashtagsFor(merged);
+  if (action === "plan") {
+    return print({
+      slides: slides.map((slide) => ({ file: slide.file, kind: slide.kind, photo: slide.photo.key, ...(slide.line ? { line: slide.line } : {}) })),
+      photos: postPhotos(merged).map((photo) => ({ key: photo.key, src: photo.src })),
+      hashtags,
+      urls: reviewUrls(merged),
+      rules: "English first, then the same caption in Quebec French, then the hashtags exactly as given. Only what the author said or confirmed; no em-dash.",
+    });
+  }
+  if (!file) throw new Error("Give the caption as a text file, or - to read standard input");
+  const caption = readFileSync(file === "-" ? 0 : file, "utf8").trim();
+  const source = readAuthorSource(slug);
+  if (!source) throw new Error(`sources/${slug}.json does not exist`);
+  const problems = captionProblems(caption, { record: merged, source, hashtags });
+  if (problems.length) {
+    print({ made: false, problems });
+    process.exitCode = 1;
+    return;
+  }
+  const made = await renderCarousel(merged, { cover, order, caption });
+  const result = { made: true, ...carouselMessage({ name: merged.name, folder: resolve(made.dir), slides: made.slides, caption: made.caption }) };
+
+  // Saved on the post's branch, and sent when the branch already is (after "publish").
+  const branch = `${POST_BRANCH_PREFIX}${slug}`;
+  if (git("branch", "--show-current") !== branch) return print({ ...result, saved: false });
+  execFileSync("git", ["add", "-A", "--", made.dir], { stdio: "ignore" });
+  if (git("diff", "--cached", "--name-only")) execFileSync("git", ["commit", "--quiet", "-m", `${merged.name}: Carousel`], { stdio: "ignore" });
+  let sent = false;
+  try {
+    git("rev-parse", "--verify", "--quiet", `refs/remotes/origin/${branch}`);
+    execFileSync("git", ["push", "--quiet", "origin", branch], { stdio: "ignore", timeout: 120_000 });
+    sent = true;
+  } catch {
+    // Not sent yet: "publish --send" sends the Carousel with the post.
+  }
+  print({ ...result, saved: true, sent });
+}
+
 const commands = {
   check, companion, source, favourites, photo, inbox, record, status, "session-start": sessionStartCommand, resume, suggestions, "seo-check": seoCheck,
-  french, preview, publish,
+  french, preview, publish, carousel,
 };
 if (!Object.hasOwn(commands, command)) {
   console.error(`Usage: node scripts/post.mjs <${Object.keys(commands).join("|")}> [options]. See the header of this file.`);

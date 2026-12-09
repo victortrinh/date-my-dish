@@ -7,7 +7,7 @@ description: Make a Date My Dish post with the author, from their story to a pre
 
 The author is not technical. They tell you about a visit; you turn it into a Date My Dish Review they can see on a phone-sized preview. The rules for what a post is live in `docs/editorial-publishing-system.md` (sections Review, SEO rules, Author Session, Author Source, Edit policy) and the terms in `CONTEXT.md`. Read those two files before the first question. This skill says how to run the session.
 
-Built so far: a new **Review** (restaurant or bar), from story to the English and French preview and "publish", with photos dropped into the photo inbox (or given as file paths). Picking a draft back up in a later conversation is built (Continue a draft). Not built yet, so say so plainly if asked and do not improvise them: Date Spots, Chefs and Recipe Cards, editing a live post, the Carousel.
+Built so far: a new **Review** (restaurant or bar), from story to the English and French preview and "publish", with photos dropped into the photo inbox (or given as file paths), and its Instagram Carousel right after. Picking a draft back up in a later conversation is built (Continue a draft). Not built yet, so say so plainly if asked and do not improvise them: Date Spots, Chefs and Recipe Cards, editing a live post.
 
 ## How to talk to the author
 
@@ -286,6 +286,41 @@ node scripts/post.mjs publish {slug} --send
 
 checks again, saves the post, sends it and opens the request for the site owner, who reads the French, approves it and puts the post live. Merging it queues the Pinterest pins as before. It prints `url` and a `message`. Tell the author, in plain words: what was fixed on the way ("the description was 12 characters too long, I shortened it"; "the French used a France French word, I changed it"), then the `message` ("Your post is waiting for review. It goes live once the site owner approves the French and accepts it."). Never say branch, commit, pull request, build or merge, and never show the `url` or a log. If `sent` is false, tell the author the post is saved and the site owner needs to be told it is ready.
 
-## 13. Leaving the session
+Then go straight on to the Carousel (step 13), without waiting to be asked.
+
+## 13. The Carousel
+
+Right after "publish", while the author is still here, make the post's Instagram Carousel: numbered pictures from the post's own photos and one caption, English then French. Tell the author in one line that you are making it.
+
+```
+node scripts/post.mjs carousel {slug} plan
+```
+
+prints the `slides` (cover, photo slides, closing), the post's `photos` by key, its fixed `hashtags` and its review `urls`. Write the caption fresh for Instagram into `.author-session/{slug}-caption.txt`, under the truth rule:
+
+- English first: two to four short sentences that say why someone would go, from what the author said (the Author Source) and what the page says. No opinion, dish, price, name or occasion the author did not give, nothing softened or made stronger, no em-dash. Then `Full review: link in bio, or {urls.en}`.
+- Then the same caption in Quebec French (step 9's rules), then `Critique complète : lien dans la bio, ou {urls.fr}`.
+- Last, the `hashtags` exactly as given, on one line.
+
+```
+node scripts/post.mjs carousel {slug} make .author-session/{slug}-caption.txt
+```
+
+checks the caption (no em-dash, English then French, the fixed hashtags, every number and name in the Author Source or on the page), renders the slides and saves them with `caption.txt` on the post, and sends them along with it. If it prints `problems`, fix the caption (take out what the author did not say, or ask them), and run it again; never add to the Author Source to make it pass. A missing hashtag set for a new neighbourhood or cuisine is yours to add to `data/instagram/hashtags.json`, following the sets already there.
+
+When it prints `made`, show the `caption` in chat as one block in a code fence, so the author can copy it in one go, then tell them the `message`: how many pictures, the folder they are in (`folder`), that the caption is saved there too, and to post once the page is live (the next session tells them when it is). Never say branch, commit or push.
+
+If the author asks for another cover photo or a different order, re-render with the photo keys from `plan` (in their words: "the gimbap first" is `--order gimbap,...`):
+
+```
+node scripts/post.mjs carousel {slug} make .author-session/{slug}-caption.txt --cover {photo}
+node scripts/post.mjs carousel {slug} make .author-session/{slug}-caption.txt --order {photo},{photo},{photo}
+```
+
+The old slides are replaced. Changes to the caption go through the same file and command. Tell the author it is updated, in the same folder.
+
+The Post Status document then shows the Carousel as made.
+
+## 14. Leaving the session
 
 Save progress (step 1). Tell the author the post is saved and can be picked up later, in this conversation or a new one: the next conversation will offer it.
