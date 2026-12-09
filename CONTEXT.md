@@ -86,6 +86,10 @@ _Avoid_: Fact check by eye
 `src/content/editorial/{slug}.json`: the editorial fields DMD controls beside the prose (verdict, signals, neighbourhood, borough, Checked date, Google Snapshot, Instagram, meta fields, alt text, internal links). Its fields win over the record. Filled in the Author Session, never overwritten by a later session unless the author asks.
 _Avoid_: Overlay, frontmatter
 
+**SEO Suggestion**:
+A change the weekly SEO maintenance routine (or an SEO audit) would make but may not: a claim to add or correct, practical copy to reword, or anything in Author's Words. Stored in `data/seo-suggestions.json`, reported at the start of the author's next Author Session, then accepted (made through the edit flow) or refused (removed, and never raised again).
+_Avoid_: Prose suggestion issue, SEO ticket
+
 **Post Status**:
 Where a post stands, in plain words: Draft, Waiting for review, Published, Changes pending or Recheck due. Listed for every post in one generated document at the repo root, never edited by hand.
 _Avoid_: Branch, PR state, sync state

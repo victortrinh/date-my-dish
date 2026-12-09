@@ -229,7 +229,7 @@ The same Author Session ("fix the price on Giwa"). Claude asks whether the autho
 
 ### Rollout
 
-The Notion Importer is retired and nothing fetches from Notion. The Source Check is in place. The Author Session, photo intake, the Post Status document, the Carousel, the query data for the interview and the weekly SEO routine's new limits are being built (issues #674 to #687); until each lands, the part of this document that describes it is the target, not yet the behaviour. Until the Author Session for a Review is in place there is no way to publish a new post; this is accepted.
+The Notion Importer is retired and nothing fetches from Notion. The Source Check is in place. The Author Session, photo intake, the Post Status document, the Carousel and the query data for the interview are being built (issues #674 to #687); until each lands, the part of this document that describes it is the target, not yet the behaviour. Until the Author Session for a Review is in place there is no way to publish a new post; this is accepted.
 
 ## Pinterest
 
@@ -251,7 +251,7 @@ The Notion Importer is retired and nothing fetches from Notion. The Source Check
 
 | Job | Runs as | What it does |
 |---|---|---|
-| Weekly SEO maintenance | Claude cloud routine, Sundays; prompt in `routines/weekly-seo-maintenance.md` | Audits published posts. Edits Companion File fields (meta, alt text, internal links) and may restructure practical copy it did not author (heading wording, moving the answer to the top of a section), in a PR the repo owner reviews. Never adds or changes a claim and never touches Author's Words: those suggestions are stored for the author and surfaced at the start of their next Author Session. Never pads word counts. |
+| Weekly SEO maintenance | Claude cloud routine, Sundays; prompt in `routines/weekly-seo-maintenance.md` | Audits published posts. Edits Companion File fields (meta, alt text, internal links) and may restructure practical copy it did not author (heading wording, moving the answer to the top of a section), in a PR the repo owner reviews. Never adds or changes a claim and never touches Author's Words: those changes are stored as SEO Suggestions for the author (SEO Suggestions below). Never pads word counts. |
 | `weekly-seo-ranking.yml` | GitHub Actions, Mondays | GSC and SERP data into `data/seo/`, keywords derived from published posts, and the per-neighbourhood and per-cuisine query data the Author Session drafts with |
 | `weekly-seo-audit.yml` | GitHub Actions, Sundays | Full Lighthouse audit into `data/lighthouse/` |
 | `venue-maintenance.yml` | GitHub Actions, monthly | Flags reviews and Date Spots due a recheck (six months since Checked, or seasonal). Report only; the same calculation marks Recheck due in the Post Status document. |
@@ -259,5 +259,18 @@ The Notion Importer is retired and nothing fetches from Notion. The Source Check
 | `pinterest-pin-rotation.yml` | GitHub Actions, daily | Posts queued pins |
 | `token-refresh.yml` | GitHub Actions, 1st and 25th | Refreshes the Pinterest access token pin posting needs |
 | `playwright-weekly.yml` | GitHub Actions, Sundays | Full E2E suite |
+
+### SEO Suggestions
+
+The weekly SEO routine and the `/seo-audit` and `/bulk-audit` commands have two kinds of edit: Companion File fields, and restructuring practical copy (a Before you book question reworded the way a searcher asks it; the sentences of one field reordered so the answer comes first, the same sentences word for word). `node scripts/post.mjs seo-check --base {ref}` holds a restructuring to that (no sentence added, removed or reworded, no value changed, Author's Words untouched), and CI runs it on every `chore/seo-maintenance-*` pull request.
+
+Everything else they would change is an **SEO Suggestion**: a claim to add or correct, practical copy to reword, a spelling fix, or any change to Author's Words. Suggestions are stored in `data/seo-suggestions.json` (`scripts/posts/suggestions.mjs`, through `node scripts/post.mjs suggestions add`), each with the post, the locale, the field, the text as it is, the proposal and a plain reason for the author. They reach `main` with the routine's pull request; no issue is opened for them.
+
+At the start of the author's next Author Session the report names them per post ("Two SEO suggestions are waiting for Moccione. Want to go through them?"), read from origin's `main`. The author accepts or refuses each one:
+
+- **Accepted**: made through the edit flow for that post (Editing a live post), as if the author had asked for it; a claim it adds is the author's answer and goes into the Author Source first. `suggestions accept {id}` removes it from the waiting list on that edit, so the removal publishes with it.
+- **Refused**: `suggestions refuse {id}` removes it and remembers the text it was about; `suggestions add` skips any later suggestion on the same text, so it is never raised again, and `seo-check` fails a change that drops a refusal.
+
+Either answer stops the report on that machine at once (the marker `.author-session/last-session.json`), until the answer reaches `main`. A refusal is sent on its own (a `seo-answers/{date}` branch and pull request the repo owner merges); an acceptance travels with its edit.
 
 No scheduled job writes a claim or touches Author's Words. Each routine prompt is committed under `routines/`; changing the file is how the routine changes. The repo owner turns routines on and off on their claude.ai account; no code can.

@@ -35,6 +35,10 @@ jobs:
       # Publish gate and French checks, with the append-only and dated-update
       # rules checked against the PR's base.
       - run: node scripts/post.mjs check --base origin/${{ github.event.pull_request.base.ref }}
+      # The weekly SEO routine's limits: Companion File fields and
+      # restructuring only, no claim changed, Author's Words untouched.
+      - if: startsWith(github.head_ref, 'chore/seo-maintenance-')
+        run: node scripts/post.mjs seo-check --base origin/${{ github.event.pull_request.base.ref }}
 
   e2e:
     runs-on: ubuntu-latest
