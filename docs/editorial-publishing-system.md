@@ -170,12 +170,12 @@ Everything else on the page (the opening, the practical sections, dish descripti
 
 ### Source Check
 
-The **Source Check** enforces both rules in the pre-build step and the PR check:
+The **Source Check** enforces both rules in the pre-build step and the PR check (`scripts/posts/source-check.mjs`, run by `scripts/post.mjs check`):
 
-- A number, price, address, dish name or person's name on the English page must appear in the Author Source.
-- Author's Words must trace sentence by sentence to the author's text after the Allowed Edits, using the word-level matcher in `scripts/posts/sentence-trace.mjs`, where a negation or a number can never be edited away.
+- A number, price, address, dish name or person's name on the English page must appear in the Author Source. Numbers are read from every reader-facing string, the meta title and description included; the address from `essentials.address`; dish and drink names from What to order, What to eat and the drink picks; people's names from Meet the chef and Meet the bartender. The Author Source here is what the author said or confirmed: the story, the answers, the confirmed facts, what each photo shows and the author's text behind Author's Words. The questions Claude asked are not part of it.
+- Author's Words must trace sentence by sentence to the author's text after the Allowed Edits, using the word-level matcher in `scripts/posts/sentence-trace.mjs`, where a negation or a number can never be edited away. My note always counts as Author's Words, so a My note with no `authorsWords` entry fails; any other field the Author Source declares in `authorsWords` (the verdict paragraph, a quote) is traced the same way. The author's text in `authorsWords` must itself trace to the story or the answers.
 
-Migrated posts are exempt from the fact part until they are next edited; an edit is checked for what it adds. When the check fails, the remedy is to ask the author or remove the claim, never to loosen the check.
+Migrated posts are exempt from both parts until they are next edited; against the PR's base, an edit is checked for what it adds (a fact or an Author's Words sentence the base page did not have), against the migrated source's converted text. When the check fails, the remedy is to ask the author or remove the claim, never to loosen the check.
 
 ### The Companion File owns the editorial fields
 
@@ -221,7 +221,7 @@ The author works under their own GitHub account, so the history shows who publis
 
 ### Checks
 
-Run by Claude before "publish" and again by CI on the PR: `scripts/post.mjs check` (the publish gate: content contracts with Companion Files merged, links resolve, no author placeholders or em-dashes, no venue twice, photo budgets; the French checks; with `--base`, append-only Google snapshots and update lines and dated updates against the base), the Source Check, the source and build validators, and the performance budgets.
+Run by Claude before "publish" and again by CI on the PR: `scripts/post.mjs check` (the publish gate: content contracts with Companion Files merged, links resolve, no author placeholders or em-dashes, no venue twice, photo budgets; the French checks; with `--base`, append-only Google snapshots and update lines and dated updates against the base; the Author Source rules and the Source Check), the source and build validators, and the performance budgets.
 
 ### Editing a live post
 
@@ -229,7 +229,7 @@ The same Author Session ("fix the price on Giwa"). Claude asks whether the autho
 
 ### Rollout
 
-The Notion Importer is retired and nothing fetches from Notion. The Author Session, the Source Check, photo intake, the Post Status document, the Carousel, the query data for the interview and the weekly SEO routine's new limits are being built (issues #674 to #687); until each lands, the part of this document that describes it is the target, not yet the behaviour. Until the Author Session for a Review is in place there is no way to publish a new post; this is accepted.
+The Notion Importer is retired and nothing fetches from Notion. The Source Check is in place. The Author Session, photo intake, the Post Status document, the Carousel, the query data for the interview and the weekly SEO routine's new limits are being built (issues #674 to #687); until each lands, the part of this document that describes it is the target, not yet the behaviour. Until the Author Session for a Review is in place there is no way to publish a new post; this is accepted.
 
 ## Pinterest
 

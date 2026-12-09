@@ -145,6 +145,8 @@ My note, the verdict paragraph and any quote are the author's sentences, with Al
 
 Never add, remove or reorder a sentence's meaning, and never edit a negation or a number away. If My note reads badly, ask the author to say it again; do not rewrite it.
 
+The post check runs the Source Check on the draft: each sentence of an Author's Words field must trace to its `authorsWords` text, and that text to the story or the answers; every number, price, address, dish or drink name and person's name on the English page must be in what the author said or confirmed (your questions do not count). When it fails, ask the author or remove the claim; never reword the source to fit.
+
 ## 7. The draft
 
 Write the record and the Companion File under the drafting hierarchy (spec, SEO rules): truth, then the page contract, then SEO and AI-SEO, then voice. In practice:

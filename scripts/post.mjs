@@ -8,9 +8,12 @@
 //       Companion Files merged, links, no author placeholders or em-dashes,
 //       no venue twice), the photo budgets, and the French checks: EN and
 //       FR parity path by path, FR routes and links, untranslated copy and
-//       Quebec usage. With --base, also the append-only and dated-update
-//       rules against the PR's base. Prints number warnings for the
-//       reviewer.
+//       Quebec usage. The Author Source rules: every post has one, the
+//       Verdict and Good-for states are the author's, and the Source Check
+//       (facts on the English page are in the Author Source; My note traces
+//       to the author's text). With --base, also the append-only and
+//       dated-update rules against the PR's base, and what an edit adds to
+//       a migrated post. Prints number warnings for the reviewer.
 //
 //   node scripts/post.mjs status [--stdout]
 //       Write the Post Status document (POST-STATUS.md): every post and
@@ -66,11 +69,10 @@ import { DEFAULT_EDITORIAL_DIR, readCompanions } from "../src/content-contracts/
 import { IMAGE_BUDGETS, IMAGE_DIRS, placePhoto } from "./posts/images.mjs";
 import { writeCompanion } from "./posts/companion.mjs";
 import {
-  DEFAULT_SOURCES_DIR, addToAuthorSource, checkAuthorJudgment, checkSourceAppendOnly, favouriteShare, initAuthorSource,
-  readAllAuthorSources, readAuthorSource, reviewGaps, today as localToday, upsertRecord,
+  DEFAULT_SOURCES_DIR, addToAuthorSource, favouriteShare, initAuthorSource, readAllAuthorSources, readAuthorSource, reviewGaps,
+  today as localToday, upsertRecord,
 } from "./posts/author-source.mjs";
-import { publishGate } from "./posts/gate.mjs";
-import { contentRoutes, frenchCheck } from "./posts/french.mjs";
+import { postCheck } from "./posts/check.mjs";
 import { CAROUSEL_DIR, POST_BRANCH_PREFIX, STATUS_FILE, branchSlug, postStatus, renderPostStatus } from "./posts/status.mjs";
 import { LAST_SESSION_FILE, hookText, resumeState, sessionStart, statusBranches } from "./posts/session.mjs";
 
@@ -165,28 +167,6 @@ function sourcesAtRef(ref) {
   return sources;
 }
 
-/**
- * Every post has an Author Source, and the author's judgment reaches the
- * page only as given. With a base, sources are append-only.
- * @param {Record<string, any[]>} merged
- * @param {string | undefined} base
- */
-function authorSourceProblems(merged, base) {
-  const { byRecord, problems } = readAllAuthorSources();
-  for (const [key, records] of Object.entries(merged)) {
-    for (const post of records) {
-      const found = byRecord.get(post.id);
-      if (!found) problems.push(`${post.id}: no Author Source names this post (sources/${post.id}.json)`);
-      else if (key === "spots") problems.push(...checkAuthorJudgment(post, found));
-    }
-  }
-  if (base) {
-    const before = sourcesAtRef(base);
-    for (const found of new Set(byRecord.values())) problems.push(...checkSourceAppendOnly(found, before.get(found.slug)));
-  }
-  return problems;
-}
-
 function companion() {
   const [, slug, proposalPath] = args;
   if (!slug || !proposalPath) throw new Error("Usage: companion <slug> <proposal.json>");
@@ -245,21 +225,18 @@ async function imageProblems(record) {
 
 async function check() {
   const problems = [];
-  const frWarnings = [];
   const merged = mergedCollections();
-  const routes = contentRoutes(merged);
   for (const records of Object.values(merged)) {
-    for (const record of records) {
-      problems.push(...(await imageProblems(record)));
-      const fr = frenchCheck(record, { routes });
-      problems.push(...fr.problems);
-      frWarnings.push(...fr.warnings);
-    }
+    for (const record of records) problems.push(...(await imageProblems(record)));
   }
-  const base = option("base");
-  const gate = publishGate(/** @type {any} */ (merged), base ? collectionsAtRef(base) : {});
-  problems.push(...gate.problems);
-  problems.push(...authorSourceProblems(merged, base));
+  const ref = option("base");
+  const result = postCheck({
+    collections: merged,
+    sources: readAllAuthorSources(),
+    base: ref ? { collections: collectionsAtRef(ref), sources: sourcesAtRef(ref) } : undefined,
+  });
+  problems.push(...result.problems);
+  const frWarnings = result.warnings;
 
   if (frWarnings.length) console.log(`French warnings (for the reviewer):\n${frWarnings.map((line) => `  - ${line}`).join("\n")}`);
   if (problems.length) {
