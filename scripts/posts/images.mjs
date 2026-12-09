@@ -8,7 +8,13 @@
 // wider than its page copy also gets a viewer copy (`{name}-large.webp`, at
 // most 2400px wide and under 400 KB), which only the full-screen photo
 // viewer loads, on a click.
+//
+// Originals come as JPEG, PNG or HEIC (an iPhone's default). The image
+// library's prebuilt binaries cannot decode HEIC (HEVC) and Windows has no
+// built-in converter, so HEIC goes through `heic-decode`, a JavaScript and
+// WebAssembly build of libheif that runs the same on every platform.
 
+import decodeHeic from "heic-decode";
 import sharp from "sharp";
 import { slugify } from "./slug.mjs";
 
@@ -50,14 +56,47 @@ export function imageFilename(slug, alt, index, taken = new Set()) {
   return `${name}.webp`;
 }
 
+// HEIF files whose image is HEVC. AVIF shares the container but the image
+// library reads it, so it is left alone.
+const HEIC_BRANDS = new Set(["heic", "heix", "hevc", "hevx", "heim", "heis", "hevm", "hevs"]);
+
+/**
+ * Whether a file is HEIC, from its `ftyp` box (major or compatible brand),
+ * whatever its extension says.
+ * @param {Buffer} input
+ */
+export function isHeic(input) {
+  if (input.length < 16 || input.toString("latin1", 4, 8) !== "ftyp") return false;
+  const boxSize = Math.min(input.readUInt32BE(0), input.length);
+  const brands = [input.toString("latin1", 8, 12)];
+  for (let at = 16; at + 4 <= boxSize; at += 4) brands.push(input.toString("latin1", at, at + 4));
+  return brands.some((brand) => HEIC_BRANDS.has(brand));
+}
+
+/**
+ * An original the image library can read: JPEG and PNG as they are, HEIC
+ * decoded to a lossless PNG (already turned upright: libheif applies the
+ * file's rotation and mirroring while decoding).
+ * @param {Buffer} input
+ * @returns {Promise<Buffer>}
+ */
+export async function readablePhoto(input) {
+  if (!isHeic(input)) return input;
+  const { width, height, data } = await decodeHeic({ buffer: input });
+  return sharp(Buffer.from(data.buffer, data.byteOffset, data.byteLength), { raw: { width, height, channels: 4 } })
+    .png({ compressionLevel: 1 })
+    .toBuffer();
+}
+
 /**
  * Resize to the budget's width and step the quality down until the file
  * fits. Never upscales.
- * @param {Buffer} input
+ * @param {Buffer} original JPEG, PNG or HEIC
  * @param {{ maxWidth: number, maxBytes: number }} budget
  * @returns {Promise<{ data: Buffer, width: number, height: number }>}
  */
-export async function optimiseImage(input, budget) {
+export async function optimiseImage(original, budget) {
+  const input = await readablePhoto(original);
   let width = budget.maxWidth;
   for (;;) {
     for (const quality of [82, 76, 70, 64, 58, 52, 46, 40]) {
@@ -99,7 +138,8 @@ export async function viewerCopy(input, pageWidth) {
  * @param {{ slug: string, original: Buffer, alt: string, hero?: boolean, index?: number, taken?: Set<string>, dir?: string, write: (path: string, data: Buffer) => void }} options
  * @returns {Promise<{ src: string, width: number, height: number, large?: string }>}
  */
-export async function placePhoto({ slug, original, alt, hero = false, index = 0, taken = new Set(), dir = IMAGE_DIRS.review, write }) {
+export async function placePhoto({ slug, original: given, alt, hero = false, index = 0, taken = new Set(), dir = IMAGE_DIRS.review, write }) {
+  const original = await readablePhoto(given);
   const filename = imageFilename(slug, alt, index, taken);
   const page = await optimiseImage(original, hero ? IMAGE_BUDGETS.hero : IMAGE_BUDGETS.other);
   const publicPath = dir.replace(/^public/, "");

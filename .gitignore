@@ -47,3 +47,6 @@ generated_imgs/
 
 # Author Session working files (drafts passed to scripts/post.mjs)
 .author-session/
+
+# The Author Session's photo inbox: originals waiting to go into a post
+photo-inbox/
