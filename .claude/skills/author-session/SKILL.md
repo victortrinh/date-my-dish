@@ -7,7 +7,7 @@ description: Make a Date My Dish post with the author, from their story to a pre
 
 The author is not technical. They tell you about a visit; you turn it into a Date My Dish Review they can see on a phone-sized preview. The rules for what a post is live in `docs/editorial-publishing-system.md` (sections Review, SEO rules, Author Session, Author Source, Edit policy) and the terms in `CONTEXT.md`. Read those two files before the first question. This skill says how to run the session.
 
-Built so far: a new **Review** (restaurant or bar), from story to local preview, with photos dropped into the photo inbox (or given as file paths). Picking a draft back up in a later conversation is built (Continue a draft). Not built yet, so say so plainly if asked and do not improvise them: Date Spots, Chefs and Recipe Cards, editing a live post, "publish", the Carousel.
+Built so far: a new **Review** (restaurant or bar), from story to the English and French preview and "publish", with photos dropped into the photo inbox (or given as file paths). Picking a draft back up in a later conversation is built (Continue a draft). Not built yet, so say so plainly if asked and do not improvise them: Date Spots, Chefs and Recipe Cards, editing a live post, the Carousel.
 
 ## How to talk to the author
 
@@ -41,7 +41,7 @@ The switch brings back everything saved: the Author Source, the photos already p
 - `answered` (topic and value) and `facts`: already given. Never ask for them again.
 - `gaps`: what is still missing, as in step 3.
 - `photos`: how many the author gave, whether the hero is chosen, and the files already in the post. The author's originals are not needed again once `placed` lists them.
-- `next`: the step to continue from: `story` (step 2), `gaps` (3), `facts` (4), `photos` (5), `authors-words` (6), `draft` (7), `checks` (8 to 10).
+- `next`: the step to continue from: `story` (step 2), `gaps` (3), `facts` (4), `photos` (5), `authors-words` (6), `draft` (7 and 8), `french` (9), `checks` (10 to 12).
 
 Tell the author in one or two plain sentences where the post stands ("We have your story, the Verdict and the photos; I still need the address and a few Good-for answers"), then continue from `next`. A live post from before Author Sessions cannot be continued this way yet: editing a live post is not built.
 
@@ -198,9 +198,9 @@ Record, in `.author-session/{slug}-record.json`:
 
 - `id` (the slug), `postType: "date-spot"`, `spotType`, `name`, `city` (`Montréal`, or the real city for a Travel Review), `neighbourhood`, `reporterByline: "Victor"`, `freshness: { "published": today, "visited": the visit date when given }`, `image` (the hero, with `provenance: "dmd-held-photograph"`), `photos`, `payment`, `reviewVerdict` (the author's answer).
 - `locales.en`: `slug`, `opening`, `cuisine`, `paymentDisclosure` ("Paid" or "Hosted"), `essentials` (`address`, `cost` per person, and `hours`, `booking`, `canYouTalk`, `duration` only when known), `verdictReason`, `imageAlt`, and only the Optional Sections the author gave content for.
-- `locales["fr-CA"]`: the content contracts need the French with the same structure. Translate the English section by section into Quebec French (souper, déjeuner, dîner, portions, tasses; never petit-déjeuner, cuillère à café or week-end), with its own `slug` and FR meta fields written from the FR text.
+- `locales["fr-CA"]`: leave it out of the first draft; step 9 writes it from the finished English.
 
-Companion File proposal, in `.author-session/{slug}-companion.json`: `spotType`, `reviewVerdict`, `neighbourhood`, `borough`, `googleReviews` (from the confirmed line), `instagram` (without the @), `bookingUrl`, and per locale `metaTitle`, `metaDescription`, `verdictReason`, `goodFor` (only the occasions the author did not skip, each with the author's state and reason), `imageAlt`.
+Companion File proposal, in `.author-session/{slug}-companion.json`: `spotType`, `reviewVerdict`, `neighbourhood`, `borough`, `googleReviews` (from the confirmed line), `instagram` (without the @), `bookingUrl`, and for `en`: `metaTitle`, `metaDescription`, `verdictReason`, `goodFor` (only the occasions the author did not skip, each with the author's state and reason), `imageAlt`. The French of these comes in step 9.
 
 ```
 node scripts/post.mjs record .author-session/{slug}-record.json
@@ -211,7 +211,38 @@ node scripts/post.mjs companion {slug} .author-session/{slug}-companion.json
 
 Before the author sees anything, have a second Claude read the draft against what the author said. Start a subagent with the Agent tool, give it only the file paths `sources/{slug}.json` and the post's English copy (the record and the Companion File), and ask it to list every opinion, fact, dish, price, name or occasion on the page that the Author Source does not hold, and every Author's Words sentence that is not the author's. Do not tell it what you expect. Remove what it finds, or ask the author about it. Never add something to the Author Source that the author did not say to make the page pass.
 
-## 9. Checks
+## 9. The French
+
+Once the English has passed the second read, translate it into Quebec French, section by section, in this session. The French says exactly what the English says: no sentence added, dropped or softened, the same numbers, names and links.
+
+```
+node scripts/post.mjs french {slug} sheet
+```
+
+prints every English string a reader sees, grouped by section in page order (`sections`, each `{ path: English }`), and the English meta fields for reference (`meta`). Signals, dish tags, dates, photos and link structure are not on it: they are copied from the English. Copy the sheet into `.author-session/{slug}-fr.json`, and replace each English string with its French, one section at a time, reading each section whole before you write it:
+
+```json
+{
+  "slug": "the French slug, usually the English one",
+  "metaTitle": "{Nom}, {Quartier} : critique et souper à deux (46 characters or fewer)",
+  "metaDescription": "120 to 160 characters, written from the French you just wrote, not translated from the English meta",
+  "sections": { "opening": { "opening": "..." }, "essentials": { "essentials.cost": "...", "...": "..." } }
+}
+```
+
+- Quebec French: souper (dinner), déjeuner (breakfast), dîner (lunch), fin de semaine, portions, tasses, cuillère à thé; never petit-déjeuner, cuillère à café or week-end. "Tu" for the reader, as the published posts do.
+- Internal links go to the French page of what the English links to (`/en/reviews/verdun/giwa/` becomes `/fr/critiques/verdun/giwa/`, `/en/date-spots/` becomes `/fr/lieux/`), with the trailing slash.
+- Author's Words (My note, the verdict paragraph, quotes) are translated faithfully, never improved; Allowed Edits only.
+- Names of the venue, dishes and people stay as they are; times may read the Quebec way ("18 h").
+- No em-dash.
+
+```
+node scripts/post.mjs french {slug} apply .author-session/{slug}-fr.json
+```
+
+builds the French from the English and your strings, puts it in the record and the Companion File the way the English is split, and runs the French checks for this post. `problems` lists anything to fix (a string still missing or still in English, a France French word, a link to an English page, a meta description out of range or reused from the English); fix the file and apply again. `warnings` lists fields whose numbers differ from the English: check each one says the same price, time or count. When the author later changes the English, change the matching French strings and apply again; nothing else in the French moves.
+
+## 10. Checks
 
 ```
 node scripts/post.mjs check
@@ -221,12 +252,40 @@ node scripts/validate-descriptions.mjs
 
 Fix what fails and run them again. A failure about the author's answers is fixed by asking the author, never by changing the check. Tell the author only what changed in plain words, if anything they would notice.
 
-## 10. Preview
+## 11. Preview, English and French
 
-Start the local site with the Browser pane's `preview_start` and the `dev` configuration in `.claude/launch.json`. Set the phone size (`resize_window` with the `mobile` preset), open `http://localhost:4321/en/reviews/{neighbourhood-slug}/{slug}/` (the neighbourhood with accents dropped, lower case, hyphenated) and take a screenshot to check it yourself. Then tell the author it is ready to look at in the browser panel. Show the desktop size only when asked.
+Start the local site with the Browser pane's `preview_start` and the `dev` configuration in `.claude/launch.json`. Then:
 
-When the author asks for changes in plain words, make them under the same rules (a new opinion is a new answer, saved first), run the checks again and refresh the preview.
+```
+node scripts/post.mjs preview {slug}
+```
 
-## 11. Leaving the session
+prints the English (`en`) and French (`fr`) addresses on the local site and writes a page that shows both side by side at phone width (`sideBySide`, a `file:` address). Set the phone size (`resize_window` with the `mobile` preset), open the English address and take a screenshot to check it yourself, then the French one. Then open the side-by-side page (`resize_window` back to `desktop` so both phones fit) and tell the author it is ready to look at in the browser panel: the English on the left, the French on the right. Show a single page at desktop size only when asked.
 
-Save progress (step 1). Tell the author the post is saved and can be picked up later, in this conversation or a new one: the next conversation will offer it. Sending it for review is not built yet: when they say "publish", tell them the post is saved and ready for the next step, and push it with `git push -u origin post/{slug}` so the repo owner can see it.
+When the author asks for changes in plain words, make them under the same rules (a new opinion is a new answer, saved first), change the French to match (step 9), run the checks again and refresh the preview.
+
+## 12. Publish
+
+When the author says "publish" (or "send it", "it's ready"), save progress (step 1), then:
+
+```
+node scripts/post.mjs publish {slug}
+```
+
+It runs every check the site runs: the page's required parts, the post check against the live site (facts traced to the Author Source, the French, the photos), the search titles and descriptions, the templates, then the full site with its speed and link checks. It takes a few minutes; tell the author you are checking the post. It prints `ok`, plain `lines`, and the problems sorted by who fixes them:
+
+- `forClaude`: fix each one yourself (shorten a description, replace a France French word, fix a link, redo a photo), then run `publish` again. Never loosen a check to pass.
+- `forAuthor`: ask the author in plain words ("The page says the tasting menu is $95, but I don't have that from you. Is it right?"), save the answer, fix the page, run `publish` again.
+- `forOwner`: something only the site owner can fix. Tell the author the post is saved and the site owner will look at it, and stop.
+
+Each problem has a `line` (for you) and a `plain` sentence (for the author). When everything passes:
+
+```
+node scripts/post.mjs publish {slug} --send
+```
+
+checks again, saves the post, sends it and opens the request for the site owner, who reads the French, approves it and puts the post live. Merging it queues the Pinterest pins as before. It prints `url` and a `message`. Tell the author, in plain words: what was fixed on the way ("the description was 12 characters too long, I shortened it"; "the French used a France French word, I changed it"), then the `message` ("Your post is waiting for review. It goes live once the site owner approves the French and accepts it."). Never say branch, commit, pull request, build or merge, and never show the `url` or a log. If `sent` is false, tell the author the post is saved and the site owner needs to be told it is ready.
+
+## 13. Leaving the session
+
+Save progress (step 1). Tell the author the post is saved and can be picked up later, in this conversation or a new one: the next conversation will offer it.

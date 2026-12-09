@@ -88,12 +88,30 @@
 //   node scripts/post.mjs record <record.json | ->
 //       Put a draft record into src/content/date-spots.json (replacing the
 //       record with the same id).
+//   node scripts/post.mjs french <slug> sheet
+//       The English to translate into Quebec French, section by section
+//       (Companion File fields merged), and the EN meta fields for reference.
+//   node scripts/post.mjs french <slug> apply <french.json | ->
+//       The filled sheet ({ "slug", "metaTitle", "metaDescription",
+//       "sections": { section: { path: "French" } } }) becomes the post's
+//       French: copied from the English with each French string at its path,
+//       split between the record and the Companion File like the English.
+//       Prints the French checks' problems for this post.
+//   node scripts/post.mjs preview <slug>
+//       Write .author-session/{slug}-preview.html, the English and French
+//       pages side by side at phone width on the local site.
+//   node scripts/post.mjs publish <slug> [--send]
+//       Run every check (validators, post check against origin's main, then
+//       the build and its validators) and print each problem in plain words
+//       with who fixes it. With --send, once everything passes: save, push
+//       the post's branch and open the pull request the repo owner merges.
 
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import sharp from "sharp";
-import { applyCompanion } from "../src/content-contracts/companion.mjs";
+import { applyCompanion, companionSchema } from "../src/content-contracts/companion.mjs";
 import { DEFAULT_EDITORIAL_DIR, readCompanions } from "../src/content-contracts/load.mjs";
 import { IMAGE_BUDGETS, IMAGE_DIRS, placePhoto } from "./posts/images.mjs";
 import { writeCompanion } from "./posts/companion.mjs";
@@ -108,6 +126,9 @@ import { LAST_SESSION_FILE, hookText, resumeState, sessionStart, statusBranches 
 import {
   SUGGESTIONS_FILE, addSuggestions, answerSuggestion, emptyStore, restructureProblems, waitingByPost,
 } from "./posts/suggestions.mjs";
+import { FR, applyTranslation, splitLocale, translationSheet } from "./posts/translate.mjs";
+import { PUBLISH_STEPS, plainProblem, previewPage, previewUrls, problemLines, publishReport, pullRequestBody } from "./posts/publish.mjs";
+import { contentRoutes, frenchCheck } from "./posts/french.mjs";
 
 const COLLECTION_PATHS = {
   spots: "src/content/date-spots.json",
@@ -477,8 +498,125 @@ function seoCheck() {
   console.log("SEO routine limits: OK");
 }
 
+/** The draft's record and Companion File, and the English with the Companion File merged. */
+function draftPost(slug) {
+  const record = readJson(COLLECTION_PATHS.spots, []).find((candidate) => candidate.id === slug);
+  if (!record) throw new Error(`${slug} has no record in ${COLLECTION_PATHS.spots} yet; write the draft first`);
+  const companionPath = join(DEFAULT_EDITORIAL_DIR, `${slug}.json`);
+  const companionFile = readJson(companionPath, null);
+  const merged = companionFile ? applyCompanion(record, companionFile) : record;
+  return { record, companionFile, companionPath, merged };
+}
+
+function french() {
+  const [, slug, action, file] = args;
+  if (!slug || !action) throw new Error("Usage: french <slug> <sheet|apply> [french.json | -]");
+  const { record, companionFile, companionPath, merged } = draftPost(slug);
+  if (action === "sheet") return print(translationSheet(merged.locales.en));
+  if (action !== "apply") throw new Error(`Unknown french action "${action}": sheet or apply`);
+  const { fr, problems } = applyTranslation(merged.locales.en, readArgument(file));
+  if (!fr) {
+    print({ written: false, problems });
+    process.exitCode = 1;
+    return;
+  }
+  const parts = splitLocale(fr, record.locales.en, companionFile?.locales?.en);
+  // Fields keep their place in the file, so a retranslation diffs only what changed.
+  const inPlace = (before, next) => Object.fromEntries([...Object.keys(before ?? {}).filter((key) => key in next), ...Object.keys(next).filter((key) => !(key in (before ?? {})))].map((key) => [key, next[key]]));
+  const nextRecord = { ...record, locales: { ...record.locales, [FR]: inPlace(record.locales[FR], parts.record) } };
+  // The French of a draft follows its English: retranslating replaces it.
+  const nextCompanion = companionFile && Object.keys(parts.companion).length
+    ? { ...companionFile, locales: { ...companionFile.locales, [FR]: inPlace(companionFile.locales?.[FR], parts.companion) } }
+    : null;
+  if (nextCompanion) {
+    const valid = companionSchema.safeParse(nextCompanion);
+    if (!valid.success) throw new Error(`${companionPath}: ${valid.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ")}`);
+  }
+  const { records } = upsertRecord(readJson(COLLECTION_PATHS.spots, []), nextRecord);
+  writeFileSync(COLLECTION_PATHS.spots, `${JSON.stringify(records, null, 2)}\n`);
+  if (nextCompanion) writeFileSync(companionPath, `${JSON.stringify(nextCompanion, null, 2)}\n`);
+  const collections = mergedCollections();
+  const published = collections.spots.find((candidate) => candidate.id === slug);
+  const checked = frenchCheck(published, { routes: contentRoutes(collections) });
+  print({ written: true, problems: checked.problems, warnings: checked.warnings });
+  if (checked.problems.length) process.exitCode = 1;
+}
+
+function preview() {
+  const [, slug] = args;
+  if (!slug) throw new Error("Usage: preview <slug>");
+  const { merged } = draftPost(slug);
+  const urls = previewUrls(merged);
+  const path = join(dirname(LAST_SESSION_FILE), `${slug}-preview.html`);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, previewPage({ name: merged.name, ...urls }));
+  print({ ...urls, sideBySide: pathToFileURL(resolve(path)).href });
+}
+
+/** Run one check; npm needs a shell on Windows. */
+function runStep(step) {
+  const [program, ...rest] = step.command;
+  const result = spawnSync(program === "node" ? process.execPath : program, rest, {
+    encoding: "utf8", shell: program === "npm" && process.platform === "win32", maxBuffer: 64 * 1024 * 1024,
+  });
+  const output = `${result.stdout ?? ""}\n${result.stderr ?? ""}${result.error ? `\n[FATAL] ${result.error.message}` : ""}`;
+  const ok = result.status === 0 && !result.error;
+  return { id: step.id, label: step.label, ok, problems: ok ? [] : problemLines(output).map(plainProblem) };
+}
+
+async function publish() {
+  const [, slug] = args;
+  if (!slug) throw new Error("Usage: publish <slug> [--send]");
+  const branch = `${POST_BRANCH_PREFIX}${slug}`;
+  const current = git("branch", "--show-current");
+  if (current !== branch) throw new Error(`publish runs on the post's own branch (${branch}); this is ${current || "a detached HEAD"}`);
+  try {
+    execFileSync("git", ["fetch", "--quiet", "origin", "main"], { stdio: "ignore", timeout: 60_000 });
+  } catch {
+    // Offline: check against the last known main.
+  }
+  const results = [];
+  for (const step of PUBLISH_STEPS) {
+    const blocked = step.build && results.some((result) => !result.ok);
+    results.push(blocked ? { id: step.id, label: step.label, ok: false, skipped: true, problems: [] } : runStep(step));
+  }
+  const report = publishReport(results);
+  if (!args.includes("--send") || !report.ok) {
+    print(report);
+    if (!report.ok) process.exitCode = 1;
+    return;
+  }
+
+  const { merged } = draftPost(slug);
+  // Only what makes a post: its Author Source, content, Companion File, photos and Carousel.
+  const postPaths = [DEFAULT_SOURCES_DIR, "src/content", "public/images", CAROUSEL_DIR].filter((path) => existsSync(path));
+  execFileSync("git", ["add", "-A", "--", ...postPaths], { stdio: "ignore" });
+  if (git("diff", "--cached", "--name-only")) execFileSync("git", ["commit", "--quiet", "-m", `${merged.name}: ready for review`], { stdio: "ignore" });
+  execFileSync("git", ["push", "--quiet", "-u", "origin", branch], { stdio: "ignore" });
+
+  const photos = [merged.image?.src, ...Object.values(merged.photos ?? {}).map((entry) => entry.src)].filter(Boolean);
+  const body = pullRequestBody({ record: merged, sourcePath: `${DEFAULT_SOURCES_DIR}/${slug}.json`, photos, checks: report.lines.filter((line) => line.startsWith("Checked")) });
+  let url = null;
+  try {
+    url = JSON.parse(execFileSync("gh", ["pr", "view", branch, "--json", "url"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })).url;
+  } catch {
+    try {
+      const bodyFile = join(dirname(LAST_SESSION_FILE), `${slug}-request.md`);
+      mkdirSync(dirname(bodyFile), { recursive: true });
+      writeFileSync(bodyFile, body);
+      url = execFileSync("gh", ["pr", "create", "--base", "main", "--head", branch, "--title", `Publish ${merged.name}, ${merged.neighbourhood}`, "--body-file", bodyFile], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim().split("\n").at(-1);
+    } catch (error) {
+      print({ ...report, sent: false, saved: true, error: String(/** @type {Error} */ (error).message).split("\n")[0], message: "The post is saved and sent, but the request for review could not be opened from this computer. Tell the site owner the post is ready." });
+      process.exitCode = 1;
+      return;
+    }
+  }
+  print({ ...report, sent: true, url, message: "Your post is waiting for review. It goes live once the site owner approves the French and accepts it." });
+}
+
 const commands = {
   check, companion, source, favourites, photo, inbox, record, status, "session-start": sessionStartCommand, resume, suggestions, "seo-check": seoCheck,
+  french, preview, publish,
 };
 if (!Object.hasOwn(commands, command)) {
   console.error(`Usage: node scripts/post.mjs <${Object.keys(commands).join("|")}> [options]. See the header of this file.`);
