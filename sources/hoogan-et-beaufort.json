@@ -3,15 +3,13 @@
   "records": [
     "hoogan-et-beaufort"
   ],
-  "notion": {
-    "pageId": "33470cfd-a561-40f0-880e-2cb93be4a9fc",
-    "number": 80,
-    "postType": "Restaurant Reviews",
-    "status": "Published",
+  "migrated": {
+    "from": "notion",
+    "on": "2026-12-09",
     "title": "Hoogan et Beaufort Review: Michelin-Starred Wood-Fired Cooking",
     "borough": "Rosemont–La Petite-Patrie",
     "publishDate": null,
-    "lastEditedTime": 1792725296968
+    "lastEdited": 1792725296968
   },
   "metadata": {
     "URL": "/en/reviews/rosemont/hoogan-et-beaufort/",
@@ -672,7 +670,7 @@
       "bytes": 153572,
       "alt": "",
       "hero": true,
-      "notionFile": "DSCF5887.jpg"
+      "originalFile": "DSCF5887.jpg"
     },
     {
       "src": "/images/date-spots/hoogan-et-beaufort-photo-2.webp",
@@ -681,7 +679,7 @@
       "bytes": 93584,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF5885.jpg"
+      "originalFile": "DSCF5885.jpg"
     },
     {
       "src": "/images/date-spots/hoogan-et-beaufort-photo-3.webp",
@@ -690,7 +688,7 @@
       "bytes": 38404,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF5893.jpg"
+      "originalFile": "DSCF5893.jpg"
     },
     {
       "src": "/images/date-spots/hoogan-et-beaufort-photo-4.webp",
@@ -699,7 +697,7 @@
       "bytes": 52868,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF5901.jpg"
+      "originalFile": "DSCF5901.jpg"
     },
     {
       "src": "/images/date-spots/hoogan-et-beaufort-photo-5.webp",
@@ -709,7 +707,7 @@
       "large": "/images/date-spots/hoogan-et-beaufort-photo-5-large.webp",
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF5905.jpg"
+      "originalFile": "DSCF5905.jpg"
     },
     {
       "src": "/images/date-spots/hoogan-et-beaufort-photo-6.webp",
@@ -718,7 +716,7 @@
       "bytes": 50278,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF5912.jpg"
+      "originalFile": "DSCF5912.jpg"
     },
     {
       "src": "/images/date-spots/hoogan-et-beaufort-photo-7.webp",
@@ -727,7 +725,7 @@
       "bytes": 41926,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF5917.jpg"
+      "originalFile": "DSCF5917.jpg"
     },
     {
       "src": "/images/date-spots/hoogan-et-beaufort-photo-8.webp",
@@ -736,7 +734,7 @@
       "bytes": 45498,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF5921.jpg"
+      "originalFile": "DSCF5921.jpg"
     },
     {
       "src": "/images/date-spots/hoogan-et-beaufort-photo-9.webp",
@@ -745,7 +743,7 @@
       "bytes": 45122,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF5923.jpg"
+      "originalFile": "DSCF5923.jpg"
     },
     {
       "src": "/images/date-spots/hoogan-et-beaufort-photo-10.webp",
@@ -754,7 +752,7 @@
       "bytes": 49748,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF5927.jpg"
+      "originalFile": "DSCF5927.jpg"
     },
     {
       "src": "/images/date-spots/hoogan-et-beaufort-photo-11.webp",
@@ -763,7 +761,7 @@
       "bytes": 33654,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF5932.jpg"
+      "originalFile": "DSCF5932.jpg"
     },
     {
       "src": "/images/date-spots/hoogan-et-beaufort-photo-12.webp",
@@ -772,7 +770,7 @@
       "bytes": 65432,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF5891.jpg"
+      "originalFile": "DSCF5891.jpg"
     },
     {
       "src": "/images/date-spots/hoogan-et-beaufort-photo-13.webp",
@@ -781,7 +779,7 @@
       "bytes": 38372,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF5940.jpg"
+      "originalFile": "DSCF5940.jpg"
     },
     {
       "src": "/images/date-spots/hoogan-et-beaufort-photo-14.webp",
@@ -790,10 +788,10 @@
       "bytes": 32976,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF5934.jpg"
+      "originalFile": "DSCF5934.jpg"
     }
   ],
-  "legacy": {
+  "previousReview": {
     "name": "hoogan-et-beaufort-montreal",
     "en": {
       "texts": [

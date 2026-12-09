@@ -3,15 +3,13 @@
   "records": [
     "oncle-lee-kao"
   ],
-  "notion": {
-    "pageId": "3036847c-46a3-4bae-a681-2ab3d079681b",
-    "number": 82,
-    "postType": "Restaurant Reviews",
-    "status": "Published",
+  "migrated": {
+    "from": "notion",
+    "on": "2026-12-09",
     "title": "Oncle Lee Kăo Review: Modern Chinese Grill in Old Montreal",
     "borough": "Ville-Marie",
     "publishDate": null,
-    "lastEditedTime": 1792725297049
+    "lastEdited": 1792725297049
   },
   "metadata": {
     "URL": "/en/reviews/old-montreal/oncle-lee-kao/",
@@ -629,7 +627,7 @@
       "bytes": 45266,
       "alt": "",
       "hero": true,
-      "notionFile": "DSCF6119.jpg"
+      "originalFile": "DSCF6119.jpg"
     },
     {
       "src": "/images/date-spots/oncle-lee-kao-photo-2.webp",
@@ -638,7 +636,7 @@
       "bytes": 61988,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6120.jpg"
+      "originalFile": "DSCF6120.jpg"
     },
     {
       "src": "/images/date-spots/oncle-lee-kao-photo-3.webp",
@@ -647,7 +645,7 @@
       "bytes": 35750,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6123.jpg"
+      "originalFile": "DSCF6123.jpg"
     },
     {
       "src": "/images/date-spots/oncle-lee-kao-photo-4.webp",
@@ -656,7 +654,7 @@
       "bytes": 71802,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6131.jpg"
+      "originalFile": "DSCF6131.jpg"
     },
     {
       "src": "/images/date-spots/oncle-lee-kao-photo-5.webp",
@@ -665,7 +663,7 @@
       "bytes": 26462,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6126.jpg"
+      "originalFile": "DSCF6126.jpg"
     },
     {
       "src": "/images/date-spots/oncle-lee-kao-photo-6.webp",
@@ -674,7 +672,7 @@
       "bytes": 62106,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6134.jpg"
+      "originalFile": "DSCF6134.jpg"
     },
     {
       "src": "/images/date-spots/oncle-lee-kao-photo-7.webp",
@@ -683,7 +681,7 @@
       "bytes": 39912,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6162.jpg"
+      "originalFile": "DSCF6162.jpg"
     },
     {
       "src": "/images/date-spots/oncle-lee-kao-photo-8.webp",
@@ -692,7 +690,7 @@
       "bytes": 111478,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6178.jpg"
+      "originalFile": "DSCF6178.jpg"
     },
     {
       "src": "/images/date-spots/oncle-lee-kao-photo-9.webp",
@@ -702,7 +700,7 @@
       "large": "/images/date-spots/oncle-lee-kao-photo-9-large.webp",
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6190.jpg"
+      "originalFile": "DSCF6190.jpg"
     },
     {
       "src": "/images/date-spots/oncle-lee-kao-photo-10.webp",
@@ -711,7 +709,7 @@
       "bytes": 75756,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6146.jpg"
+      "originalFile": "DSCF6146.jpg"
     },
     {
       "src": "/images/date-spots/oncle-lee-kao-photo-11.webp",
@@ -720,7 +718,7 @@
       "bytes": 96714,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6160.jpg"
+      "originalFile": "DSCF6160.jpg"
     },
     {
       "src": "/images/date-spots/oncle-lee-kao-photo-12.webp",
@@ -729,7 +727,7 @@
       "bytes": 72596,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6143.jpg"
+      "originalFile": "DSCF6143.jpg"
     },
     {
       "src": "/images/date-spots/oncle-lee-kao-photo-13.webp",
@@ -738,7 +736,7 @@
       "bytes": 99456,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6194.jpg"
+      "originalFile": "DSCF6194.jpg"
     },
     {
       "src": "/images/date-spots/oncle-lee-kao-photo-14.webp",
@@ -747,10 +745,10 @@
       "bytes": 90198,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6196.jpg"
+      "originalFile": "DSCF6196.jpg"
     }
   ],
-  "legacy": {
+  "previousReview": {
     "name": "oncle-lee-kao-montreal",
     "en": {
       "texts": [

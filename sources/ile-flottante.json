@@ -3,15 +3,13 @@
   "records": [
     "ile-flottante"
   ],
-  "notion": {
-    "pageId": "b797e9b0-70f2-4fc0-aa36-14305e318a71",
-    "number": 84,
-    "postType": "Restaurant Reviews",
-    "status": "Published",
+  "migrated": {
+    "from": "notion",
+    "on": "2026-12-09",
     "title": "Île Flottante Review: Mile End Tasting Menu and Prices",
     "borough": "Le Plateau-Mont-Royal",
     "publishDate": null,
-    "lastEditedTime": 1792725297801
+    "lastEdited": 1792725297801
   },
   "metadata": {
     "URL": "/en/reviews/mile-end/ile-flottante/",
@@ -603,7 +601,7 @@
       "bytes": 158580,
       "alt": "",
       "hero": true,
-      "notionFile": "DSCF6601.jpg"
+      "originalFile": "DSCF6601.jpg"
     },
     {
       "src": "/images/date-spots/ile-flottante-photo-2.webp",
@@ -612,7 +610,7 @@
       "bytes": 67838,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6586.jpg"
+      "originalFile": "DSCF6586.jpg"
     },
     {
       "src": "/images/date-spots/ile-flottante-photo-3.webp",
@@ -621,7 +619,7 @@
       "bytes": 70354,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6593.jpg"
+      "originalFile": "DSCF6593.jpg"
     },
     {
       "src": "/images/date-spots/ile-flottante-photo-4.webp",
@@ -630,7 +628,7 @@
       "bytes": 131702,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6604.jpg"
+      "originalFile": "DSCF6604.jpg"
     },
     {
       "src": "/images/date-spots/ile-flottante-photo-5.webp",
@@ -639,7 +637,7 @@
       "bytes": 56496,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6606.jpg"
+      "originalFile": "DSCF6606.jpg"
     },
     {
       "src": "/images/date-spots/ile-flottante-photo-6.webp",
@@ -648,7 +646,7 @@
       "bytes": 44416,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6616.jpg"
+      "originalFile": "DSCF6616.jpg"
     },
     {
       "src": "/images/date-spots/ile-flottante-photo-7.webp",
@@ -657,7 +655,7 @@
       "bytes": 59380,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6628.jpg"
+      "originalFile": "DSCF6628.jpg"
     },
     {
       "src": "/images/date-spots/ile-flottante-photo-8.webp",
@@ -666,7 +664,7 @@
       "bytes": 47016,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6631.jpg"
+      "originalFile": "DSCF6631.jpg"
     },
     {
       "src": "/images/date-spots/ile-flottante-photo-9.webp",
@@ -676,7 +674,7 @@
       "large": "/images/date-spots/ile-flottante-photo-9-large.webp",
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6642.jpg"
+      "originalFile": "DSCF6642.jpg"
     },
     {
       "src": "/images/date-spots/ile-flottante-photo-10.webp",
@@ -685,7 +683,7 @@
       "bytes": 47876,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6651.jpg"
+      "originalFile": "DSCF6651.jpg"
     },
     {
       "src": "/images/date-spots/ile-flottante-photo-11.webp",
@@ -694,7 +692,7 @@
       "bytes": 44486,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6654.jpg"
+      "originalFile": "DSCF6654.jpg"
     },
     {
       "src": "/images/date-spots/ile-flottante-photo-12.webp",
@@ -703,7 +701,7 @@
       "bytes": 45086,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6663.jpg"
+      "originalFile": "DSCF6663.jpg"
     },
     {
       "src": "/images/date-spots/ile-flottante-photo-13.webp",
@@ -712,7 +710,7 @@
       "bytes": 34050,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6673.jpg"
+      "originalFile": "DSCF6673.jpg"
     },
     {
       "src": "/images/date-spots/ile-flottante-photo-14.webp",
@@ -721,10 +719,10 @@
       "bytes": 40404,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6595.jpg"
+      "originalFile": "DSCF6595.jpg"
     }
   ],
-  "legacy": {
+  "previousReview": {
     "name": "ile-flottante-montreal",
     "en": {
       "texts": [

@@ -4,11 +4,11 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/validate-date-spots.mjs && node scripts/notion-import.mjs check && node scripts/validate-contributor-content.mjs && node scripts/validate-descriptions.mjs && node scripts/validate-source.mjs",
+    "prebuild": "node scripts/validate-date-spots.mjs && node scripts/post.mjs check && node scripts/validate-contributor-content.mjs && node scripts/validate-descriptions.mjs && node scripts/validate-source.mjs",
     "build": "astro build",
     "preview": "npm run build && wrangler dev",
     "check": "astro check",
-    "validate:source": "node scripts/validate-date-spots.mjs && node scripts/notion-import.mjs check && node scripts/validate-contributor-content.mjs && node scripts/validate-descriptions.mjs && node scripts/validate-source.mjs",
+    "validate:source": "node scripts/validate-date-spots.mjs && node scripts/post.mjs check && node scripts/validate-contributor-content.mjs && node scripts/validate-descriptions.mjs && node scripts/validate-source.mjs",
     "validate:build": "node scripts/validate-build.mjs && node scripts/validate-retired-content.mjs",
     "postbuild": "npx pagefind --site dist/client && node scripts/validate-build.mjs && node scripts/validate-retired-content.mjs",
     "deploy": "npm run build && wrangler deploy",
@@ -16,8 +16,7 @@
     "test": "npx playwright test",
     "test:update-snapshots": "npx playwright test --update-snapshots",
     "test:contracts": "node --test tests/contracts/*.test.mjs",
-    "notion:list": "node scripts/notion-import.mjs list",
-    "notion:check": "node scripts/notion-import.mjs check"
+    "post:check": "node scripts/post.mjs check"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.0.0",
@@ -34,9 +33,6 @@
     "@playwright/test": "^1.58.2",
     "googleapis": "^191.0.0",
     "gray-matter": "^4.0.3",
-    "notion-client": "^8.0.0",
-    "notion-types": "^8.0.0",
-    "notion-utils": "^8.0.0",
     "pagefind": "^1.3.0",
     "sharp": "^0.35.4",
     "typescript": "~6.0.3",

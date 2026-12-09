@@ -3,15 +3,13 @@
   "records": [
     "moccione"
   ],
-  "notion": {
-    "pageId": "651befd8-ea33-4928-ab73-7e53f48406d1",
-    "number": 55,
-    "postType": "Restaurant Reviews",
-    "status": "Published",
+  "migrated": {
+    "from": "notion",
+    "on": "2026-12-09",
     "title": "Moccione Review: Handmade Pasta and Date-Night Details",
     "borough": "Villeray–Saint-Michel–Parc-Extension",
     "publishDate": null,
-    "lastEditedTime": 1792725297607
+    "lastEdited": 1792725297607
   },
   "metadata": {
     "URL": "/en/reviews/villeray/moccione/",
@@ -615,7 +613,7 @@
       "bytes": 126170,
       "alt": "",
       "hero": true,
-      "notionFile": "IMG_4762.jpg"
+      "originalFile": "IMG_4762.jpg"
     },
     {
       "src": "/images/date-spots/moccione-photo-2.webp",
@@ -624,7 +622,7 @@
       "bytes": 101098,
       "alt": "",
       "hero": false,
-      "notionFile": "IMG_7301.jpg"
+      "originalFile": "IMG_7301.jpg"
     },
     {
       "src": "/images/date-spots/moccione-photo-3.webp",
@@ -633,7 +631,7 @@
       "bytes": 75606,
       "alt": "",
       "hero": false,
-      "notionFile": "IMG_7304.jpg"
+      "originalFile": "IMG_7304.jpg"
     },
     {
       "src": "/images/date-spots/moccione-photo-4.webp",
@@ -642,7 +640,7 @@
       "bytes": 67848,
       "alt": "",
       "hero": false,
-      "notionFile": "IMG_7303.jpg"
+      "originalFile": "IMG_7303.jpg"
     },
     {
       "src": "/images/date-spots/moccione-photo-5.webp",
@@ -651,7 +649,7 @@
       "bytes": 139958,
       "alt": "",
       "hero": false,
-      "notionFile": "IMG_7298.jpg"
+      "originalFile": "IMG_7298.jpg"
     },
     {
       "src": "/images/date-spots/moccione-photo-6.webp",
@@ -660,7 +658,7 @@
       "bytes": 99064,
       "alt": "",
       "hero": false,
-      "notionFile": "IMG_7308.jpg"
+      "originalFile": "IMG_7308.jpg"
     },
     {
       "src": "/images/date-spots/moccione-photo-7.webp",
@@ -670,7 +668,7 @@
       "large": "/images/date-spots/moccione-photo-7-large.webp",
       "alt": "",
       "hero": false,
-      "notionFile": "IMG_7307.jpg"
+      "originalFile": "IMG_7307.jpg"
     },
     {
       "src": "/images/date-spots/moccione-photo-8.webp",
@@ -680,10 +678,10 @@
       "large": "/images/date-spots/moccione-photo-8-large.webp",
       "alt": "",
       "hero": false,
-      "notionFile": "IMG_7309.jpg"
+      "originalFile": "IMG_7309.jpg"
     }
   ],
-  "legacy": {
+  "previousReview": {
     "name": "moccione-montreal",
     "en": {
       "texts": [

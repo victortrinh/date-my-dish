@@ -1,7 +1,7 @@
 // Checks that span collections: a review's recipe card and chef profile,
 // a profile's companion review, and a recipe's pairings must all resolve.
 // Each collection's own schema can't see the others, so the build and the
-// Notion publish gate run this after schema validation.
+// publish gate run this after schema validation.
 
 import { REVIEW_WORD_TARGET, countReaderWords, makeANightCards } from "./date-spot.mjs";
 

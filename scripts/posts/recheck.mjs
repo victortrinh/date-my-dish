@@ -1,4 +1,4 @@
-// scripts/notion-story/maintenance.mjs
+// scripts/posts/recheck.mjs
 //
 // Pure helpers for the venue-maintenance reminder workflow. These never
 // touch content: they only decide what to put on a reminder checklist.

@@ -17,7 +17,7 @@ jobs:
     #     PAT_TOKEN (so they show up as the repo owner), matched by branch
     #     prefix and then by the files they touch, below.
     # Never a draft (enabling auto-merge on one fails outright), and never
-    # a human-authored, Importer or Pinterest queue PR: those merges publish
+    # a human-authored, publishing or Pinterest queue PR: those merges publish
     # or approve something and stay a person's call.
     if: >-
       github.event.pull_request.draft == false && (

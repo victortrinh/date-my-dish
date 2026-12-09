@@ -6,7 +6,7 @@ import { contributorRecipeSchema } from "./content-contracts/contributor-recipe.
 import { extendedProfileSchema } from "./content-contracts/extended-profile.mjs";
 import { loadCollection } from "./content-contracts/load.mjs";
 
-// Each collection is the Notion-derived JSON with its Companion Files
+// Each collection is the post records JSON with its Companion Files
 // (src/content/editorial/{slug}.json) merged over it; Companion File fields
 // win. Acceptance builds may opt into mechanical fixtures. Production always
 // consumes the source collections.

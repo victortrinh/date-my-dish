@@ -2,19 +2,19 @@
 
 Run the pre-deploy checks, commit, and push to `main` (Cloudflare deploys on push).
 
-Content is never published from here. A post goes live only when its Importer PR is merged (`docs/editorial-publishing-system.md`, "Publishing"). This command ships code, Companion File fixes and other changes that are already reviewed.
+Content is never published from here. A post goes live only when its publishing PR is merged (`docs/editorial-publishing-system.md`, "Publishing"). This command ships code, Companion File fixes and other changes that are already reviewed.
 
 ## Steps
 
 1. **Pre-deploy checks** (all must pass):
    - `npm run check` (TypeScript and content contracts)
    - `npm run test:contracts`
-   - `npm run build` (runs every guard: `validate-date-spots`, `notion-import check`, `validate-contributor-content`, `validate-descriptions`, `validate-source` before the build; Pagefind, `validate-build` and `validate-retired-content` after it)
+   - `npm run build` (runs every guard: `validate-date-spots`, `post check`, `validate-contributor-content`, `validate-descriptions`, `validate-source` before the build; Pagefind, `validate-build` and `validate-retired-content` after it)
 
 2. **Review the changes:**
    - Show `git status` and `git diff --stat`.
-   - Flag anything that touches prose in `src/content/date-spots.json`, `extended-profiles.json` or `contributor-recipes.json` outside an Importer PR: prose comes from Notion and is never edited by hand. Stop and ask.
-   - Flag changes under `notion/sources/` or `notion/published.json` that the Importer did not write.
+   - Flag anything that touches prose in `src/content/date-spots.json`, `extended-profiles.json` or `contributor-recipes.json` outside a publishing PR: prose is the author's and is never edited in passing. Stop and ask.
+   - Flag changes under `sources/` (the Author Sources) outside a publishing PR.
    - Confirm with the user before going on.
 
 3. **Commit:** stage the relevant files only (never `.env`, `node_modules/`, `dist/`), with a conventional commit message.

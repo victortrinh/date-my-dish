@@ -10,7 +10,7 @@ import { dateSpotFixture, minimalReviewFixture, token } from "./date-spot-fixtur
 
 const companion = (overrides = {}) => companionSchema.parse({ id: "test-only", ...overrides });
 
-test("Companion File fields override the Notion-derived record", () => {
+test("Companion File fields override the post record", () => {
   const record = dateSpotFixture("restaurant", "test-only");
   const title = "Test Venue, Test Quarter: From the Companion File";
   const merged = applyCompanion(record, companion({

@@ -32,9 +32,9 @@ jobs:
       - run: npm run check
       - run: npm run test:contracts
       - run: node scripts/validate-date-spots.mjs
-      # Verbatim Check and publish gate, with the append-only and dated-update
+      # Publish gate and French checks, with the append-only and dated-update
       # rules checked against the PR's base.
-      - run: node scripts/notion-import.mjs check --base origin/${{ github.event.pull_request.base.ref }}
+      - run: node scripts/post.mjs check --base origin/${{ github.event.pull_request.base.ref }}
 
   e2e:
     runs-on: ubuntu-latest

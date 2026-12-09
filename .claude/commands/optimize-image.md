@@ -2,7 +2,7 @@
 
 Check, and when needed re-optimise, the photos of a published post against the image budgets in `docs/editorial-publishing-system.md` ("SEO rules", "Performance budgets").
 
-The Importer (`node scripts/notion-import.mjs next`) already downloads and optimises every Notion photo when it imports a post. Use this command to audit those files, or to redo one that misses a budget. Photos come from Notion only: never add a photo that is not on the post's Notion page, and never use an AI-generated image.
+A post's photos are optimised when the post is made. Use this command to audit those files, or to redo one that misses a budget. Photos are the author's own: never add a photo he did not supply, and never use an AI-generated image.
 
 ## Input
 - A post slug, or one or more image paths under `public/images/`: $ARGUMENTS
@@ -29,12 +29,12 @@ Where photos live (the contracts check the path):
 
 2. **Measure** each file's width, height and size (`node -e "require('sharp')('<file>').metadata().then(m => console.log(m.width, m.height, m.format))"` and `ls -l`).
 
-3. **Re-optimise** any file over budget with the Importer's own function, so the result matches what the pipeline produces:
+3. **Re-optimise** any file over budget with the site's own function, so the result matches every other photo:
 
    ```bash
    node --input-type=module -e "
    import { readFileSync, writeFileSync } from 'node:fs';
-   import { optimiseImage, IMAGE_BUDGETS } from './scripts/notion-story/images.mjs';
+   import { optimiseImage, IMAGE_BUDGETS } from './scripts/posts/images.mjs';
    const [file, kind] = process.argv.slice(1);
    const { data, width, height } = await optimiseImage(readFileSync(file), IMAGE_BUDGETS[kind]);
    writeFileSync(file, data);
@@ -44,7 +44,7 @@ Where photos live (the contracts check the path):
 
    Use `hero` or `other` as the budget. It never upscales; it steps the quality down, then the width, until the file fits. If the dimensions changed, update the photo's `width` and `height` in the record (they must match the file; every `<img>` sets both). That is a data fix, not a prose edit.
 
-4. **Check names and alt text.** Filenames are descriptive (`{slug}-{what-the-photo-shows}.webp`, as `imageFilename()` in `scripts/notion-story/images.mjs` builds them), never camera names like `IMG_4521`. Alt text describes the plate or the place, with no "Image of" prefix. Hero alt text lives in the Companion File (`locales.{en,fr-CA}.imageAlt` in `src/content/editorial/{slug}.json`); fix it there. Do not rename a file without updating every reference to it.
+4. **Check names and alt text.** Filenames are descriptive (`{slug}-{what-the-photo-shows}.webp`, as `imageFilename()` in `scripts/posts/images.mjs` builds them), never camera names like `IMG_4521`. Alt text describes the plate or the place, with no "Image of" prefix. Hero alt text lives in the Companion File (`locales.{en,fr-CA}.imageAlt` in `src/content/editorial/{slug}.json`); fix it there. Do not rename a file without updating every reference to it.
 
 5. **Verify**: `npm run validate:source` (the publish gate rechecks the photo budgets) and `npm run build` (`validate-build` fails a hero source over 200 KB, any `<img>` without width and height, and a below-the-fold image without `loading="lazy"`).
 

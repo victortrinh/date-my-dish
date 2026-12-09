@@ -3,15 +3,13 @@
   "records": [
     "giwa"
   ],
-  "notion": {
-    "pageId": "218ce4d2-eb60-4075-9129-4fb3625684a2",
-    "number": 83,
-    "postType": "Restaurant Reviews",
-    "status": "Published",
+  "migrated": {
+    "from": "notion",
+    "on": "2026-12-09",
     "title": "Giwa Review: Modern Korean Cooking in Verdun",
     "borough": "Verdun",
     "publishDate": null,
-    "lastEditedTime": 1792725297619
+    "lastEdited": 1792725297619
   },
   "metadata": {
     "URL": "/en/reviews/verdun/giwa/",
@@ -624,7 +622,7 @@
       "bytes": 109376,
       "alt": "",
       "hero": true,
-      "notionFile": "DSCF6517.jpg"
+      "originalFile": "DSCF6517.jpg"
     },
     {
       "src": "/images/date-spots/giwa-photo-2.webp",
@@ -633,7 +631,7 @@
       "bytes": 56214,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6528.jpg"
+      "originalFile": "DSCF6528.jpg"
     },
     {
       "src": "/images/date-spots/giwa-photo-3.webp",
@@ -643,7 +641,7 @@
       "large": "/images/date-spots/giwa-photo-3-large.webp",
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6525.jpg"
+      "originalFile": "DSCF6525.jpg"
     },
     {
       "src": "/images/date-spots/giwa-photo-4.webp",
@@ -653,7 +651,7 @@
       "large": "/images/date-spots/giwa-photo-4-large.webp",
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6540.jpg"
+      "originalFile": "DSCF6540.jpg"
     },
     {
       "src": "/images/date-spots/giwa-photo-5.webp",
@@ -662,7 +660,7 @@
       "bytes": 35690,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6567.jpg"
+      "originalFile": "DSCF6567.jpg"
     },
     {
       "src": "/images/date-spots/giwa-photo-6.webp",
@@ -672,7 +670,7 @@
       "large": "/images/date-spots/giwa-photo-6-large.webp",
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6546.jpg"
+      "originalFile": "DSCF6546.jpg"
     },
     {
       "src": "/images/date-spots/giwa-photo-7.webp",
@@ -682,7 +680,7 @@
       "large": "/images/date-spots/giwa-photo-7-large.webp",
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6565.jpg"
+      "originalFile": "DSCF6565.jpg"
     },
     {
       "src": "/images/date-spots/giwa-photo-8.webp",
@@ -691,7 +689,7 @@
       "bytes": 72644,
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6570.jpg"
+      "originalFile": "DSCF6570.jpg"
     },
     {
       "src": "/images/date-spots/giwa-photo-9.webp",
@@ -701,10 +699,10 @@
       "large": "/images/date-spots/giwa-photo-9-large.webp",
       "alt": "",
       "hero": false,
-      "notionFile": "DSCF6579.jpg"
+      "originalFile": "DSCF6579.jpg"
     }
   ],
-  "legacy": {
+  "previousReview": {
     "name": "giwa-verdun-montreal",
     "en": {
       "texts": [

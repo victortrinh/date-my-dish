@@ -1,18 +1,16 @@
-// scripts/notion-story/verbatim.mjs
+// scripts/posts/sentence-trace.mjs
 //
-// The Verbatim Check: every sentence on a published page must trace back to
-// its Notion source after the Allowed Edits (docs/editorial-publishing-system.md,
-// "Edit policy"). The comparison is word by word, so the allowed edits pass
-// on their own:
+// Word-level sentence matching: does a sentence trace back to a source text
+// after the Allowed Edits (docs/editorial-publishing-system.md, "Edit
+// policy")? The comparison is word by word, so the allowed edits pass on
+// their own:
 //   - punctuation and em-dash removal: punctuation is not compared
 //   - internal links on existing words: Markdown link syntax is stripped
 //   - paragraph splits: each sentence is traced on its own
 //   - spelling and grammar: a misspelt word matches its fix, and a long
 //     sentence may differ by about one word in five (an article, a verb form)
-//   - an H2 phrased as a question: see traceHeading()
-// An added sentence, a changed opinion or an invented fact does not trace.
-
-import { sourceHeadings, sourceTexts } from "./parse.mjs";
+// An added sentence, a changed opinion or an invented fact does not trace: a
+// negation or a number can never be edited away.
 
 /**
  * @param {string} text
@@ -67,7 +65,7 @@ export function allowedEdits(length) {
 // Words that flip an opinion or a fact when added, dropped or swapped. A
 // grammar fix never touches them, so editing one costs more than any budget.
 const LOCKED = new Set(["not", "no", "never", "nothing", "none", "nobody", "without", "skip", "dont", "doesnt", "didnt", "isnt", "wasnt", "arent", "cant", "couldnt", "wont", "wouldnt", "only", "best", "worst",
-  // French, for the FR copy of the seven pre-rework reviews (traced against their old FR text).
+  // French.
   "pas", "jamais", "rien", "aucun", "aucune", "sans", "seulement", "meilleur", "meilleure", "meilleurs", "pire", "ne", "nest"]);
 const UNAFFORDABLE = 1000;
 const locked = (word) => LOCKED.has(word) || /\d/.test(word);
@@ -108,44 +106,8 @@ export function traces(sentence, sourceWordLists) {
   return sourceWordLists.some((haystack) => haystack.length >= needle.length - budget && bestMatchCost(needle, haystack) <= budget);
 }
 
-// Words a question form adds to a heading without changing its meaning.
-const QUESTION_WORDS = new Set([
-  "what", "whats", "how", "is", "are", "does", "do", "where", "when", "which", "who", "why", "should", "can", "much", "many",
-  "it", "its", "worth", "the", "a", "an", "at", "in", "to", "for", "of", "on", "i", "we", "you", "there", "this",
-]);
-
-/**
- * An H2 rephrased as the question a searcher would type, without changing
- * its meaning: "The real cost" -> "What does dinner at Moccione really cost?"
- * passes; a heading that brings in a new claim does not. The question may
- * add question words and the venue's name, and at most one other word
- * (such as "dinner"); at least half the words of the original heading must stay.
- * @param {string} candidate
- * @param {string[]} headings source headings
- * @param {string} [venueName]
- */
-export function traceHeading(candidate, headings, venueName = "") {
-  const venue = new Set(words(venueName));
-  const content = (text) => words(text).filter((word) => !QUESTION_WORDS.has(word) && !venue.has(word));
-  const asked = content(candidate);
-  return headings.some((heading) => {
-    if (traces(candidate, [words(heading)])) return true;
-    // "What to order" -> "What to order at Moccione": the venue's name may be added.
-    const named = words(candidate).filter((word) => !venue.has(word));
-    while (["at", "in", "of", "for"].includes(named.at(-1) ?? "")) named.pop();
-    if (named.join(" ") === words(heading).join(" ")) return true;
-    if (!candidate.trim().endsWith("?")) return false;
-    const original = content(heading);
-    if (original.length === 0) return false;
-    const missing = original.filter((word) => !asked.some((other) => sameWord(word, other) || other.startsWith(word) || word.startsWith(other)));
-    const added = asked.filter((word) => !original.some((other) => sameWord(word, other) || other.startsWith(word) || word.startsWith(other)));
-    return missing.length <= Math.floor(original.length / 2) && missing.length < original.length && added.length <= 1;
-  });
-}
-
-// Fields in a record's locale copy that are not Notion prose: identifiers,
-// enums, dates, and the Companion File's own fields (meta, alt text),
-// which DMD writes and the spec allows.
+// Fields in a record's locale copy that are not prose: identifiers, enums,
+// dates, and the Companion File's own fields (meta, alt text).
 export const UNCHECKED_KEYS = new Set([
   "slug", "metaTitle", "metaDescription", "imageAlt", "alt", "imageCredit", "imageCaption", "sourceNotes", "factNotes",
   "photo", "spotId", "recipeId", "profileId", "moment", "tag", "occasion", "assessment", "timing", "advice", "byline", "category",
@@ -165,46 +127,4 @@ export function proseStrings(value, path = "") {
     return Object.entries(value).flatMap(([key, item]) => (UNCHECKED_KEYS.has(key) ? [] : proseStrings(item, path ? `${path}.${key}` : key)));
   }
   return [];
-}
-
-/**
- * @param {Record<string, unknown>} copy the English locale copy of a record, as published
- * @param {{ metadata?: Record<string, string>, sections: import("./parse.mjs").SourceSection[] }} source the Notion source snapshot
- * @param {{ venueName?: string, headings?: { path: string, text: string }[] }} [options] headings: page H2s that are not in the copy
- * @returns {{ ok: boolean, offending: { path: string, sentence: string }[] }}
- */
-export function verbatimCheck(copy, source, options = {}) {
-  const sourceWordLists = sourceTexts(source).map(words);
-  const offending = [];
-  for (const { path, text } of proseStrings(copy)) {
-    for (const sentence of sentences(text)) {
-      if (!traces(sentence, sourceWordLists)) offending.push({ path, sentence });
-    }
-  }
-  const headings = sourceHeadings(source);
-  for (const { path, text } of options.headings ?? []) {
-    if (!traceHeading(text, headings, options.venueName)) offending.push({ path, sentence: text });
-  }
-  return { ok: offending.length === 0, offending };
-}
-
-/**
- * Source sentences the page does not use: Unplaced Text for the PR, so
- * nothing is dropped silently. Author notes and editorial sections are not
- * reader prose and are not listed.
- * @param {Record<string, unknown>} copy
- * @param {{ metadata?: Record<string, string>, sections: import("./parse.mjs").SourceSection[] }} source
- * @returns {string[]}
- */
-export function unplacedText(copy, source) {
-  const used = proseStrings(copy).map(({ text }) => words(text));
-  const metadataValues = new Set(Object.values(source.metadata ?? {}));
-  const unplaced = [];
-  for (const text of sourceTexts({ ...source, metadata: {} }, { proseCellsOnly: true })) {
-    if (metadataValues.has(text)) continue;
-    for (const sentence of sentences(text)) {
-      if (!traces(sentence, used)) unplaced.push(sentence);
-    }
-  }
-  return [...new Set(unplaced)];
 }

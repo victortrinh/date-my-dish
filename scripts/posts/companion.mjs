@@ -1,23 +1,20 @@
-// scripts/notion-story/companion.mjs
+// scripts/posts/companion.mjs
 //
-// Pre-filling the Companion File (src/content/editorial/{slug}.json). The
-// Importer proposes values on first import; Victor approves or edits them
-// in the PR; a later import only fills fields that are still missing and
-// never overwrites one that is there, hand-edited or not.
+// Writing the Companion File (src/content/editorial/{slug}.json). A proposal
+// only fills fields that are still missing and never overwrites one that is
+// there, hand-edited or not.
 
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { companionSchema } from "../../src/content-contracts/companion.mjs";
 import { DEFAULT_EDITORIAL_DIR } from "../../src/content-contracts/load.mjs";
-import { BOROUGHS, VERDICTS } from "../../src/content-contracts/date-spot.mjs";
 
 const LOCALES = /** @type {const} */ (["en", "fr-CA"]);
 const isSet = (value) => value !== undefined && value !== null && value !== "";
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 
 /**
- * The essentials card's Google line, as the author writes it after reading
- * the venue's Google Maps page: "4.6 · 312 reviews, 13 October 2026" (an ISO
+ * The venue's Google line, as read from its Google Maps page: "4.6 · 312 reviews, 13 October 2026" (an ISO
  * date works too). Anything else, the "[RATING AND COUNT NEEDED, dated]"
  * placeholder included, gives null: no snapshot is ever guessed.
  * @param {string} text
@@ -36,56 +33,6 @@ export function parseGoogleLine(text) {
   }
   if (!asOf || !(average >= 1 && average <= 5) || !Number.isInteger(count)) return null;
   return { average, count, asOf };
-}
-
-/** The value of the essentials table row labelled `label`, if the source has one. */
-function essentialsRow(sections, label) {
-  for (const section of sections ?? []) {
-    for (const block of section.blocks ?? []) {
-      if (block.kind !== "table") continue;
-      const row = block.rows.find(([key]) => String(key).trim().toLowerCase() === label.toLowerCase());
-      if (row) return String(row[1] ?? "");
-    }
-  }
-  return undefined;
-}
-
-/**
- * The proposals a script can make without judgement, from the author's
- * metadata block and the row's properties. The agent adds the rest (verdict
- * reason from the review's own text, category, Good-for signals).
- * @param {{ metadata: Record<string, string>, notion?: { borough?: string | null }, sections?: { blocks: any[] }[] }} source
- * @param {{ slug: string, postType: string, publishDate?: string | null, heroAlt?: string }} context
- */
-export function proposeCompanion(source, { slug, postType, publishDate, heroAlt }) {
-  const meta = source.metadata ?? {};
-  /** @type {Record<string, any>} */
-  const proposal = { id: slug };
-  if (postType === "review") proposal.spotType = "restaurant";
-  const verdict = String(meta["Verdict state"] ?? "").trim().toLowerCase();
-  if (VERDICTS.includes(/** @type {any} */ (verdict))) proposal.reviewVerdict = verdict;
-  // "H1: Moccione, Villeray" -> "Villeray"; "Othym, the Village" -> "the Village" is left for Victor.
-  const neighbourhood = String(meta.H1 ?? "").split(",").slice(1).join(",").trim();
-  if (neighbourhood) proposal.neighbourhood = neighbourhood;
-  // The row's Borough property, when it names one of the known boroughs.
-  const borough = String(source.notion?.borough ?? "").trim();
-  if (BOROUGHS.includes(/** @type {any} */ (borough))) proposal.borough = borough;
-  if (publishDate) proposal.lastChecked = publishDate;
-  const instagram = String(meta.Instagram ?? "").trim().replace(/^@/, "");
-  if (/^[A-Za-z0-9._]{1,30}$/.test(instagram)) proposal.instagram = instagram;
-  // "Booking link: https://..." in the metadata block, like Instagram.
-  const bookingUrl = String(meta["Booking link"] ?? "").trim();
-  if (/^https:\/\/\S+$/.test(bookingUrl)) proposal.bookingUrl = bookingUrl;
-  const snapshot = parseGoogleLine(essentialsRow(source.sections, "Google reviews") ?? "");
-  if (snapshot) proposal.googleReviews = [snapshot];
-  const en = {};
-  const metaTitle = String(meta["Meta title"] ?? "").trim();
-  if (metaTitle && metaTitle.length <= 60) en.metaTitle = metaTitle;
-  const metaDescription = String(meta["Meta desc"] ?? meta["Meta description"] ?? "").trim();
-  if (metaDescription.length >= 120 && metaDescription.length <= 160) en.metaDescription = metaDescription;
-  if (heroAlt) en.imageAlt = heroAlt;
-  if (Object.keys(en).length) proposal.locales = { en };
-  return proposal;
 }
 
 /**
