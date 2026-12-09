@@ -14,11 +14,11 @@ Every post and where it stands.
 
 | Post | Type | Neighbourhood | Verdict | Status | Last change | Link | Carousel |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Cabaret l'Enfer | Review | the Plateau | Not our first pick | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/the-plateau/cabaret-lenfer/) | Not made |
-| Giwa | Review | Verdun | Depends on the night | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/verdun/giwa/) | Not made |
-| Hoogan et Beaufort | Review | Rosemont | Depends on the night | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/rosemont/hoogan-et-beaufort/) | Not made |
-| Île Flottante | Review | Mile End | Depends on the night | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/mile-end/ile-flottante/) | Not made |
-| McKiernan | Review | Ville-Émard | A favourite | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/ville-emard/mckiernan/) | Not made |
-| Moccione | Review | Villeray | A favourite | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/villeray/moccione/) | Not made |
-| Oncle Lee Kăo | Review | Old Montreal | Depends on the night | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/old-montreal/oncle-lee-kao/) | Not made |
-| Othym | Review | the Village | Depends on the night | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/the-village/othym/) | Not made |
+| Cabaret l'Enfer | Review | the Plateau | Not our first pick | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/the-plateau/cabaret-lenfer/) | Made |
+| Giwa | Review | Verdun | Depends on the night | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/verdun/giwa/) | Made |
+| Hoogan et Beaufort | Review | Rosemont | Depends on the night | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/rosemont/hoogan-et-beaufort/) | Made |
+| Île Flottante | Review | Mile End | Depends on the night | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/mile-end/ile-flottante/) | Made |
+| McKiernan | Review | Ville-Émard | A favourite | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/ville-emard/mckiernan/) | Made |
+| Moccione | Review | Villeray | A favourite | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/villeray/moccione/) | Made |
+| Oncle Lee Kăo | Review | Old Montreal | Depends on the night | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/old-montreal/oncle-lee-kao/) | Made |
+| Othym | Review | the Village | Depends on the night | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/the-village/othym/) | Made |
