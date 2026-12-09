@@ -15,6 +15,7 @@
 //     width, for the browser pane.
 
 import { dateSpotDetailPath } from "../../src/content-contracts/date-spot-paths.mjs";
+import { contributorName, contributorPaths, kindOf } from "./contributors.mjs";
 
 /**
  * The checks, in the order they run. `build` runs only once every source
@@ -147,6 +148,10 @@ export function publishReport(results) {
  * @param {string} [origin]
  */
 export function previewUrls(record, origin = "http://localhost:4321") {
+  if (kindOf(record)) {
+    const paths = contributorPaths(record);
+    return { en: `${origin}${paths.en}`, fr: `${origin}${paths.fr}` };
+  }
   return { en: `${origin}${dateSpotDetailPath(/** @type {any} */ (record), "en")}`, fr: `${origin}${dateSpotDetailPath(/** @type {any} */ (record), "fr")}` };
 }
 
@@ -195,6 +200,7 @@ ${frame("Français", fr)}
  *   already live
  */
 export function pullRequestBody({ record, sourcePath, photos, checks, edit = undefined, site = "https://datemydish.com" }) {
+  if (kindOf(record)) return contributorRequestBody({ record, sourcePath, photos, checks, site });
   const en = dateSpotDetailPath(/** @type {any} */ (record), "en");
   const fr = dateSpotDetailPath(/** @type {any} */ (record), "fr");
   const verdict = { favourite: "A favourite", conditional: "Depends on the night", pass: "Not our first pick" }[record.reviewVerdict] ?? record.reviewVerdict;
@@ -226,5 +232,41 @@ The French is Claude's Quebec French translation of the English, section by sect
 ${checks.map((line) => `- ${line}`).join("\n")}
 
 Review the Author Source against the page: every fact and every sentence of the author's own words must come from it (the Source Check enforces this in CI too).
+`;
+}
+
+/**
+ * The pull request for a Chef page or a Recipe Card: the same review, with
+ * the chef's words to compare with what the chef supplied.
+ * @param {{ record: Record<string, any>, sourcePath: string, photos: string[], checks: string[], site: string }} input
+ */
+function contributorRequestBody({ record, sourcePath, photos, checks, site }) {
+  const { en, fr } = contributorPaths(record);
+  const chef = kindOf(record) === "chef";
+  const heading = chef ? `${record.subject.name}, ${record.subject.role ?? "chef"} at ${record.subject.venue}` : `${contributorName(record)}, by ${record.contributor.name}`;
+  return `## ${heading}
+
+A new ${chef ? "chef page" : "recipe card"} from an Author Session. **Merging this publishes it.**
+
+- English: \`${en}\` (live at ${site}${en} once merged)
+- French: \`${fr}\`
+- Author Source: \`${sourcePath}\`
+- Companion File: \`src/content/editorial/${record.id}.json\`
+- Photos (${photos.length}):
+${photos.map((photo) => `  - \`public${photo}\``).join("\n") || "  - none"}
+
+## The chef's words
+
+${chef ? "Every answer is the chef's, as supplied" : "The ingredients, quantities, steps, servings and the chef's notes are the chef's, as supplied"}: only spelling and punctuation may change. The Source Check holds them to the text saved in the Author Source, word for word.
+
+## The French needs your approval
+
+The French is Claude's Quebec French translation of the English, section by section${chef ? "" : ", with Quebec measures (tasse, c. à soupe, c. à thé) and the same quantities"}. The author cannot judge it. Read it before merging.
+
+- [ ] I read the French and approve it
+
+## Checks run before sending
+
+${checks.map((line) => `- ${line}`).join("\n")}
 `;
 }

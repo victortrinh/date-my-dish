@@ -36,14 +36,19 @@ export function sentences(text) {
   return [...segmenter.segment(plain)].map((part) => part.segment.trim()).filter((sentence) => words(sentence).length > 0);
 }
 
+// Edit distance where swapping two neighbouring letters ("becuase") is one
+// typo, not two.
 function levenshtein(a, b) {
   if (a === b) return 0;
+  let before = [];
   let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
   for (let i = 1; i <= a.length; i++) {
     const row = [i];
     for (let j = 1; j <= b.length; j++) {
       row[j] = Math.min(previous[j] + 1, row[j - 1] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], before[j - 2] + 1);
     }
+    before = previous;
     previous = row;
   }
   return previous[b.length];
@@ -95,14 +100,16 @@ export function bestMatchCost(needle, haystack) {
 /**
  * @param {string} sentence
  * @param {string[][]} sourceWordLists the source, one word list per block
+ * @param {{ strict?: boolean }} [options] `strict`: spelling and punctuation
+ *   only, no word added, dropped or changed (a Chef's answers, a recipe)
  */
-export function traces(sentence, sourceWordLists) {
+export function traces(sentence, sourceWordLists, { strict = false } = {}) {
   const needle = words(sentence);
   if (needle.length === 0) return true;
   // A one-word sentence has no context to tell a spelling fix from a
   // different word ("Paid" is not "pair"), so it must match exactly.
   if (needle.length === 1) return sourceWordLists.some((haystack) => haystack.includes(needle[0]));
-  const budget = allowedEdits(needle.length);
+  const budget = strict ? 0 : allowedEdits(needle.length);
   return sourceWordLists.some((haystack) => haystack.length >= needle.length - budget && bestMatchCost(needle, haystack) <= budget);
 }
 

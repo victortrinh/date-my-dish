@@ -18,6 +18,7 @@
 
 import { STATUSES } from "./status.mjs";
 import { reviewGaps } from "./author-source.mjs";
+import { contributorResume, isContributorSource } from "./contributors.mjs";
 import { suggestionsLine } from "./suggestions.mjs";
 
 // Git-ignored, on the author's machine: when their last session started,
@@ -142,6 +143,7 @@ export function sessionStart({ rows, lastSession, today, suggestions = [], waiti
  *   draft record and its Companion File (null when not written yet)
  */
 export function resumeState({ source, placedPhotos, record, companion }) {
+  if (isContributorSource(source.postType)) return contributorResume({ source, placedPhotos, record, companion });
   const gaps = reviewGaps(source);
   const latest = new Map();
   for (const answer of source.answers ?? []) latest.set(answer.topic, answer.value ?? answer.answer);

@@ -9,6 +9,7 @@
 // (edit.mjs): the Checked date moves only when the author went back.
 
 import { checkAuthorJudgment, checkSourceAppendOnly } from "./author-source.mjs";
+import { contributorJudgment, contributorLinkProblems, contributorSourceCheck } from "./contributors.mjs";
 import { contentRoutes, frenchCheck } from "./french.mjs";
 import { publishGate } from "./gate.mjs";
 import { checkEdit } from "./edit.mjs";
@@ -45,7 +46,13 @@ export function postCheck({ collections, sources, base }) {
         problems.push(`${post.id}: no Author Source names this post (sources/${post.id}.json)`);
         continue;
       }
-      if (key !== "spots") continue;
+      if (key !== "spots") {
+        // Chef pages and Recipe Cards: the chef's words as supplied, and their links.
+        const links = contributorLinkProblems(post, collections);
+        problems.push(...contributorJudgment(post, found), ...contributorSourceCheck(post, found), ...links.problems);
+        warnings.push(...links.warnings);
+        continue;
+      }
       problems.push(...checkAuthorJudgment(post, found));
       const before = base ? (base.collections.spots ?? []).find((candidate) => candidate.id === post.id) ?? null : null;
       problems.push(...sourceCheck(post, found, { base: Boolean(base), before }));
