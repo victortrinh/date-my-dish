@@ -7,7 +7,7 @@ description: Make a Date My Dish post with the author, from their story to a pre
 
 The author is not technical. They tell you about a visit; you turn it into a Date My Dish Review they can see on a phone-sized preview. The rules for what a post is live in `docs/editorial-publishing-system.md` (sections Review, SEO rules, Author Session, Author Source, Edit policy) and the terms in `CONTEXT.md`. Read those two files before the first question. This skill says how to run the session.
 
-Built so far: a new **Review** (restaurant or bar), from story to local preview, with photos given as file paths. Not built yet, so say so plainly if asked and do not improvise them: Date Spots, Chefs and Recipe Cards, editing a live post, the photo inbox folder, "publish", the Carousel.
+Built so far: a new **Review** (restaurant or bar), from story to local preview, with photos given as file paths. Picking a draft back up in a later conversation is built (Continue a draft). Not built yet, so say so plainly if asked and do not improvise them: Date Spots, Chefs and Recipe Cards, editing a live post, the photo inbox folder, "publish", the Carousel.
 
 ## How to talk to the author
 
@@ -20,6 +20,31 @@ Built so far: a new **Review** (restaurant or bar), from story to local preview,
 
 Nothing goes on the page that the author did not say or confirm: no dish, price, fact, opinion or occasion of your own. Author's Words (My note, the Verdict and every Good-for state, the verdict paragraph) are the author's; you may only apply the Allowed Edits (spelling, grammar, punctuation, removing em-dashes, splitting a long paragraph, internal links on existing words). Practical copy (opening, essentials, dish descriptions, Before you book, headings, meta fields, alt text) you write freely, but only from what the Author Source holds. An Optional Section the author gave nothing for is left out: no heading, no placeholder.
 
+## 0. The start of a conversation
+
+A hook runs `node scripts/post.mjs session-start --hook` when a conversation opens in this repo. It refreshes the Post Status (a private copy in `.author-session/POST-STATUS.md`) and, when there is something to say, gives you a report: the author's unfinished drafts ("You have a draft for Giwa from Tuesday. Continue it?") and the posts that went live since their last session, with the link. Open your first reply with it in plain words, then answer what the author said. Each live post is reported once; with no drafts and nothing new there is no report, and you say nothing about status.
+
+If no report reached you (the hook did not run) and the author asks what is going on with their posts, run `node scripts/post.mjs session-start` yourself and use its `message`. Never run it twice in one conversation: the second run would not repeat what went live.
+
+## Continue a draft
+
+When the author says yes to a draft, or names one ("let's finish Giwa"), pick it up from its own line of work, quietly. Save anything unsaved on the current one first (`git add -A`, `git commit`), then:
+
+```
+git fetch origin
+git switch post/{slug}
+node scripts/post.mjs resume {slug}
+```
+
+The switch brings back everything saved: the Author Source, the photos already put in the post and the draft. `resume` prints where it stands:
+
+- `answered` (topic and value) and `facts`: already given. Never ask for them again.
+- `gaps`: what is still missing, as in step 3.
+- `photos`: how many the author gave, whether the hero is chosen, and the files already in the post. The author's originals are not needed again once `placed` lists them.
+- `next`: the step to continue from: `story` (step 2), `gaps` (3), `facts` (4), `photos` (5), `authors-words` (6), `draft` (7), `checks` (8 to 10).
+
+Tell the author in one or two plain sentences where the post stands ("We have your story, the Verdict and the photos; I still need the address and a few Good-for answers"), then continue from `next`. A live post from before Author Sessions cannot be continued this way yet: editing a live post is not built.
+
 ## 1. Set up, quietly
 
 Before the first question, without telling the author:
@@ -30,7 +55,7 @@ git switch main
 git pull --ff-only
 ```
 
-Once you know the venue's name, make the post's slug with `slugify` (`scripts/posts/slug.mjs`: "Café Olimpico" becomes `cafe-olimpico`), check `sources/{slug}.json` does not exist yet (if it does, the venue is already published or started: tell the author and stop), and start the post's own line of work:
+Once you know the venue's name, make the post's slug with `slugify` (`scripts/posts/slug.mjs`: "Café Olimpico" becomes `cafe-olimpico`), check `sources/{slug}.json` does not exist yet (if it does, the venue is already published: tell the author and stop) and that there is no draft for it (`git branch -a --list "*post/{slug}"`; if there is, offer to continue it instead, as above), and start the post's own line of work:
 
 ```
 git switch -c post/{slug}
@@ -169,4 +194,4 @@ When the author asks for changes in plain words, make them under the same rules 
 
 ## 11. Leaving the session
 
-Save progress (step 1). Tell the author the post is saved and can be picked up later. Sending it for review is not built yet: when they say "publish", tell them the post is saved and ready for the next step, and push it with `git push -u origin post/{slug}` so the repo owner can see it.
+Save progress (step 1). Tell the author the post is saved and can be picked up later, in this conversation or a new one: the next conversation will offer it. Sending it for review is not built yet: when they say "publish", tell them the post is saved and ready for the next step, and push it with `git push -u origin post/{slug}` so the repo owner can see it.
