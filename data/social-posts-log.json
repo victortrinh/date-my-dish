@@ -2377,7 +2377,9 @@
           "altText": "Garlic fried rice topped with crisp garlic",
           "link": "https://datemydish.com/en/reviews/old-montreal/oncle-lee-kao/",
           "scheduledFor": "2026-12-09T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860300375",
+          "postedAt": "2026-12-10T00:24:39.631Z"
         },
         {
           "imageKey": "oncle-lee-kao--yuzu-tartelette--verdict",
