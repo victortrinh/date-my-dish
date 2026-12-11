@@ -2596,7 +2596,9 @@
           "altText": "A caramelised maitake mushroom in a dark sauce",
           "link": "https://datemydish.com/en/reviews/the-village/othym/",
           "scheduledFor": "2026-12-10T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860329824",
+          "postedAt": "2026-12-11T02:56:35.836Z"
         },
         {
           "imageKey": "othym--baba--verdict",
