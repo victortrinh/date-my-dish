@@ -1319,7 +1319,9 @@
           "altText": "A negroni on the counter with a yellow flower garnish",
           "link": "https://datemydish.com/en/reviews/the-plateau/cabaret-lenfer/",
           "scheduledFor": "2026-12-11T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860355498",
+          "postedAt": "2026-12-12T02:56:41.175Z"
         },
         {
           "imageKey": "cabaret-lenfer--wine-glass--verdict",
