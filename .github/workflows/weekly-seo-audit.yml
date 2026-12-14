@@ -50,7 +50,7 @@ jobs:
       # Run Lighthouse CI on all pages (1 run per URL for speed)
       - name: Run Lighthouse CI (Desktop)
         id: lhci
-        uses: treosh/lighthouse-ci-action@v12
+        uses: treosh/lighthouse-ci-action@v13
         with:
           configPath: ./.lighthouserc-full.cjs
           uploadArtifacts: true
@@ -59,7 +59,7 @@ jobs:
 
       - name: Run Lighthouse CI (Mobile)
         id: lhci-mobile
-        uses: treosh/lighthouse-ci-action@v12
+        uses: treosh/lighthouse-ci-action@v13
         with:
           configPath: ./.lighthouserc-mobile-full.cjs
           uploadArtifacts: true
