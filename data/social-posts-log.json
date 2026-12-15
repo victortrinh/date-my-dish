@@ -1960,7 +1960,9 @@
           "altText": "Brioche rolls on a napkin",
           "link": "https://datemydish.com/en/reviews/mile-end/ile-flottante/",
           "scheduledFor": "2026-12-14T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860446374",
+          "postedAt": "2026-12-15T07:08:43.763Z"
         },
         {
           "imageKey": "ile-flottante--course-squash--title",
