@@ -2262,7 +2262,9 @@
           "altText": "Baba tiramisu dusted with cocoa in a cut-glass bowl",
           "link": "https://datemydish.com/en/reviews/villeray/moccione/",
           "scheduledFor": "2026-12-15T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860473340",
+          "postedAt": "2026-12-16T04:34:54.429Z"
         },
         {
           "imageKey": "moccione--sorbet--title",
