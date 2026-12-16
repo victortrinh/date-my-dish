@@ -2402,7 +2402,9 @@
           "altText": "Yuzu tartelette topped with a green tea cream",
           "link": "https://datemydish.com/en/reviews/old-montreal/oncle-lee-kao/",
           "scheduledFor": "2026-12-16T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860489998",
+          "postedAt": "2026-12-16T19:42:30.771Z"
         },
         {
           "imageKey": "oncle-lee-kao--michelin-plaque--title",
