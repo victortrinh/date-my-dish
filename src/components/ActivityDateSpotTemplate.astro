@@ -139,7 +139,11 @@ const body = "max-w-measure font-body text-body-lg text-ink-muted";
         <CorrectionLine locale={locale} class="border-t border-line pt-6" />
       </div>
 
-      <div id="spot-actions" tabindex="-1" class="min-w-0 scroll-mt-24 space-y-10 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2 lg:self-start">
+      {/* A sticky grid item sticks within the whole grid, not its row, so the
+          wrapper fills row 2 and the inner block sticks only inside it: it stops
+          above the aside instead of sliding over the newsletter. */}
+      <div class="min-w-0 lg:col-start-2 lg:row-start-2">
+      <div id="spot-actions" tabindex="-1" class="min-w-0 scroll-mt-24 space-y-10 lg:sticky lg:top-24">
         {/* No box of its own: the buttons line up with the card's text column (its
             lg padding), and a rule sets them off from the links under them. */}
         <EssentialsActions spot={spot} locale={locale} desktopOnly class="border-b border-line px-8 pb-6" />
@@ -149,6 +153,7 @@ const body = "max-w-measure font-body text-body-lg text-ink-muted";
             {categoriesWithContent.map((key) => <li><a href={categoryPath(key, locale)} aria-current={key === category ? "page" : undefined} class:list={["link-draw", key === category ? "font-semibold text-ink" : "text-ink-muted hover:text-ink"]}>{t(locale, `dateSpot.category.${key}`)}</a></li>)}
           </ul>
         </nav>
+      </div>
       </div>
 
       <aside class="min-w-0 space-y-10 lg:col-start-2 lg:row-start-3">

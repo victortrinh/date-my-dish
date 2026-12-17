@@ -199,9 +199,25 @@ for (const [width, height] of [[1280, 800], [1024, 600]]) {
     if (!block) throw new Error("missing the sticky block");
     expect(block.y).toBeGreaterThanOrEqual(92);
     expect(block.y + block.height).toBeLessThanOrEqual(height);
+    // Step down to the end of the page: the block never reaches into the aside.
+    const asideBox = async () => (await page.locator("article aside").boundingBox())?.y ?? Number.NaN;
+    const maxScroll = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+    for (let y = box.y; y <= maxScroll; y += 80) {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+      const now = await page.locator("#spot-actions").boundingBox();
+      if (!now) throw new Error("missing the sticky block");
+      expect(now.y + now.height, `scrolled to ${y}`).toBeLessThanOrEqual((await asideBox()) + 1);
+    }
     const subscribe = page.locator("article aside").getByRole("button", { name: enLabels.newsletter.subscribe });
     await subscribe.scrollIntoViewIfNeeded();
     await expect(subscribe).toBeInViewport();
+    // Nothing covers it: the topmost element at its centre is the button itself.
+    const hit = await subscribe.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return top === el || el.contains(top);
+    });
+    expect(hit).toBe(true);
   });
 }
 
