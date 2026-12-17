@@ -34,9 +34,9 @@ export function buildDateSpotJsonLd(input) {
       "@type": spotType === "activity" ? "TouristAttraction" : "Place",
       // A node id, not url: the page is not the place's website.
       "@id": placeId,
-      name,
+      name: name.normalize("NFC"),
       address: { "@type": "PostalAddress", ...postalAddress },
-      containedInPlace: { "@type": "Place", name: neighbourhood },
+      containedInPlace: { "@type": "Place", name: neighbourhood.normalize("NFC") },
       ...(mapUrl ? { hasMap: mapUrl } : {}),
       ...(isFreeCost(costEn) ? { isAccessibleForFree: true } : {}),
     },

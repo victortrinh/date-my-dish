@@ -27,15 +27,18 @@ export function officialLocality(locality) {
 export function parsePostalAddress(address) {
   // Canada Post's French form puts a comma after the civic number
   // ("1234, rue Saint-Denis, ..."): join it back onto the street.
-  const text = (address ?? "").trim().replace(/^(\d+[A-Z]?),\s*/i, "$1 ");
+  const text = (address ?? "").normalize("NFC").trim().replace(/^(\d+[A-Z]?),\s*/i, "$1 ");
   const match = ADDRESS.exec(text);
   if (!match?.groups) return null;
   const street = match.groups.street.trim();
   const locality = officialLocality(match.groups.locality);
   // The street's last part must hold a digit: "55 rue de la Commune O,
   // Vieux-Montréal" puts a neighbourhood where the street should end.
-  const last = street.split(",").pop() ?? "";
-  if (!/\d/.test(last) || !locality) return null;
+  const parts = street.split(",").map((part) => part.trim());
+  const last = parts.at(-1) ?? "";
+  // Some part must start with a civic number ("1234 rue ...", "200-1234 rue ..."):
+  // "Suite 2" alone is a unit, not a street.
+  if (!/\d/.test(last) || !parts.some((part) => /^\d+[A-Z]?(?:-\d+)?\s+\S/i.test(part)) || !locality) return null;
   const compact = match.groups.postal.toUpperCase().replace(/[\s-]/g, "");
   return {
     streetAddress: street,

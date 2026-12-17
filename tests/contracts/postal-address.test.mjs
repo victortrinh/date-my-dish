@@ -59,6 +59,7 @@ test("an address the parser is unsure of returns null", () => {
     "1234 rue Saint-Denis, Montréal, QC", // no postal code
     "1234 rue Saint-Denis, Montréal, ON M5V 2T6", // not Quebec
     "1234 rue Saint-Denis, Montréal, QC D1A 1A1", // not a Canadian postal code
+    "Suite 2, Montréal, QC H2X 2H8", // a unit, no civic number
     "1234 rue Saint-Denis, Montréal, QC M5V 2T6", // Ontario postal code
     "1234 rue Saint-Denis, Montréal, QC H2X 2H8, France",
     "1234 rue Saint-Denis Montréal QC H2X 2H8", // no comma before the locality
@@ -167,4 +168,10 @@ test("the French page's place @id is the English page URL plus #place", () => {
 test("a decomposed Montréal is written the official way", () => {
   assert.equal(officialLocality("Montre\u0301al"), "Montréal");
   assert.equal(parsePostalAddress("1234 rue Saint-Denis, Montre\u0301al, QC H2X 2H8")?.addressLocality, "Montréal");
+});
+
+test("a decomposed street is written in composed form", () => {
+  const parsed = parsePostalAddress("1234 rue Saint-De\u0301nis, Montréal, QC H2X 2H8");
+  assert.equal(parsed?.streetAddress, "1234 rue Saint-Dénis");
+  assert.equal(parsed?.streetAddress, parsed?.streetAddress.normalize("NFC"));
 });
