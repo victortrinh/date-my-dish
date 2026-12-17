@@ -835,5 +835,14 @@
         "C'est un spot de date?"
       ]
     }
-  }
+  },
+  "answers": [
+    {
+      "date": "2026-12-17",
+      "topic": "edit",
+      "question": "Did you go back, or is this a correction?",
+      "answer": "Correction. Make the date spot lines timeless: drop the line about the stadium project. Do it for me.",
+      "value": "correction"
+    }
+  ]
 }
