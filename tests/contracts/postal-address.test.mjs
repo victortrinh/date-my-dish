@@ -1,7 +1,11 @@
-// The Date Spot TouristAttraction address: parsed only when it is clean.
+// Date Spot structured data: the address is parsed only when it is clean, the
+// place is free only when the English cost says so with no condition.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isFreeCost, parsePostalAddress } from "../../src/content-contracts/postal-address.mjs";
+import { buildDateSpotJsonLd } from "../../src/content-contracts/date-spot-jsonld.mjs";
+
+const PLATEAU = { streetAddress: "1234 rue Saint-Denis", addressLocality: "Montréal", addressRegion: "QC", postalCode: "H2X 2H8", addressCountry: "CA" };
 
 test("a full Montréal address splits into PostalAddress parts", () => {
   assert.deepEqual(parsePostalAddress("5524 rue Saint-Patrick, suite 200, Montreal, QC H4E 1A8"), {
@@ -14,14 +18,114 @@ test("a full Montréal address splits into PostalAddress parts", () => {
   assert.equal(parsePostalAddress("3780 Rue Wellington, Verdun, QC H4G1V2")?.postalCode, "H4G 1V2");
 });
 
-test("an address that does not parse returns null", () => {
-  assert.equal(parsePostalAddress("[TEST ONLY] address"), null);
-  assert.equal(parsePostalAddress("Old Port, Montreal"), null);
-  assert.equal(parsePostalAddress(undefined), null);
+test("the common Quebec ways of writing the region and postal code parse to the same parts", () => {
+  for (const address of [
+    "1234 rue Saint-Denis, Montréal, QC H2X 2H8",
+    "1234 rue Saint-Denis, Montréal (Québec) H2X 2H8",
+    "1234 rue Saint-Denis, Montréal QC H2X 2H8",
+    "1234 rue Saint-Denis, Montréal, Québec, H2X 2H8",
+    "1234 rue Saint-Denis, Montréal, QC H2X 2H8, Canada",
+    "1234 rue Saint-Denis, Montréal (Québec) H2X 2H8, Canada",
+    "1234 rue Saint-Denis, Montréal, QC H2X-2H8",
+    "1234 rue Saint-Denis, Montréal, qc h2x2h8",
+  ]) {
+    assert.deepEqual(parsePostalAddress(address), PLATEAU, address);
+  }
 });
 
-test("only a cost that starts with Free is free", () => {
-  assert.equal(isFreeCost("Free, skate rental $12"), true);
-  assert.equal(isFreeCost("$25 per person, free on Sundays"), false);
-  assert.equal(isFreeCost(undefined), false);
+test("a venue-name prefix is kept as part of streetAddress", () => {
+  // Documented behaviour: everything before the locality is the street.
+  assert.deepEqual(parsePostalAddress("Marché Jean-Talon, 7070 avenue Henri-Julien, Montréal, QC H2S 3S3"), {
+    streetAddress: "Marché Jean-Talon, 7070 avenue Henri-Julien",
+    addressLocality: "Montréal",
+    addressRegion: "QC",
+    postalCode: "H2S 3S3",
+    addressCountry: "CA",
+  });
+});
+
+test("an address the parser is unsure of returns null", () => {
+  for (const address of [
+    "[TEST ONLY] address",
+    "Old Port, Montreal",
+    "Old Port, Montréal, QC H2Y 2E2", // no street number
+    "1234 rue Saint-Denis, Montréal, QC", // no postal code
+    "1234 rue Saint-Denis, Montréal, ON M5V 2T6", // not Quebec
+    "1234 rue Saint-Denis, Montréal, QC H2X 2H8, France",
+    "1234 rue Saint-Denis Montréal QC H2X 2H8", // no comma before the locality
+    "",
+    undefined,
+  ]) {
+    assert.equal(parsePostalAddress(address), null, String(address));
+  }
+});
+
+test("only an unconditional Free is free", () => {
+  for (const cost of ["Free", "free", "Free.", "Free!", " Free ", "Free entry", "Free admission", "Free to browse", "Free to visit", "Free to visit."]) {
+    assert.equal(isFreeCost(cost), true, cost);
+  }
+  for (const cost of [
+    "Free under 26",
+    "Free for members",
+    "Free on Wednesdays",
+    "Free with a museum ticket",
+    "Free until 6 pm",
+    "Free-ish",
+    "Free (donations welcome)",
+    "Free, skate rental $12",
+    "Free entry, $20 for the show",
+    "$25 per person, free on Sundays",
+    "Gratuit",
+    "",
+    undefined,
+  ]) {
+    assert.equal(isFreeCost(cost), false, String(cost));
+  }
+});
+
+const SPOT = {
+  siteUrl: "https://datemydish.com",
+  canonical: "https://datemydish.com/en/date-spots/jean-talon-market/",
+  title: "Jean-Talon Market",
+  description: "A walk through Jean-Talon Market.",
+  name: "Jean-Talon Market",
+  city: "Montreal",
+  neighbourhood: "Little Italy",
+  imageUrl: "https://datemydish.com/images/jean-talon.webp",
+  imageAlt: "Stalls at Jean-Talon Market",
+  mapUrl: "https://maps.google.com/?q=Jean-Talon+Market",
+  addressEn: "7070 avenue Henri-Julien, Montreal, QC H2S 3S3",
+  published: "2026-11-01",
+  lastChecked: "2026-12-01",
+};
+
+test("an activity with a real address is a TouristAttraction with its full PostalAddress", () => {
+  const jsonLd = buildDateSpotJsonLd({ ...SPOT, spotType: "activity", costEn: "Free" });
+  assert.equal(jsonLd["@type"], "Article");
+  assert.deepEqual(jsonLd.about, {
+    "@type": "TouristAttraction",
+    "@id": "https://datemydish.com/en/date-spots/jean-talon-market/#place",
+    name: "Jean-Talon Market",
+    address: { "@type": "PostalAddress", streetAddress: "7070 avenue Henri-Julien", addressLocality: "Montreal", addressRegion: "QC", postalCode: "H2S 3S3", addressCountry: "CA" },
+    containedInPlace: { "@type": "Place", name: "Little Italy" },
+    hasMap: "https://maps.google.com/?q=Jean-Talon+Market",
+    isAccessibleForFree: true,
+  });
+  assert.equal("url" in jsonLd.about, false);
+  assert.equal("isAccessibleForFree" in buildDateSpotJsonLd({ ...SPOT, spotType: "activity", costEn: "Free on Wednesdays" }).about, false);
+  assert.equal("isAccessibleForFree" in buildDateSpotJsonLd({ ...SPOT, spotType: "activity", costEn: "$30 to $55" }).about, false);
+});
+
+test("EN and FR pages describe the same place, and a Chef-led Experience is a Place", () => {
+  const fr = buildDateSpotJsonLd({ ...SPOT, spotType: "activity", canonical: "https://datemydish.com/fr/lieux/marche-jean-talon/" });
+  const en = buildDateSpotJsonLd({ ...SPOT, spotType: "activity" });
+  assert.deepEqual(fr.about.address, en.about.address);
+  const chefLed = buildDateSpotJsonLd({ ...SPOT, spotType: "chef-led-experience", host: { name: "Chef Test", role: "chef" } });
+  assert.equal(chefLed.about["@type"], "Place");
+  assert.deepEqual(chefLed.contributor, { "@type": "Person", name: "Chef Test", jobTitle: "chef" });
+});
+
+test("an address that does not parse falls back to the city alone", () => {
+  const jsonLd = buildDateSpotJsonLd({ ...SPOT, spotType: "activity", addressEn: "Old Port, Montreal" });
+  assert.deepEqual(jsonLd.about.address, { "@type": "PostalAddress", addressLocality: "Montreal", addressRegion: "QC", addressCountry: "CA" });
 });

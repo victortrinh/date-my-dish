@@ -1,9 +1,16 @@
-// Splits an essentials address ("4094 rue Saint-Denis, Montreal, QC H2W 2M5")
-// into schema.org PostalAddress parts for structured data. Returns null when
-// the address does not end in "{locality}, QC {postal code}", so a caller
-// keeps its city-only address rather than emit a guessed street.
+// Structured-data helpers for Date Spots: the essentials address split into
+// schema.org PostalAddress parts, and whether the English cost is plainly free.
+//
+// parsePostalAddress accepts "{street}, {locality}{, | space}{QC | Québec |
+// (Québec)}{, }{postal code}" with an optional ", Canada" (or ", CA") suffix,
+// and a postal code written "H2X 2H8", "H2X2H8" or "H2X-2H8". Everything before
+// the last comma ahead of the locality becomes streetAddress, so a venue-name
+// prefix ("Marché Jean-Talon, 7070 avenue Henri-Julien, ...") is kept as part
+// of the street. It returns null whenever it is unsure (no street number, a
+// digit in the locality, no QC postal code), so a caller keeps its city-only
+// address rather than emit a guessed street.
 
-const ADDRESS = /^(?<street>.+?),\s*(?<locality>[^,]+?),\s*(?:QC|Québec|Quebec)\s+(?<postal>[A-Z]\d[A-Z]\s?\d[A-Z]\d)\s*(?:,\s*(?:Canada|CA))?$/i;
+const ADDRESS = /^(?<street>.+?),\s*(?<locality>[^,()\d]+?)\s*,?\s*(?:\(\s*)?(?:QC|Qu[ée]bec)(?:\s*\))?\s*,?\s*(?<postal>[A-Z]\d[A-Z][\s-]?\d[A-Z]\d)\s*(?:,\s*(?:Canada|CA))?\.?$/iu;
 
 /**
  * @param {string | undefined} address
@@ -12,19 +19,25 @@ const ADDRESS = /^(?<street>.+?),\s*(?<locality>[^,]+?),\s*(?:QC|Québec|Quebec)
 export function parsePostalAddress(address) {
   const match = ADDRESS.exec((address ?? "").trim());
   if (!match?.groups) return null;
-  const { street, locality, postal } = match.groups;
-  if (!/\d/.test(street) || /\d/.test(locality)) return null;
-  const compact = postal.toUpperCase().replace(/\s+/g, "");
+  const street = match.groups.street.trim();
+  const locality = match.groups.locality.trim();
+  if (!/\d/.test(street) || !locality) return null;
+  const compact = match.groups.postal.toUpperCase().replace(/[\s-]/g, "");
   return {
-    streetAddress: street.trim(),
-    addressLocality: locality.trim(),
+    streetAddress: street,
+    addressLocality: locality,
     addressRegion: "QC",
     postalCode: `${compact.slice(0, 3)} ${compact.slice(3)}`,
     addressCountry: "CA",
   };
 }
 
-/** True when the English cost line starts with "Free". @param {string | undefined} cost */
+// Only an unconditional free cost counts: "Free" alone or one of these
+// phrasings, with optional closing punctuation. Anything that adds a condition
+// ("Free under 26", "Free on Wednesdays", "Free (donations welcome)") is not.
+const FREE = /^free(?:\s+(?:entry|admission|to browse|to visit))?\s*[.!]?$/i;
+
+/** True only when the English cost says the place is free with no condition. @param {string | undefined} cost */
 export function isFreeCost(cost) {
-  return /^free\b/i.test((cost ?? "").trim());
+  return FREE.test((cost ?? "").trim());
 }

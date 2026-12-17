@@ -1,19 +1,20 @@
 # Date My Dish
 
-> Date My Dish is a bilingual (English and Quebec French) date-night guide to Montréal. Every post is about a place Victor visited himself and is written by him. No AI-generated photos.
+> Date My Dish is a bilingual (English and Quebec French) date-night guide to Montréal, written by Victor. Every Review and Date Spot is a place Victor visited. Chef pages and Chef Recipe Cards are in the chefs' own words.
 
 ## What is on the site
 
 - Reviews: restaurants and bars, judged on how they work for a date: food, atmosphere, service, real cost and booking.
 - Date Spots: activities and chef-led experiences, with when they work, the cost and how to do them well.
 - Chef pages: the chefs behind the places, in their own words.
-- Chef Recipe Cards: recipes supplied by those chefs.
+- Chef Recipe Cards: recipes supplied by those chefs, linked from their chef pages.
 
 ## Main sections (English)
 
 - [Home](https://datemydish.com/en/)
 - [Reviews](https://datemydish.com/en/reviews/)
 - [Date Spots](https://datemydish.com/en/date-spots/)
+- [Chefs](https://datemydish.com/en/chefs/)
 - [About](https://datemydish.com/en/about/)
 
 ## Sections principales (français)
@@ -21,7 +22,13 @@
 - [Accueil](https://datemydish.com/fr/)
 - [Critiques](https://datemydish.com/fr/critiques/)
 - [Lieux](https://datemydish.com/fr/lieux/)
+- [Chefs](https://datemydish.com/fr/chefs/)
 - [À propos](https://datemydish.com/fr/a-propos/)
+
+## Chefs and Chef Recipe Cards
+
+- Chef pages: https://datemydish.com/en/chefs/{slug}/ (French: https://datemydish.com/fr/chefs/{slug}/), all listed on the Chefs page above.
+- Chef Recipe Cards: https://datemydish.com/en/recipe-cards/{slug}/ (French: https://datemydish.com/fr/fiches-recettes/{slug}/). There is no recipe card index; each card is linked from its chef's page and listed in the sitemap.
 
 ## Sitemap
 

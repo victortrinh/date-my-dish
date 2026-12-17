@@ -2,61 +2,33 @@
 import type { Locale } from "@i18n/utils";
 import { getDateSpotLocalizedPath } from "@i18n/utils";
 import { SITE_URL } from "@utils/constants";
-import { isFreeCost, parsePostalAddress } from "@content-contracts/postal-address.mjs";
+import { buildDateSpotJsonLd } from "@content-contracts/date-spot-jsonld.mjs";
 
 interface Props {
   title: string;
   description: string;
   slug: string;
   locale: Locale;
+  spotType: "activity" | "chef-led-experience";
   name: string;
   city: string;
   neighbourhood: string;
   image: string;
   imageAlt: string;
   mapUrl?: string;
-  /** The essentials address of this locale's copy. */
-  address?: string;
-  /** The English essentials cost: "Free..." marks the attraction free. */
+  /** The English essentials address, for both locales, so EN and FR describe the same place. */
+  addressEn?: string;
+  /** The English essentials cost: only an unconditional "Free" marks the place free. */
   costEn?: string;
   published: string;
   lastChecked: string;
   host?: { name: string; role: "chef" | "bartender" };
 }
 
-const { title, description, slug, locale, name, city, neighbourhood, image, imageAlt, mapUrl, address, costEn, published, lastChecked, host } = Astro.props;
+const { title, description, slug, locale, spotType, name, city, neighbourhood, image, imageAlt, mapUrl, addressEn, costEn, published, lastChecked, host } = Astro.props;
 const canonical = `${SITE_URL}${getDateSpotLocalizedPath(locale, slug)}`;
 const imageUrl = image.startsWith("http") ? image : `${SITE_URL}${image}`;
-// The full address only when it parses cleanly; otherwise the city alone.
-const postalAddress = parsePostalAddress(address) ?? { addressLocality: city, addressRegion: "QC", addressCountry: "CA" };
-
-// This deliberately describes only facts visible on the planning page. In
-// particular, Activity and Chef-led Experience Date Spots never emit Review or
-// Rating markup. Opening hours are free text on the page, so no
-// openingHours is emitted until a structured hours field exists.
-const articleJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  headline: title,
-  description,
-  image: { "@type": "ImageObject", url: imageUrl, caption: imageAlt },
-  datePublished: published,
-  dateModified: lastChecked,
-  author: { "@type": "Person", name: "Victor" },
-  publisher: { "@type": "Organization", name: "Date My Dish", url: SITE_URL },
-  mainEntityOfPage: canonical,
-  about: {
-    // TouristAttraction is a Place subtype.
-    "@type": "TouristAttraction",
-    name,
-    url: canonical,
-    address: { "@type": "PostalAddress", ...postalAddress },
-    containedInPlace: { "@type": "Place", name: neighbourhood },
-    ...(mapUrl ? { hasMap: mapUrl } : {}),
-    ...(isFreeCost(costEn) ? { isAccessibleForFree: true } : {}),
-  },
-  ...(host ? { contributor: { "@type": "Person", name: host.name, jobTitle: host.role } } : {}),
-};
+const articleJsonLd = buildDateSpotJsonLd({ siteUrl: SITE_URL, canonical, spotType, title, description, name, city, neighbourhood, imageUrl, imageAlt, mapUrl, addressEn, costEn, published, lastChecked, host });
 ---
 
 <script type="application/ld+json" is:inline set:html={JSON.stringify(articleJsonLd)} />
