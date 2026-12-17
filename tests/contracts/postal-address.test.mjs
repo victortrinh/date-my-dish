@@ -53,6 +53,7 @@ test("an address the parser is unsure of returns null", () => {
     "1234 rue Saint-Denis, Montréal, ON M5V 2T6", // not Quebec
     "1234 rue Saint-Denis, Montréal, QC H2X 2H8, France",
     "1234 rue Saint-Denis Montréal QC H2X 2H8", // no comma before the locality
+    "1234 rue Saint-Denis, Montréal (QC H2X 2H8", // unbalanced parenthesis
     "",
     undefined,
   ]) {
@@ -86,6 +87,7 @@ test("only an unconditional Free is free", () => {
 const SPOT = {
   siteUrl: "https://datemydish.com",
   canonical: "https://datemydish.com/en/date-spots/jean-talon-market/",
+  placeId: "https://datemydish.com/en/date-spots/jean-talon-market/#place",
   title: "Jean-Talon Market",
   description: "A walk through Jean-Talon Market.",
   name: "Jean-Talon Market",
@@ -119,7 +121,7 @@ test("an activity with a real address is a TouristAttraction with its full Posta
 test("EN and FR pages describe the same place, and a Chef-led Experience is a Place", () => {
   const fr = buildDateSpotJsonLd({ ...SPOT, spotType: "activity", canonical: "https://datemydish.com/fr/lieux/marche-jean-talon/" });
   const en = buildDateSpotJsonLd({ ...SPOT, spotType: "activity" });
-  assert.deepEqual(fr.about.address, en.about.address);
+  assert.deepEqual(fr.about, en.about);
   const chefLed = buildDateSpotJsonLd({ ...SPOT, spotType: "chef-led-experience", host: { name: "Chef Test", role: "chef" } });
   assert.equal(chefLed.about["@type"], "Place");
   assert.deepEqual(chefLed.contributor, { "@type": "Person", name: "Chef Test", jobTitle: "chef" });

@@ -8,6 +8,8 @@ interface Props {
   title: string;
   description: string;
   slug: string;
+  /** The English slug, for the place's @id. */
+  slugEn: string;
   locale: Locale;
   spotType: "activity" | "chef-led-experience";
   name: string;
@@ -25,10 +27,12 @@ interface Props {
   host?: { name: string; role: "chef" | "bartender" };
 }
 
-const { title, description, slug, locale, spotType, name, city, neighbourhood, image, imageAlt, mapUrl, addressEn, costEn, published, lastChecked, host } = Astro.props;
+const { title, description, slug, slugEn, locale, spotType, name, city, neighbourhood, image, imageAlt, mapUrl, addressEn, costEn, published, lastChecked, host } = Astro.props;
 const canonical = `${SITE_URL}${getDateSpotLocalizedPath(locale, slug)}`;
+// One id for the place on both locales: the English page URL plus #place.
+const placeId = `${SITE_URL}${getDateSpotLocalizedPath("en", slugEn)}#place`;
 const imageUrl = image.startsWith("http") ? image : `${SITE_URL}${image}`;
-const articleJsonLd = buildDateSpotJsonLd({ siteUrl: SITE_URL, canonical, spotType, title, description, name, city, neighbourhood, imageUrl, imageAlt, mapUrl, addressEn, costEn, published, lastChecked, host });
+const articleJsonLd = buildDateSpotJsonLd({ siteUrl: SITE_URL, canonical, placeId, spotType, title, description, name, city, neighbourhood, imageUrl, imageAlt, mapUrl, addressEn, costEn, published, lastChecked, host });
 ---
 
 <script type="application/ld+json" is:inline set:html={JSON.stringify(articleJsonLd)} />

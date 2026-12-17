@@ -10,7 +10,7 @@
 // digit in the locality, no QC postal code), so a caller keeps its city-only
 // address rather than emit a guessed street.
 
-const ADDRESS = /^(?<street>.+?),\s*(?<locality>[^,()\d]+?)\s*,?\s*(?:\(\s*)?(?:QC|Qu[ée]bec)(?:\s*\))?\s*,?\s*(?<postal>[A-Z]\d[A-Z][\s-]?\d[A-Z]\d)\s*(?:,\s*(?:Canada|CA))?\.?$/iu;
+const ADDRESS = /^(?<street>.+?),\s*(?<locality>[^,()\d]+?)\s*,?\s*(?:\(\s*(?:QC|Qu[ée]bec)\s*\)|QC|Qu[ée]bec)\s*,?\s*(?<postal>[A-Z]\d[A-Z][\s-]?\d[A-Z]\d)\s*(?:,\s*(?:Canada|CA))?\.?$/iu;
 
 /**
  * @param {string | undefined} address

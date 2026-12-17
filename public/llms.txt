@@ -1,6 +1,6 @@
 # Date My Dish
 
-> Date My Dish is a bilingual (English and Quebec French) date-night guide to Montréal, written by Victor. Every Review and Date Spot is a place Victor visited. Chef pages and Chef Recipe Cards are in the chefs' own words.
+> Date My Dish is a bilingual (English and Quebec French) date-night guide to Montréal by Victor. Every Review and Date Spot is a place Victor visited. Chef pages and Chef Recipe Cards are in the chefs' own words.
 
 ## What is on the site
 
