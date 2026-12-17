@@ -46,7 +46,7 @@ The switch brings back everything saved: the Author Source, the photos already p
 - `answered` (topic and value) and `facts`: already given. Never ask for them again.
 - `gaps`: what is still missing, as in step 3.
 - `photos`: how many the author gave, whether the hero is chosen, and the files already in the post. The author's originals are not needed again once `placed` lists them.
-- `next`: the step to continue from: `story` (step 2), `gaps` (3), `facts` (4), `photos` (5), `authors-words` (6), `draft` (7 and 8), `french` (9), `checks` (10 to 12).
+- `next`: the step to continue from: `story` (step 2), `gaps` (3), `facts` (4), `photos` (5), `authors-words` (6), `draft` (7, 8 and 8b), `french` (9), `checks` (10 to 12).
 
 Tell the author in one or two plain sentences where the post stands ("We have your story, the Verdict and the photos; I still need the address and a few Good-for answers"), then continue from `next`. A live post is not a draft: a change to it is an edit (Edit a live post).
 
@@ -98,7 +98,7 @@ node scripts/post.mjs source add {slug} .author-session/{slug}-edit.json
 
 Save every new claim before it goes on the page, as in a new post: a new price, dish or opinion is an answer in the author's words (the questions you ask never count); a new public fact is looked up and confirmed (step 4). A changed Verdict, Good-for or When it works state is always asked, never guessed, and saved with its topic (`verdict`, `signal:{occasion}`, `when:{situation}`). Author's Words change only with the Allowed Edits, or when the author says them again (save the new text in `authorsWords`).
 
-Then make the change, and only that change. Write the fields that change, English and French together, to `.author-session/{slug}-change.json`:
+Then make the change, and only that change (and, below, the fixes the consistency read finds). Write the fields that change, English and French together, to `.author-session/{slug}-change.json`:
 
 ```json
 {
@@ -118,7 +118,7 @@ node scripts/post.mjs edit {slug} apply .author-session/{slug}-change.json
 - `update`: required, in both languages, when the Verdict changes or a Good-for or When it works row changes or is removed (a row added for an occasion that had none needs none). Never for a Chef page or Recipe Card. It is dated today and says what changed, in practical copy.
 - The Checked date, earlier Google lines, earlier update lines and the page's address are never given: `apply` refuses them.
 
-It prints what changed and the Checked date before and after. Run the consistency read (step 8b) on the whole post, not only the changed fields: an edit is where a page starts to disagree with itself. Then check, preview and publish as for a new post (steps 10 to 12; an edit makes no new Carousel unless the author asks for one): "publish" sends the edit for review, and the post on the site stays as it is until the site owner accepts it. The checks refuse a Checked date that moved on a correction, a changed publish date or address, a changed Verdict or signal without an update line, a Google line edited or dropped, an Author Source entry changed, and anything new on the page (a price, a dish, a sentence of My note) that is not in what the author said. On a post from before Author Sessions only what the edit adds is checked. Tell the author what changed, in plain words, and that it is waiting for review.
+It prints what changed and the Checked date before and after. Run the consistency read (step 8b) on the whole post in both languages, not only the changed fields: an edit is where a page starts to disagree with itself. It also checks that an update line matches the body (an update that says the price changed means every place that gave the old price gives the new one) and that posts linking to this one (Make a night of it picks, Pair it with, chef links) do not now contradict it. Put every fix in the change file and apply again; never edit the record by hand. Then check, preview and publish as for a new post (steps 10 to 12; an edit makes no new Carousel unless the author asks for one): "publish" sends the edit for review, and the post on the site stays as it is until the site owner accepts it. The checks refuse a Checked date that moved on a correction, a changed publish date or address, a changed Verdict or signal without an update line, a Google line edited or dropped, an Author Source entry changed, and anything new on the page (a price, a dish, a sentence of My note) that is not in what the author said. On a post from before Author Sessions only what the edit adds is checked. Tell the author what changed, in plain words, and that it is waiting for review.
 
 ## 1. Set up, quietly
 
@@ -286,11 +286,11 @@ Before the author sees anything, have a second Claude read the draft against wha
 
 ## 8b. The consistency read
 
-Once the second read passes, run the consistency read (`.claude/skills/consistency-read/SKILL.md`): an independent subagent checks that nothing on the page disagrees with anything else on it (one value per fact, one recommendation, advice that holds together, the verdict matching the rows, time and season logic, links agreeing with what they link to). Fix every finding or ask the author, and run it again until it finds nothing. Run it once more after the French, for meaning drift between the two languages.
+Once the second read passes, run the consistency read (`.claude/skills/consistency-read/SKILL.md`): an independent subagent checks that nothing on the page disagrees with anything else on it or with the pages it links to (one value per fact, one recommendation, advice that holds together, the verdict matching the rows, time and season logic, outside facts flagged for the author, links agreeing with what they link to). Fix every finding by removing or aligning practical copy, or ask the author; never add a claim and never remove an Author's Words sentence. Run it at most three times, each time as a fresh subagent. Whatever is still found after the third run goes to the author as a question. After step 9, run it once more on both locales, under the same limit.
 
 ## 9. The French
 
-Once the English has passed the second read, translate it into Quebec French, section by section, in this session. The French says exactly what the English says: no sentence added, dropped or softened, the same numbers, names and links.
+Once the English has passed the second read and the consistency read, translate it into Quebec French, section by section, in this session. The French says exactly what the English says: no sentence added, dropped or softened, the same numbers, names and links.
 
 ```
 node scripts/post.mjs french {slug} sheet
@@ -339,7 +339,7 @@ node scripts/post.mjs preview {slug}
 
 prints the English (`en`) and French (`fr`) addresses on the local site and writes a page that shows both side by side at phone width (`sideBySide`, a `file:` address). Set the phone size (`resize_window` with the `mobile` preset), open the English address and take a screenshot to check it yourself, then the French one. Then open the side-by-side page (`resize_window` back to `desktop` so both phones fit) and tell the author it is ready to look at in the browser panel: the English on the left, the French on the right. Show a single page at desktop size only when asked.
 
-When the author asks for changes in plain words, make them under the same rules (a new opinion is a new answer, saved first), change the French to match (step 9), run the checks again and refresh the preview.
+When the author asks for changes in plain words, make them under the same rules (a new opinion is a new answer, saved first), change the French to match (step 9), run the consistency read again on both locales when the change touches a value, a recommendation or a signal, run the checks again and refresh the preview.
 
 ## 12. Publish
 
@@ -378,6 +378,8 @@ prints the `slides` (cover, photo slides, closing), the post's `photos` by key, 
 - English first: two to four short sentences that say why someone would go, from what the author said (the Author Source) and what the page says. No opinion, dish, price, name or occasion the author did not give, nothing softened or made stronger, no em-dash. Then `Full review: link in bio, or {urls.en}`.
 - Then the same caption in Quebec French (step 9's rules), then `Critique complète : lien dans la bio, ou {urls.fr}`.
 - Last, the `hashtags` exactly as given, on one line.
+
+Run the One fact and One recommendation checks (`.claude/skills/consistency-read/SKILL.md`) on the caption before saving it: every value matches the page, and it recommends what the page recommends.
 
 ```
 node scripts/post.mjs carousel {slug} make .author-session/{slug}-caption.txt
