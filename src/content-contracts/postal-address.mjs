@@ -18,12 +18,20 @@ const ADDRESS = /^(?<street>.+?),\s*(?<locality>[^,()\d]+?)\s*,?\s*(?:\(\s*(?:QC
  * @param {string | undefined} address
  * @returns {{ streetAddress: string, addressLocality: string, addressRegion: "QC", postalCode: string, addressCountry: "CA" } | null}
  */
+/** The official spelling of a locality: "Montreal" is written "Montréal". @param {string} locality */
+export function officialLocality(locality) {
+  const raw = locality.trim();
+  return /^montr[eé]al$/i.test(raw) ? "Montréal" : raw;
+}
+
 export function parsePostalAddress(address) {
-  const match = ADDRESS.exec((address ?? "").trim());
+  // Canada Post's French form puts a comma after the civic number
+  // ("1234, rue Saint-Denis, ..."): join it back onto the street.
+  const text = (address ?? "").trim().replace(/^(\d+[A-Z]?),\s*/i, "$1 ");
+  const match = ADDRESS.exec(text);
   if (!match?.groups) return null;
   const street = match.groups.street.trim();
-  const raw = match.groups.locality.trim();
-  const locality = /^montr[eé]al$/i.test(raw) ? "Montréal" : raw;
+  const locality = officialLocality(match.groups.locality);
   // The street's last part must hold a digit: "55 rue de la Commune O,
   // Vieux-Montréal" puts a neighbourhood where the street should end.
   const last = street.split(",").pop() ?? "";

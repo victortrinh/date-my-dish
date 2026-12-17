@@ -2,7 +2,7 @@
 // It describes only facts visible on the planning page: never Review or Rating
 // markup, and no openingHours while hours are free text.
 import { dateSpotDetailPath } from "./date-spot-paths.mjs";
-import { isFreeCost, parsePostalAddress } from "./postal-address.mjs";
+import { isFreeCost, parsePostalAddress, officialLocality } from "./postal-address.mjs";
 
 /**
  * @param {{
@@ -16,7 +16,7 @@ import { isFreeCost, parsePostalAddress } from "./postal-address.mjs";
 export function buildDateSpotJsonLd(input) {
   const { siteUrl, canonical, placeId, spotType, title, description, name, city, neighbourhood, imageUrl, imageAlt, mapUrl, addressEn, costEn, published, lastChecked, host } = input;
   // The full address only when the English address parses cleanly; otherwise the city alone.
-  const postalAddress = parsePostalAddress(addressEn) ?? { addressLocality: city, addressRegion: "QC", addressCountry: "CA" };
+  const postalAddress = parsePostalAddress(addressEn) ?? { addressLocality: officialLocality(city), addressRegion: "QC", addressCountry: "CA" };
   return {
     "@context": "https://schema.org",
     "@type": "Article",

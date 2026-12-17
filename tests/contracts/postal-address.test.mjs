@@ -31,6 +31,7 @@ test("the common Quebec ways of writing the region and postal code parse to the 
     "1234 rue Saint-Denis, Montréal, QC H2X-2H8",
     "1234 rue Saint-Denis, Montréal, qc h2x2h8",
     "1234 rue Saint-Denis, Montréal, Québec, Canada H2X 2H8",
+    "1234, rue Saint-Denis, Montréal (Québec) H2X 2H8", // Canada Post French form
     "1234 rue Saint-Denis, Montréal, QC, Canada, H2X 2H8",
   ]) {
     assert.deepEqual(parsePostalAddress(address), PLATEAU, address);
@@ -137,7 +138,7 @@ test("EN and FR pages describe the same place, and a Chef-led Experience is a Pl
 
 test("an address that does not parse falls back to the city alone", () => {
   const jsonLd = buildDateSpotJsonLd({ ...SPOT, spotType: "activity", addressEn: "Old Port, Montreal" });
-  assert.deepEqual(jsonLd.about.address, { "@type": "PostalAddress", addressLocality: "Montreal", addressRegion: "QC", addressCountry: "CA" });
+  assert.deepEqual(jsonLd.about.address, { "@type": "PostalAddress", addressLocality: "Montréal", addressRegion: "QC", addressCountry: "CA" });
 });
 
 test("the French page's place @id is the English page URL plus #place", () => {
