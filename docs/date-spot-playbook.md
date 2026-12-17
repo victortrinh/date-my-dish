@@ -38,7 +38,7 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 
 **Meta description.** 120 to 160 characters, written from the page: what, when to go, how to get there, the season, the price ("Free, {hours}"). The French carries the same facts.
 
-**Opening.** One or two sentences: what it is, where, for whom, when it works, built from the author's own lines. Answers "is it worth it" in the first sentence. No key word ("free", "sunset") twice.
+**Opening** (optional; when written). One or two sentences: what it is, where, for whom, when it works, built from the author's own lines. Answers "is it worth it" in the first sentence. No key word ("free", "sunset") twice.
 
 **Verdict.** The author's (`favourite`, `conditional`, `pass`). The reason is the author's line or one they confirm; the qualifier is short and reads naturally in the box ("best at sunset").
 
@@ -56,7 +56,7 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 - Are there washrooms or food?
 - Can you get there with a stroller or wheelchair?
 
-**Essentials box.** A few words per line; the detail goes in the tips. `essentials.duration` (shown as Allow; say what it measures: "{range} walk up from {start}; stay until {moment}"), `essentials.cost` (required: "Free"), `essentials.hours` (required: "{open} to {close}, daily"), `copy.season` (required, shown as Season: "All year"), `essentials.booking` ("Not needed"), `essentials.transit` (metro, bus, stop, walk), `essentials.address` (required), `essentials.stepFree` only when the author confirmed access. Category comes from the Companion File. The Map link comes from `mapUrl`.
+**Essentials box.** A few words per line; the detail goes in the tips. `essentials.duration` (shown as Allow; say what it measures: "{range} walk up from {start}; stay until {moment}"), `essentials.cost` (required, for example "Free" or "Free entry, {paid extra} on site"), `essentials.hours` (required: "{open} to {close}, daily"), `copy.season` (required, shown as Season: "All year"), `essentials.booking` ("Not needed"), `essentials.transit` (metro, bus, stop, walk), `essentials.address` (required), `essentials.stepFree` only when the author confirmed access. Category comes from the Companion File. The Map link comes from `mapUrl`.
 
 **Pair it with.** The published reviews that recommend this spot. When the page publishes, their Make a night of it pick gets this page's `spotId` (Companion File). A different category on that pick is a question for the author, made as an edit of that review. The contract allows one pick per category and rejects a pick whose category differs from its Date Spot's; when recategorising would clash with another pick, the author chooses which pick changes, in an edit of that review.
 
@@ -84,7 +84,7 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 3. Checks (step 10) and the preview (step 11), phone first.
 4. Reader review (step 11b): fresh readers planning a date score it until 10.
 5. Lessons and this playbook updated with anything new; `publish --send` commits them on the post's branch with the post.
-6. After it publishes: the linked reviews' picks get the `spotId`, the tracker row (if kept) gets the live link, the Carousel and pins follow.
+6. After it publishes: each linked review's pick gets the `spotId` through an edit of that review (a correction), or through the weekly SEO routine (CLAUDE.md lesson 14); then the tracker row (if kept) gets the live link, and the Carousel and pins follow.
 
 ## 5. Site changes that serve every Date Spot
 
