@@ -2623,7 +2623,9 @@
           "altText": "Baba with cream, ice cream and black beets",
           "link": "https://datemydish.com/en/reviews/the-village/othym/",
           "scheduledFor": "2026-12-17T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860513457",
+          "postedAt": "2026-12-17T16:08:08.155Z"
         },
         {
           "imageKey": "othym--rye-bread--title",
