@@ -173,6 +173,8 @@ export function acceptanceCollection() {
     activity.locales[locale].season = `${token} May to October`;
     activity.locales[locale].essentials.transit = `${token} metro`;
     // Long enough that the desktop sidebar has room to stick below the card.
+    // The Lighthouse PR check audits this page too, so its word count and LCP
+    // reflect this filler.
     activity.locales[locale].whatItIs = filler("what it is", 900);
   }
   return [restaurant, activity, bar, minimal, museum];

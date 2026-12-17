@@ -143,20 +143,22 @@ const body = "max-w-measure font-body text-body-lg text-ink-muted";
           wrapper fills row 2 and the inner block sticks only inside it: it stops
           above the aside instead of sliding over the newsletter. */}
       <div class="min-w-0 lg:col-start-2 lg:row-start-2">
-      <div id="spot-actions" tabindex="-1" class="min-w-0 scroll-mt-24 space-y-10 lg:sticky lg:top-24">
-        {/* No box of its own: the buttons line up with the card's text column (its
-            lg padding), and a rule sets them off from the links under them. */}
-        <EssentialsActions spot={spot} locale={locale} desktopOnly class="border-b border-line px-8 pb-6" />
-        <nav aria-labelledby="ideas-title" class="no-print">
-          <p id="ideas-title" class="eyebrow">{t(locale, "dateSpot.ideasByType")}</p>
-          <ul class="mt-4 space-y-2 font-ui text-body-sm">
-            {categoriesWithContent.map((key) => <li><a href={categoryPath(key, locale)} aria-current={key === category ? "page" : undefined} class:list={["link-draw", key === category ? "font-semibold text-ink" : "text-ink-muted hover:text-ink"]}>{t(locale, `dateSpot.category.${key}`)}</a></li>)}
-          </ul>
-        </nav>
-      </div>
+        <div id="spot-actions" tabindex="-1" class="min-w-0 scroll-mt-24 space-y-10 lg:sticky lg:top-24">
+          {/* No box of its own: the buttons line up with the card's text column (its
+              lg padding), and a rule sets them off from the links under them. */}
+          <EssentialsActions spot={spot} locale={locale} desktopOnly class="border-b border-line px-8 pb-6" />
+          <nav aria-labelledby="ideas-title" class="no-print">
+            <p id="ideas-title" class="eyebrow">{t(locale, "dateSpot.ideasByType")}</p>
+            <ul class="mt-4 space-y-2 font-ui text-body-sm">
+              {categoriesWithContent.map((key) => <li><a href={categoryPath(key, locale)} aria-current={key === category ? "page" : undefined} class:list={["link-draw", key === category ? "font-semibold text-ink" : "text-ink-muted hover:text-ink"]}>{t(locale, `dateSpot.category.${key}`)}</a></li>)}
+            </ul>
+          </nav>
+        </div>
       </div>
 
-      <aside class="min-w-0 space-y-10 lg:col-start-2 lg:row-start-3">
+      {/* Below lg the date ideas and the aside sit one grid gap apart; pull the
+          aside up so they keep the 40px rhythm they had as one column. */}
+      <aside class="min-w-0 space-y-10 max-lg:-mt-6 lg:col-start-2 lg:row-start-3">
         {moreInCategory.length > 0 && <div>
           <p class="eyebrow">{tf(locale, "dateSpot.moreCategory", { category: categoryLabel })}</p>
           <ul class="mt-4 space-y-3 font-ui text-body-sm">
