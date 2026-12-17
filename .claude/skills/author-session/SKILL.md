@@ -46,7 +46,7 @@ The switch brings back everything saved: the Author Source, the photos already p
 - `answered` (topic and value) and `facts`: already given. Never ask for them again.
 - `gaps`: what is still missing, as in step 3.
 - `photos`: how many the author gave, whether the hero is chosen, and the files already in the post. The author's originals are not needed again once `placed` lists them.
-- `next`: the step to continue from: `story` (step 2), `gaps` (3), `facts` (4), `photos` (5), `authors-words` (6), `draft` (7 and 8), `french` (9), `checks` (10 to 12).
+- `next`: the step to continue from: `story` (step 2), `gaps` (3), `facts` (4), `photos` (5), `authors-words` (6), `draft` (7, 8 and 8b), `french` (9), `checks` (10 to 12).
 
 Tell the author in one or two plain sentences where the post stands ("We have your story, the Verdict and the photos; I still need the address and a few Good-for answers"), then continue from `next`. A live post is not a draft: a change to it is an edit (Edit a live post).
 
@@ -98,7 +98,7 @@ node scripts/post.mjs source add {slug} .author-session/{slug}-edit.json
 
 Save every new claim before it goes on the page, as in a new post: a new price, dish or opinion is an answer in the author's words (the questions you ask never count); a new public fact is looked up and confirmed (step 4). A changed Verdict, Good-for or When it works state is always asked, never guessed, and saved with its topic (`verdict`, `signal:{occasion}`, `when:{situation}`). Author's Words change only with the Allowed Edits, or when the author says them again (save the new text in `authorsWords`).
 
-Then make the change, and only that change. Write the fields that change, English and French together, to `.author-session/{slug}-change.json`:
+Then make the change, and only that change (and, below, the fixes the consistency read finds). Write the fields that change, English and French together, to `.author-session/{slug}-change.json`:
 
 ```json
 {
@@ -118,7 +118,7 @@ node scripts/post.mjs edit {slug} apply .author-session/{slug}-change.json
 - `update`: required, in both languages, when the Verdict changes or a Good-for or When it works row changes or is removed (a row added for an occasion that had none needs none). Never for a Chef page or Recipe Card. It is dated today and says what changed, in practical copy.
 - The Checked date, earlier Google lines, earlier update lines and the page's address are never given: `apply` refuses them.
 
-It prints what changed and the Checked date before and after. Then check, preview and publish as for a new post (steps 10 to 12; an edit makes no new Carousel unless the author asks for one): "publish" sends the edit for review, and the post on the site stays as it is until the site owner accepts it. The checks refuse a Checked date that moved on a correction, a changed publish date or address, a changed Verdict or signal without an update line, a Google line edited or dropped, an Author Source entry changed, and anything new on the page (a price, a dish, a sentence of My note) that is not in what the author said. On a post from before Author Sessions only what the edit adds is checked. Tell the author what changed, in plain words, and that it is waiting for review.
+It prints what changed and the Checked date before and after. Run the consistency read (step 8b) on the whole post in both languages, not only the changed fields: an edit is where a page starts to disagree with itself. It also checks that an update line matches the body (an update that says the price changed means every place that gave the old price gives the new one) and that posts linking to this one (Make a night of it picks, Pair it with, chef links) do not now contradict it. A finding outside the fields the author asked to change is told to the author and fixed only on their yes. A contradiction in another post is told to the author; fixing it is a separate edit of that post. Put the fixes in a new change file that names only the fixed fields, with no `googleReview` and no `update`, unless the fix changes the Verdict or a Good-for or When it works row that the first update line does not name; then add an `update` in both languages that names it, and apply it; never edit the record by hand. Then check, preview, run the reader review (step 11b) and publish as for a new post (steps 10 to 12; an edit makes no new Carousel unless the author asks for one): "publish" sends the edit for review, and the post on the site stays as it is until the site owner accepts it. The checks refuse a Checked date that moved on a correction, a changed publish date or address, a changed Verdict or signal without an update line, a Google line edited or dropped, an Author Source entry changed, and anything new on the page (a price, a dish, a sentence of My note) that is not in what the author said. On a post from before Author Sessions only what the edit adds is checked. Tell the author what changed, in plain words, and that it is waiting for review.
 
 ## 1. Set up, quietly
 
@@ -182,10 +182,10 @@ Text in the story that fits no section is asked about ("Where should the part ab
 
 **Date Spots.** `source gaps` lists a Date Spot's own needs; `signals` is always empty (a Date Spot has no fixed occasions).
 
-- `required` topics: `name`, `spot-type` (value `activity` or `chef-led-experience`), `category`, `neighbourhood`, `cost` (as the author says it: "free", "$18 a person"), `season` (all year, or when), `verdict`, `verdict-reason`, plus the address and the opening hours (`fact:hours`: look them up and confirm, or save the author's own answer with `topic: "hours"`) and the hero photo.
+- `required` topics: `name`, `spot-type` (value `activity` or `chef-led-experience`), `category`, `neighbourhood`, `cost` (as the author says it: "free", "$18 a person"), `season` (all year, or when), plus the address and the opening hours (`fact:hours`: look them up and confirm, or save the author's own answer with `topic: "hours"`) and the hero photo.
 - **The category, always asked, never guessed**, even when it looks obvious: "Which fits best: Activities and Sports, Arts and Culture, Games and Entertainment, or Nature and Scenic?" Save it with `topic: "category"` and `value` `activities-sports`, `arts-culture`, `games-entertainment` or `nature-scenic`. Social and Romantic is not a Date Spot category.
-- **The signal, always asked, never guessed**: the same Verdict question and `favourites` warning as a Review, then the one-line reason the author accepts.
-- **Optional Sections, offered once**, in one message: when it works (situations the author names, such as "after dinner, summer"), what it actually is, how to do it well (tips), a restaurant or bar to pair it with, booking, transit, step-free access, and for a Chef-led Experience the host's name and whether they are a chef or a bartender. Save each with `topic: "offer:{section}"` (`when-it-works`, `what-it-is`, `how-to-do-it-well`, `pair-it-with`, `booking`, `transit`, `step-free`, `host`), or `value: "skip"`.
+- **No verdict.** A Date Spot is informative: never ask for a Verdict, a reason or a qualifier. The When it works states (ideal, works with a caveat, not for) are still the author's, asked per row, never guessed.
+- **Optional Sections, offered once**, in one message: when it works (situations the author names, such as "a winter afternoon"), what it actually is, how to do it well (tips), a restaurant or bar to pair it with, booking, transit, step-free access, and for a Chef-led Experience the host's name and whether they are a chef or a bartender. Save each with `topic: "offer:{section}"` (`when-it-works`, `what-it-is`, `how-to-do-it-well`, `pair-it-with`, `booking`, `transit`, `step-free`, `host`), or `value: "skip"`.
 - **When it works rows**: for each situation the author names, ask Ideal, Works with a caveat, or Better for another night, and a short why. Save one answer per situation with `topic: "when:{situation as a slug}"` (`slugify` it: "After dinner, summer" is `when:after-dinner-summer`) and `value` `ideal`, `caveat` or `not-for`. The row's `situation` on the page slugifies to the same topic, so keep the author's wording.
 - **Pair it with** names only reviews already live on the site: check `src/content/date-spots.json` for a published restaurant or bar with that name, and tell the author when the place they name has no review yet ("We have no review of Giwa yet, so I can't link it"). The post check fails a pairing to anything else. A walking time on the card is printed only if the author said it.
 - The borough comes from the confirmed address, as for a Review.
@@ -251,6 +251,8 @@ The post check runs the Source Check on the draft: each sentence of an Author's 
 
 ## 7. The draft
 
+Before writing, read `docs/reader-review-lessons.md`: what fresh readers found in earlier posts. Write every sentence by the `post-copy` skill (`.claude/skills/post-copy/SKILL.md`): answer first, evergreen, a general line for anything specific, one fact in one place, short, the author's voice kept. Draft so none of the lessons needs finding again; the truth rule and the page contract still come first.
+
 Write the record and the Companion File under the drafting hierarchy (spec, SEO rules): truth, then the page contract, then SEO and AI-SEO, then voice. In practice:
 
 - **Opening**: one sentence naming the chef (when the author named one), the venue, the neighbourhood and the cuisine, and answering whether it is worth it and for whom, in the author's terms.
@@ -261,7 +263,7 @@ Write the record and the Companion File under the drafting hierarchy (spec, SEO 
 - **Traps the second read catches** (avoid them in the first place): a dish tag (`order-this`, `worth-it`, `skip`) the author did not choose, so ask "order this, worth it, or skip?" for each dish or leave it untagged; a number worked out rather than said (halving "$180 for two" into a per-person price: print what was said); a pronoun or role nobody stated; a visit count the author did not give; a "which explains" or "because" linking two things the author said separately; "best on the menu" when the author said "best of the night".
 - **Never pad.** A Review needs 300 reader-facing words per language to pass; when the reporting is too thin, ask the author for more about the visit. Never invent to reach a number.
 
-**Date Spots.** No word minimum and no fixed meta title pattern: the meta title leads with `{Name}, {Neighbourhood}` (46 characters or fewer, for example "{Name}, {Neighbourhood}: Date Idea"). The opening is optional; when written, it names the place, the neighbourhood and what it is, and answers whether it is worth it and for whom, in the author's terms.
+**Date Spots.** On a Date Spot, write for someone planning an outing: restaurants appear only in Pair it with. Read `docs/date-spot-playbook.md` first, and start from `.author-session/{slug}-prep.json` when the `date-spot-prep` skill made one. No word minimum and no fixed meta title pattern: the meta title leads with `{Name}, {Neighbourhood}` (46 characters or fewer, for example "{Name}, {Neighbourhood}: Date Idea"). The opening is optional; when written, it names the place, the neighbourhood and what it is, and answers whether it is worth it and for whom, in the author's terms.
 
 The record (`src/content/date-spots.json`) holds the prose; the Companion File holds the editorial fields. Read one published Review (for example `giwa` in `src/content/date-spots.json` with `src/content/editorial/giwa.json`) for the shape, and `src/content-contracts/date-spot.mjs` for every field.
 
@@ -271,7 +273,7 @@ Record, in `.author-session/{slug}-record.json`:
 - `locales.en`: `slug`, `opening`, `cuisine`, `paymentDisclosure` ("Paid" or "Hosted"), `essentials` (`address`, `cost` per person, and `hours`, `booking`, `canYouTalk`, `duration` only when known), `verdictReason`, `imageAlt`, and only the Optional Sections the author gave content for.
 - `locales["fr-CA"]`: leave it out of the first draft; step 9 writes it from the finished English.
 
-A Date Spot's record differs (read `test-only-activity` in `tests/fixtures/date-spots.json` for the shape): `spotType` `activity` or `chef-led-experience`, `category` (the author's answer), `priceRange` only if the author gave one and it adds to the cost (the page prints it after the cost: leave it out when the cost already says "Free"), and for a Chef-led Experience `host: { "name", "role": "chef" | "bartender" }` when the author gave it. No `cuisine`. `locales.en`: `slug`, `essentials` (`address`, `cost`, `hours`, and `booking`, `transit`, `stepFree`, `duration` only when given), `season`, `verdictReason`, `imageAlt`, `opening` and `paymentDisclosure` only when the author said them, and only the Optional Sections they gave: `whenItWorks` (`situation`, `assessment`, `reason` per row), `whatItIs`, `howToDoItWell` (`label`, `text` per tip), `pairItWith` (`spotId` of the published review, `walkMinutes` only when said). Its Companion File carries `spotType`, `category`, `reviewVerdict`, `neighbourhood`, `borough`, `bookingUrl`, `googleReviews`, `instagram`, and for `en` `metaTitle`, `metaDescription`, `verdictReason`, `imageAlt` (and `whenItWorks`, `pairItWith` if you keep them there).
+A Date Spot's record differs (read `test-only-activity` in `tests/fixtures/date-spots.json` for the shape): `spotType` `activity` or `chef-led-experience`, `category` (the author's answer), `priceRange` only if the author gave one and it adds to the cost (the page prints it after the cost: leave it out when the cost already says "Free"), and for a Chef-led Experience `host: { "name", "role": "chef" | "bartender" }` when the author gave it. No `cuisine`. `locales.en`: `slug`, `essentials` (`address`, `cost`, `hours`, and `booking`, `transit`, `stepFree`, `duration` only when given), `season`, `imageAlt`, `opening` and `paymentDisclosure` only when the author said them, and only the Optional Sections they gave: `whenItWorks` (`situation`, `assessment`, `reason` per row), `whatItIs`, `howToDoItWell` (`label`, `text` per tip), `pairItWith` (`spotId` of the published review, `walkMinutes` only when said). Its Companion File carries `spotType`, `category`, `neighbourhood`, `borough`, `bookingUrl`, `googleReviews`, `instagram`, and for `en` `metaTitle`, `metaDescription`, `imageAlt` (and `whenItWorks`, `pairItWith` if you keep them there).
 
 Companion File proposal, in `.author-session/{slug}-companion.json`: `spotType`, `reviewVerdict`, `neighbourhood`, `borough`, `googleReviews` (from the confirmed line), `instagram` (without the @), `bookingUrl`, and for `en`: `metaTitle`, `metaDescription`, `verdictReason`, `goodFor` (only the occasions the author did not skip, each with the author's state and reason), `imageAlt`. The French of these comes in step 9.
 
@@ -284,9 +286,13 @@ node scripts/post.mjs companion {slug} .author-session/{slug}-companion.json
 
 Before the author sees anything, have a second Claude read the draft against what the author said. Start a subagent with the Agent tool, give it only the file paths `sources/{slug}.json` and the post's English copy (the record and the Companion File), and ask it to list every opinion, fact, dish, price, name or occasion on the page that the Author Source does not hold, and every Author's Words sentence that is not the author's. Do not tell it what you expect. Remove what it finds, or ask the author about it. Never add something to the Author Source that the author did not say to make the page pass.
 
+## 8b. The consistency read
+
+Once the second read passes, run the consistency read (`.claude/skills/consistency-read/SKILL.md`): an independent subagent checks that nothing on the page disagrees with anything else on it or with the pages it links to (one value per fact, one recommendation, advice that holds together, the verdict matching the rows, time and season logic, outside facts flagged for the author, links agreeing with what they link to, experience claims, update lines on an edit, English and French agreeing). Run it on the English first. Fix every finding under that skill's rules: keep the value the Author Source holds, change only practical copy, and send the Verdict, signals, Author's Words and outside facts to the author; never add a claim. Run it at most three times, each time as a fresh subagent. Whatever is still found after the third run goes to the author as a question. After step 9, run it again on both locales, checking meaning only, with its own limit of three rounds. A fix made then changes the English in the draft, then the matching string in step 9's file, then runs `french apply` again.
+
 ## 9. The French
 
-Once the English has passed the second read, translate it into Quebec French, section by section, in this session. The French says exactly what the English says: no sentence added, dropped or softened, the same numbers, names and links.
+Once the English has passed the second read and the consistency read, translate it (by the `post-copy` skill's Quebec French rules) into Quebec French, section by section, in this session. The French says exactly what the English says: no sentence added, dropped or softened, the same numbers, names and links.
 
 ```
 node scripts/post.mjs french {slug} sheet
@@ -335,7 +341,11 @@ node scripts/post.mjs preview {slug}
 
 prints the English (`en`) and French (`fr`) addresses on the local site and writes a page that shows both side by side at phone width (`sideBySide`, a `file:` address). Set the phone size (`resize_window` with the `mobile` preset), open the English address and take a screenshot to check it yourself, then the French one. Then open the side-by-side page (`resize_window` back to `desktop` so both phones fit) and tell the author it is ready to look at in the browser panel: the English on the left, the French on the right. Show a single page at desktop size only when asked.
 
-When the author asks for changes in plain words, make them under the same rules (a new opinion is a new answer, saved first), change the French to match (step 9), run the checks again and refresh the preview.
+When the author asks for changes in plain words, make them under the same rules (a new opinion is a new answer, saved first), change the French to match (step 9), run the consistency read again on both locales when the change touches a value, a recommendation or a signal, run the checks again and refresh the preview.
+
+## 11b. The reader review
+
+Before "publish", run the reader review (`.claude/skills/reader-review/SKILL.md`): a new reader who is choosing a restaurant or planning a date scores the page out of 10, you fix what they find under the truth rule, and a new reader scores it again, until a reader gives 8 or more. Anything only the author can supply becomes a question for them. Stop as soon as a reader scores 8 or more, or after three rounds; then ask the author the questions under "For the author", save the answers, and run at most two more rounds only if an answer changed the page or the score is still under 8; if it is still under 8, show the author the last score and every open issue. Tell the author the final score in one line. "Publish" waits for a score of 8 or more, unless the author has seen what is left and says to publish anyway. An edit runs it too, on the whole post, before its "publish".
 
 ## 12. Publish
 
@@ -374,6 +384,8 @@ prints the `slides` (cover, photo slides, closing), the post's `photos` by key, 
 - English first: two to four short sentences that say why someone would go, from what the author said (the Author Source) and what the page says. No opinion, dish, price, name or occasion the author did not give, nothing softened or made stronger, no em-dash. Then `Full review: link in bio, or {urls.en}`.
 - Then the same caption in Quebec French (step 9's rules), then `Critique complète : lien dans la bio, ou {urls.fr}`.
 - Last, the `hashtags` exactly as given, on one line.
+
+In this session, with no subagent, run the One fact, one value and One recommendation checks (`.claude/skills/consistency-read/SKILL.md`) on the caption before saving it: every value matches the page, and it recommends what the page recommends.
 
 ```
 node scripts/post.mjs carousel {slug} make .author-session/{slug}-caption.txt
@@ -444,7 +456,7 @@ Ask for a section's answers only if the chef gave them; never write a question's
 
 **The French** (step 9) is the same sheet and apply. The question keys, links and times are copied, not translated. A Recipe Card's French keeps every quantity exactly and writes the measures the Quebec way: tasse (cup), c. à soupe (tablespoon), c. à thé (teaspoon); never cuillère à café or c. à s. The French checks fail a recipe line whose quantities differ from the English or whose measure is not written that way. The chef's answers are translated faithfully, never improved.
 
-**Checks, preview and publish** (steps 10 to 12) are the same commands. The Carousel (step 13) is made for Reviews only; skip it for these two. The preview opens the chef page (`/en/chefs/{slug}/`) or the recipe card (`/en/recipe-cards/{slug}/`), English and French.
+**Second read, consistency read, checks, preview, reader review and publish** (steps 8, 8b and 10 to 12, 11b included) are the same. The Carousel (step 13) is made for Reviews only; skip it for these two. The preview opens the chef page (`/en/chefs/{slug}/`) or the recipe card (`/en/recipe-cards/{slug}/`), English and French.
 
 ## 14. Leaving the session
 
