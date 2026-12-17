@@ -118,7 +118,7 @@ node scripts/post.mjs edit {slug} apply .author-session/{slug}-change.json
 - `update`: required, in both languages, when the Verdict changes or a Good-for or When it works row changes or is removed (a row added for an occasion that had none needs none). Never for a Chef page or Recipe Card. It is dated today and says what changed, in practical copy.
 - The Checked date, earlier Google lines, earlier update lines and the page's address are never given: `apply` refuses them.
 
-It prints what changed and the Checked date before and after. Then check, preview and publish as for a new post (steps 10 to 12; an edit makes no new Carousel unless the author asks for one): "publish" sends the edit for review, and the post on the site stays as it is until the site owner accepts it. The checks refuse a Checked date that moved on a correction, a changed publish date or address, a changed Verdict or signal without an update line, a Google line edited or dropped, an Author Source entry changed, and anything new on the page (a price, a dish, a sentence of My note) that is not in what the author said. On a post from before Author Sessions only what the edit adds is checked. Tell the author what changed, in plain words, and that it is waiting for review.
+It prints what changed and the Checked date before and after. Run the consistency read (step 8b) on the whole post, not only the changed fields: an edit is where a page starts to disagree with itself. Then check, preview and publish as for a new post (steps 10 to 12; an edit makes no new Carousel unless the author asks for one): "publish" sends the edit for review, and the post on the site stays as it is until the site owner accepts it. The checks refuse a Checked date that moved on a correction, a changed publish date or address, a changed Verdict or signal without an update line, a Google line edited or dropped, an Author Source entry changed, and anything new on the page (a price, a dish, a sentence of My note) that is not in what the author said. On a post from before Author Sessions only what the edit adds is checked. Tell the author what changed, in plain words, and that it is waiting for review.
 
 ## 1. Set up, quietly
 
@@ -283,6 +283,10 @@ node scripts/post.mjs companion {slug} .author-session/{slug}-companion.json
 ## 8. The second read
 
 Before the author sees anything, have a second Claude read the draft against what the author said. Start a subagent with the Agent tool, give it only the file paths `sources/{slug}.json` and the post's English copy (the record and the Companion File), and ask it to list every opinion, fact, dish, price, name or occasion on the page that the Author Source does not hold, and every Author's Words sentence that is not the author's. Do not tell it what you expect. Remove what it finds, or ask the author about it. Never add something to the Author Source that the author did not say to make the page pass.
+
+## 8b. The consistency read
+
+Once the second read passes, run the consistency read (`.claude/skills/consistency-read/SKILL.md`): an independent subagent checks that nothing on the page disagrees with anything else on it (one value per fact, one recommendation, advice that holds together, the verdict matching the rows, time and season logic, links agreeing with what they link to). Fix every finding or ask the author, and run it again until it finds nothing. Run it once more after the French, for meaning drift between the two languages.
 
 ## 9. The French
 
