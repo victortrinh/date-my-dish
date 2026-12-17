@@ -2,7 +2,7 @@
 // place is free only when the English cost says so with no condition.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isFreeCost, parsePostalAddress } from "../../src/content-contracts/postal-address.mjs";
+import { isFreeCost, officialLocality, parsePostalAddress } from "../../src/content-contracts/postal-address.mjs";
 import { buildDateSpotJsonLd, buildDateSpotPageJsonLd } from "../../src/content-contracts/date-spot-jsonld.mjs";
 
 const PLATEAU = { streetAddress: "1234 rue Saint-Denis", addressLocality: "Montréal", addressRegion: "QC", postalCode: "H2X 2H8", addressCountry: "CA" };
@@ -162,4 +162,9 @@ test("the French page's place @id is the English page URL plus #place", () => {
   assert.equal(fr.image.caption, "Les étals du marché Jean-Talon");
   assert.equal(fr.about.isAccessibleForFree, true);
   assert.deepEqual(fr.about, page("en").about);
+});
+
+test("a decomposed Montréal is written the official way", () => {
+  assert.equal(officialLocality("Montre\u0301al"), "Montréal");
+  assert.equal(parsePostalAddress("1234 rue Saint-Denis, Montre\u0301al, QC H2X 2H8")?.addressLocality, "Montréal");
 });
