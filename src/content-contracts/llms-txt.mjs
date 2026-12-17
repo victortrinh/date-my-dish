@@ -26,10 +26,19 @@ export function buildLlmsTxt({ hasReviews, hasDateSpots, hasChefs, hasRecipeCard
     hasRecipeCards && `- Chef Recipe Cards: ${siteUrl}/en/recipe-cards/{slug}/ (French: ${siteUrl}/fr/fiches-recettes/{slug}/). There is no recipe card index; every card is listed in the sitemap.`,
   ].filter(Boolean);
 
+  // The summary names only the post types that exist.
+  const visited = [hasReviews && "Review", hasDateSpots && "Date Spot"].filter(Boolean).join(" and ");
+  const ownWords = [hasChefs && "Chef answers", hasRecipeCards && "Chef Recipe Cards"].filter(Boolean);
+  const summary = [
+    "Date My Dish is a bilingual (English and Quebec French) date-night guide, mostly Montréal, by Victor.",
+    visited && `Every ${visited} is a place Victor visited.`,
+    ownWords.length > 0 && `${ownWords.join(" and ")} ${ownWords.length > 1 ? "are" : "is"} in the contributors' own words.`,
+  ].filter(Boolean).join(" ");
+
   return [
     "# Date My Dish",
     "",
-    "> Date My Dish is a bilingual (English and Quebec French) date-night guide, mostly Montréal, by Victor. Every Review and Date Spot is a place Victor visited. Chef answers and Chef Recipe Cards are in the contributors' own words.",
+    `> ${summary}`,
     "",
     ...(sections.length > 0 ? ["## What is on the site", "", ...sections, ""] : []),
     "## Main sections (English)",

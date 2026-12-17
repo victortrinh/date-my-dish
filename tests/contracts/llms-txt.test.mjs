@@ -59,3 +59,14 @@ test("the section lines name only what every post of that type carries", () => {
   assert.match(text, /- Chef pages: the chefs and bartenders behind the places, with their answers in their own words\./);
   assert.doesNotMatch(text, /how to do them well|service, real cost and booking|Chef pages and Chef Recipe Cards are/);
 });
+
+test("the summary names only the post types that exist", () => {
+  for (let mask = 0; mask < 16; mask += 1) {
+    const flags = { hasReviews: Boolean(mask & 1), hasDateSpots: Boolean(mask & 2), hasChefs: Boolean(mask & 4), hasRecipeCards: Boolean(mask & 8) };
+    const summary = buildLlmsTxt(flags).split("\n").find((line) => line.startsWith("> ")) ?? "";
+    assert.equal(/Review/.test(summary), flags.hasReviews, `${mask} Review`);
+    assert.equal(/Date Spot/.test(summary), flags.hasDateSpots, `${mask} Date Spot`);
+    assert.equal(/Chef answers/.test(summary), flags.hasChefs, `${mask} Chef answers`);
+    assert.equal(/Recipe Card/.test(summary), flags.hasRecipeCards, `${mask} Recipe Card`);
+  }
+});
