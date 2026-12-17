@@ -24,7 +24,7 @@ Rules 1 to 8 shape practical copy. Author's Words (My note, the Verdict and ever
 
 ## Quebec French
 
-- Translate section by section, saying exactly what the English says, no sentence added or dropped (step 9), in natural Quebec French, never word for word: "Visez le coucher du soleil", not "c'est le moment".
+- Translate section by section, saying exactly what the English says, no sentence added or dropped (step 9), in natural Quebec French, never word for word: "Vise le coucher du soleil", not "c'est le moment".
 - Quebec usage: souper (dinner), dîner (lunch), déjeuner (breakfast), fin de semaine, stationnement, noirceur, "une course en taxi", "bottes qui ne glissent pas".
 - "tu" to the reader ("Amène trois amis", "Prends l'autobus 11"); "vous" for the two of you ("si vous partagez"). Set phrases such as "apportez votre vin" stay as they are.
 - Times "18 h", "19 h 30"; prices "90 $"; a space before ":" only, none before ";", "?" or "!".

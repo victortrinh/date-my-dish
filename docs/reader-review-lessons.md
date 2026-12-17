@@ -37,7 +37,7 @@ How to keep it:
 ## French
 
 - "tu" to the reader and "vous" for the couple, as every published post does; never "vous" to the reader (set phrases such as "apportez votre vin" stay). (1, Kondiaronk)
-- Quebec French, never a translation of the English sentence shape ("Visez le coucher du soleil", not "c'est le moment"); "une course en taxi", "bottes qui ne glissent pas". (1, Kondiaronk)
+- Quebec French, never a translation of the English sentence shape ("Vise le coucher du soleil", not "c'est le moment"); "une course en taxi", "bottes qui ne glissent pas". (1, Kondiaronk)
 - The French meta description carries the same facts as the English (hours included). (1, Kondiaronk)
 
 ## Outside facts
