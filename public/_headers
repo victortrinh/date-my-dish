@@ -20,7 +20,7 @@
 /images/*
   Cache-Control: public, max-age=604800
 
-# Site summary for AI assistants, plain text in UTF-8
+# Site summary for AI assistants (built by src/pages/llms.txt.ts), plain text in UTF-8
 /llms.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=86400

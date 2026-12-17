@@ -28,6 +28,8 @@ test("the common Quebec ways of writing the region and postal code parse to the 
     "1234 rue Saint-Denis, Montréal (Québec) H2X 2H8, Canada",
     "1234 rue Saint-Denis, Montréal, QC H2X-2H8",
     "1234 rue Saint-Denis, Montréal, qc h2x2h8",
+    "1234 rue Saint-Denis, Montréal, Québec, Canada H2X 2H8",
+    "1234 rue Saint-Denis, Montréal, QC, Canada, H2X 2H8",
   ]) {
     assert.deepEqual(parsePostalAddress(address), PLATEAU, address);
   }
@@ -49,6 +51,8 @@ test("an address the parser is unsure of returns null", () => {
     "[TEST ONLY] address",
     "Old Port, Montreal",
     "Old Port, Montréal, QC H2Y 2E2", // no street number
+    "55 rue de la Commune O, Vieux-Montréal, Montréal, QC H2Y 2E2", // the street ends on a neighbourhood
+    "55 rue de la Commune O, Vieux-Montréal, Montréal, Québec, Canada H2Y 2E2",
     "1234 rue Saint-Denis, Montréal, QC", // no postal code
     "1234 rue Saint-Denis, Montréal, ON M5V 2T6", // not Quebec
     "1234 rue Saint-Denis, Montréal, QC D1A 1A1", // not a Canadian postal code

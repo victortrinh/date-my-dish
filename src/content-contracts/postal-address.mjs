@@ -2,7 +2,8 @@
 // schema.org PostalAddress parts, and whether the English cost is plainly free.
 //
 // parsePostalAddress accepts "{street}, {locality}{, | space}{QC | Québec |
-// (Québec)}{, }{postal code}" with an optional ", Canada" (or ", CA") suffix,
+// (Québec)}{, }{Canada }{postal code}" with an optional "Canada" before the
+// postal code or an optional ", Canada" (or ", CA") suffix,
 // and a postal code written "H2X 2H8", "H2X2H8" or "H2X-2H8". Everything before
 // the last comma ahead of the locality becomes streetAddress, so a venue-name
 // prefix ("Marché Jean-Talon, 7070 avenue Henri-Julien, ...") is kept as part
@@ -11,7 +12,7 @@
 // caller keeps its city-only address rather than emit a guessed street. The
 // locality "Montreal" is written the official way, "Montréal".
 
-const ADDRESS = /^(?<street>.+?),\s*(?<locality>[^,()\d]+?)\s*,?\s*(?:\(\s*(?:QC|Qu[ée]bec)\s*\)|QC|Qu[ée]bec)\s*,?\s*(?<postal>[GHJ]\d[ABCEGHJ-NPRSTV-Z][\s-]?\d[ABCEGHJ-NPRSTV-Z]\d)\s*(?:,\s*(?:Canada|CA))?\.?$/iu;
+const ADDRESS = /^(?<street>.+?),\s*(?<locality>[^,()\d]+?)\s*,?\s*(?:\(\s*(?:QC|Qu[ée]bec)\s*\)|QC|Qu[ée]bec)\s*,?\s*(?:Canada\s*,?\s*)?(?<postal>[GHJ]\d[ABCEGHJ-NPRSTV-Z][\s-]?\d[ABCEGHJ-NPRSTV-Z]\d)\s*(?:,\s*(?:Canada|CA))?\.?$/iu;
 
 /**
  * @param {string | undefined} address
@@ -23,7 +24,10 @@ export function parsePostalAddress(address) {
   const street = match.groups.street.trim();
   const raw = match.groups.locality.trim();
   const locality = /^montr[eé]al$/i.test(raw) ? "Montréal" : raw;
-  if (!/\d/.test(street) || !locality) return null;
+  // The street's last part must hold a digit: "55 rue de la Commune O,
+  // Vieux-Montréal" puts a neighbourhood where the street should end.
+  const last = street.split(",").pop() ?? "";
+  if (!/\d/.test(last) || !locality) return null;
   const compact = match.groups.postal.toUpperCase().replace(/[\s-]/g, "");
   return {
     streetAddress: street,
