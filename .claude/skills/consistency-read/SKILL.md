@@ -45,7 +45,9 @@ When the author asks to proofread a live post, run the same read on the publishe
 
 **The verdict matches the page.** The Verdict, its one-line reason and qualifier, the When it works or Good for rows and the author's verdict paragraph agree. An "ideal" row next to a "pass" verdict needs its reason to say why.
 
-**Time and season logic.** Times on the page fit each other: sunset, opening hours, last transit, the suggested dinner time, the season line. A plan that only works on weekends or in one season says so.
+**Time and season logic.** Times on the page fit each other: sunset, opening hours, last transit, the suggested dinner time (Reviews), the season line. A plan that only works on weekends or in one season says so.
+
+**A Date Spot is about the spot.** A restaurant named outside Pair it with is a finding: remove it from practical copy; in Author's Words, ask the author.
 
 **Links agree with what they link to.** A pairing, pick or chef link says nothing the linked post contradicts: its neighbourhood, category, price range, opening days or name spelling. A walking time between two places is plausible for the distance. On an edit, the posts that link to this one do not now contradict it.
 

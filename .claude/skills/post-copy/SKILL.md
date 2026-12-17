@@ -19,6 +19,7 @@ Rules 1 to 8 shape practical copy. Author's Words (My note, the Verdict and ever
 6. **One recommendation.** One route, one time, one order for the evening; label the alternative as the alternative.
 7. **Short.** Sentences under 25 words, rows and tips one or two lines (practical copy), essentials a few words. No filler openings ("If you're looking for...", "Nestled in...", "a hidden gem").
 8. **Searchable words.** Write the question the way people search it ("Is Mount Royal safe at night?") and use the names people type (the place, the neighbourhood, "date", "sunset", "brunch"). No keyword stuffing: each term once where it is natural.
+   On a Date Spot, write for someone planning an outing: restaurants appear only in Pair it with.
 9. **The author's voice.** Build the opening and the verdict reason from the author's own lines; keep their phrasing ("Sunset is the move") right after the plain answer; never cut it (CLAUDE.md lesson 18). Practical copy is DMD's plain, warm, direct voice: "you", no hype, no exclamation marks.
 10. **House style.** No em dashes (use commas, colons, semicolons, periods). Canadian English spelling (neighbourhood, centre). Times "6pm", "7:30pm"; prices "$16". New posts write times this way. On an edit, practical copy outside the fields the author asked to change moves to this style only on the author's yes, in a separate change file, as in the consistency read.
 

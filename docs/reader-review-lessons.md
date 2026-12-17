@@ -12,6 +12,7 @@ How to keep it:
 
 - Build the opening and the proposed verdict reason from the author's own lines, and have the author confirm the reason. (1, Kondiaronk)
 - The opening says what, where, for whom and when it works, and never says one word ("free", "sunset") twice; no praise ("a date classic") the author did not give. (1, Kondiaronk)
+- A Date Spot is written for someone planning an outing: restaurants appear only in Pair it with. (1, Kondiaronk)
 
 ## Answers
 
