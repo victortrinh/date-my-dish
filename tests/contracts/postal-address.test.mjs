@@ -10,7 +10,7 @@ const PLATEAU = { streetAddress: "1234 rue Saint-Denis", addressLocality: "Montr
 test("a full Montréal address splits into PostalAddress parts", () => {
   assert.deepEqual(parsePostalAddress("5524 rue Saint-Patrick, suite 200, Montreal, QC H4E 1A8"), {
     streetAddress: "5524 rue Saint-Patrick, suite 200",
-    addressLocality: "Montreal",
+    addressLocality: "Montréal",
     addressRegion: "QC",
     postalCode: "H4E 1A8",
     addressCountry: "CA",
@@ -51,6 +51,8 @@ test("an address the parser is unsure of returns null", () => {
     "Old Port, Montréal, QC H2Y 2E2", // no street number
     "1234 rue Saint-Denis, Montréal, QC", // no postal code
     "1234 rue Saint-Denis, Montréal, ON M5V 2T6", // not Quebec
+    "1234 rue Saint-Denis, Montréal, QC D1A 1A1", // not a Canadian postal code
+    "1234 rue Saint-Denis, Montréal, QC M5V 2T6", // Ontario postal code
     "1234 rue Saint-Denis, Montréal, QC H2X 2H8, France",
     "1234 rue Saint-Denis Montréal QC H2X 2H8", // no comma before the locality
     "1234 rue Saint-Denis, Montréal (QC H2X 2H8", // unbalanced parenthesis
@@ -108,7 +110,7 @@ test("an activity with a real address is a TouristAttraction with its full Posta
     "@type": "TouristAttraction",
     "@id": "https://datemydish.com/en/date-spots/jean-talon-market/#place",
     name: "Jean-Talon Market",
-    address: { "@type": "PostalAddress", streetAddress: "7070 avenue Henri-Julien", addressLocality: "Montreal", addressRegion: "QC", postalCode: "H2S 3S3", addressCountry: "CA" },
+    address: { "@type": "PostalAddress", streetAddress: "7070 avenue Henri-Julien", addressLocality: "Montréal", addressRegion: "QC", postalCode: "H2S 3S3", addressCountry: "CA" },
     containedInPlace: { "@type": "Place", name: "Little Italy" },
     hasMap: "https://maps.google.com/?q=Jean-Talon+Market",
     isAccessibleForFree: true,

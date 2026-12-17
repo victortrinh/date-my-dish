@@ -7,10 +7,11 @@
 // the last comma ahead of the locality becomes streetAddress, so a venue-name
 // prefix ("Marché Jean-Talon, 7070 avenue Henri-Julien, ...") is kept as part
 // of the street. It returns null whenever it is unsure (no street number, a
-// digit in the locality, no QC postal code), so a caller keeps its city-only
-// address rather than emit a guessed street.
+// digit in the locality, no Quebec postal code: one starting G, H or J), so a
+// caller keeps its city-only address rather than emit a guessed street. The
+// locality "Montreal" is written the official way, "Montréal".
 
-const ADDRESS = /^(?<street>.+?),\s*(?<locality>[^,()\d]+?)\s*,?\s*(?:\(\s*(?:QC|Qu[ée]bec)\s*\)|QC|Qu[ée]bec)\s*,?\s*(?<postal>[A-Z]\d[A-Z][\s-]?\d[A-Z]\d)\s*(?:,\s*(?:Canada|CA))?\.?$/iu;
+const ADDRESS = /^(?<street>.+?),\s*(?<locality>[^,()\d]+?)\s*,?\s*(?:\(\s*(?:QC|Qu[ée]bec)\s*\)|QC|Qu[ée]bec)\s*,?\s*(?<postal>[GHJ]\d[ABCEGHJ-NPRSTV-Z][\s-]?\d[ABCEGHJ-NPRSTV-Z]\d)\s*(?:,\s*(?:Canada|CA))?\.?$/iu;
 
 /**
  * @param {string | undefined} address
@@ -20,7 +21,8 @@ export function parsePostalAddress(address) {
   const match = ADDRESS.exec((address ?? "").trim());
   if (!match?.groups) return null;
   const street = match.groups.street.trim();
-  const locality = match.groups.locality.trim();
+  const raw = match.groups.locality.trim();
+  const locality = /^montr[eé]al$/i.test(raw) ? "Montréal" : raw;
   if (!/\d/.test(street) || !locality) return null;
   const compact = match.groups.postal.toUpperCase().replace(/[\s-]/g, "");
   return {
