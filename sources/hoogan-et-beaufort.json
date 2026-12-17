@@ -959,5 +959,14 @@
         "C'est un spot de date?"
       ]
     }
-  }
+  },
+  "answers": [
+    {
+      "date": "2026-12-17",
+      "topic": "edit",
+      "question": "Did you go back, or is this a correction?",
+      "answer": "Correction. Make the date spot lines timeless: say to check which greenhouses are open instead of saying they are closed now. Do it for me.",
+      "value": "correction"
+    }
+  ]
 }
