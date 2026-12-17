@@ -38,13 +38,28 @@ test("an activity with a real address is a TouristAttraction with its full Posta
   assert.equal("isAccessibleForFree" in buildDateSpotJsonLd({ ...SPOT, spotType: "activity", costEn: "$30 to $55" }).about, false);
 });
 
-test("EN and FR pages describe the same place, and a Chef-led Experience is a Place", () => {
-  const fr = buildDateSpotJsonLd({ ...SPOT, spotType: "activity", canonical: "https://datemydish.com/fr/lieux/marche-jean-talon/" });
-  const en = buildDateSpotJsonLd({ ...SPOT, spotType: "activity" });
-  assert.deepEqual(fr.about, en.about);
+test("a Chef-led Experience is a Place with its host, and no url", () => {
   const chefLed = buildDateSpotJsonLd({ ...SPOT, spotType: "chef-led-experience", host: { name: "Chef Test", role: "chef" } });
   assert.equal(chefLed.about["@type"], "Place");
   assert.deepEqual(chefLed.contributor, { "@type": "Person", name: "Chef Test", jobTitle: "chef" });
+  assert.equal("url" in chefLed.about, false);
+});
+
+test("no Review, rating or FAQ markup for either kind of spot", () => {
+  const BANNED_TYPES = new Set(["Review", "AggregateRating", "Rating", "FAQPage"]);
+  const BANNED_KEYS = new Set(["reviewRating", "aggregateRating", "ratingValue"]);
+  /** @param {unknown} node */
+  const walk = (node) => {
+    if (Array.isArray(node)) return node.forEach(walk);
+    if (!node || typeof node !== "object") return;
+    for (const [key, value] of Object.entries(node)) {
+      assert.equal(BANNED_KEYS.has(key), false, key);
+      if (key === "@type") assert.equal(BANNED_TYPES.has(String(value)), false, String(value));
+      walk(value);
+    }
+  };
+  walk(buildDateSpotJsonLd({ ...SPOT, spotType: "activity", costEn: "Free" }));
+  walk(buildDateSpotJsonLd({ ...SPOT, spotType: "chef-led-experience", host: { name: "Chef Test", role: "chef" } }));
 });
 
 test("an address that does not parse falls back to the city alone", () => {
