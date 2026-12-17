@@ -65,10 +65,10 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 **Evergreen first.** A reader may land on the page in any month of any year, so the page must stay true all year round without anyone touching it:
 - Write by season, never by date: "sunset is around 4:15pm in December", "the pond rink usually opens in January", not "until February 14, 2027" or "this winter".
 - Leave out anything temporary: a named exhibition, show, promotion, construction work, detour or closure with an end date.
-- Cover it with one general line instead, saying what is always true and where to check what is on now, with the official page: "The museum always has a major temporary exhibition; check what's on, and late openings, at mbam.qc.ca." "The cinema plays repertory and new releases in their original language; check the week's films on its site." "Summer brings outdoor shows to the Théâtre de Verdure; check the season's program." If the author's My note names the specific thing they saw, it stays there as they wrote it; Claude never moves or adds it there.
+- Cover it with one general line instead, saying what is always true and where to check what is on now, with the official page: "The museum always has a major temporary exhibition; check what's on, and late openings, at mbam.qc.ca." "The cinema plays repertory and new releases in their original language; check the week's films on its site." "Summer brings outdoor shows to the Théâtre de Verdure; check the season's program." If the author's My note names the specific thing they saw, it stays there as they wrote it; Claude never moves or adds it there. The general line and the site it names are outside facts: looked up with a source and confirmed by the author (step 4) like any other; if they cannot be confirmed, leave the line out.
 - Prices, hours and transit can change: give them, and add "check before you go" where they change by season or are likely to move.
 - Something time-bound that matters right now goes in a dated update line (edit policy), or on Instagram, never in the body.
-- The only dates in the body are the Published and Checked dates the template prints.
+- The only dates in the body are the Published and Checked dates and the dated update lines the template prints.
 
 - One fact, one value; one recommendation, with the alternative labelled. Say each fact once.
 - Advice survives the season and the dark: no icy stairs in a winter plan, no forest trail after dark, no taxi where cars cannot go, no path to a stop that the page says to avoid.

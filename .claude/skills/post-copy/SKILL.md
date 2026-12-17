@@ -13,7 +13,7 @@ Rules 1 to 8 shape practical copy. Author's Words (My note, the Verdict and ever
 
 1. **Answer first.** The first words of every section, row and tip are the answer; the detail follows. "Yes, both. Bus 11 runs from...", not "There are a few ways to get there...".
 2. **Evergreen.** True in any month of any year. By season, never by date: "around 4:15pm in December". Nothing temporary in practical copy (a named exhibition, show, promotion, works, a dated closure). A Review's dishes and prices are the author's visit, dated by the Checked date: keep them.
-3. **A general line covers anything specific.** When a place has something that changes, write what is always true and where to check: "The museum always has a major temporary exhibition; check what's on, and late openings, at mbam.qc.ca." If the author's My note already names it, it stays there as they wrote it; never move or add it there.
+3. **A general line covers anything specific.** When a place has something that changes, write what is always true and where to check: "The museum always has a major temporary exhibition; check what's on, and late openings, at mbam.qc.ca." If the author's My note already names it, it stays there as they wrote it; never move or add it there. The general line and the site it names are outside facts: looked up with a source and confirmed by the author (step 4) like any other; if they cannot be confirmed, leave the line out.
 4. **Specific, not generic.** Names, numbers, times, distances, the detail a local would add. Cut any sentence of practical copy that would fit another restaurant or park unchanged.
 5. **One fact, one place.** Say each fact once (the essentials carry the short version, the tips the detail). Repeated values drift apart.
 6. **One recommendation.** One route, one time, one order for the evening; label the alternative as the alternative.
@@ -32,8 +32,8 @@ Rules 1 to 8 shape practical copy. Author's Words (My note, the Verdict and ever
 
 ## Before and after
 
-- Generic: "Belvédère Kondiaronk offers stunning views and is a must-see for couples." Better: "Belvédère Kondiaronk is the free lookout at the top of Mount Royal. Sunset is the move: walk up the Olmsted path from downtown." (the author's own line, kept, after the plain facts)
-- Dated: "Until February 14, 2027, only the Shiota show is open after 5pm." Evergreen: "The museum always has a major temporary exhibition; check what's on, and late openings, at mbam.qc.ca."
+- Generic: "Belvédère Kondiaronk offers stunning views and is a must-see for couples." Better: "Belvédère Kondiaronk is the free lookout on Mount Royal, by the chalet. Sunset is the move: walk up the Olmsted path from downtown." (the author's own line, kept, after the plain facts)
+- Dated: "Until {date}, only the {named exhibition} is open after 5pm." Evergreen: "The museum always has a major temporary exhibition; check what's on, and late openings, at mbam.qc.ca."
 - Buried answer: "The trails are dark and the stairs ice over, so it's best to take the bus." Answer first: "Take the bus after dark: the trails are dark and the stairs ice over."
 - Two routes, no choice: "Take bus 11 to avenue du Parc, then a taxi, or a taxi from Maison Smith." One recommendation: "A taxi from Maison Smith; the alternative is bus 11 to avenue du Parc."
 
