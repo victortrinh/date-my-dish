@@ -345,7 +345,7 @@ When the author asks for changes in plain words, make them under the same rules 
 
 ## 11b. The reader review
 
-Before "publish", run the reader review (`.claude/skills/reader-review/SKILL.md`): a new reader who is choosing a restaurant or planning a date scores the page out of 10, you fix what they find under the truth rule, and a new reader scores it again, until a reader gives 10 with no issues. Anything only the author can supply becomes a question for them. Run at most five rounds; then ask the author those questions, save the answers, and run at most five more; if it is still not 10, show the author the last score and every open issue. Tell the author the final score in one line. "Publish" waits for a 10, unless the author has seen what is left and says to publish anyway. An edit runs it too, on the whole post, before its "publish".
+Before "publish", run the reader review (`.claude/skills/reader-review/SKILL.md`): a new reader who is choosing a restaurant or planning a date scores the page out of 10, you fix what they find under the truth rule, and a new reader scores it again, until a reader gives 10 with no issues. Anything only the author can supply becomes a question for them. Run at most five rounds, stopping sooner when every remaining issue is one only the author can supply; then ask the author those questions, save the answers, and run at most five more rounds, even when there was nothing to ask; if it is still not 10, show the author the last score and every open issue. Tell the author the final score in one line. "Publish" waits for a 10, unless the author has seen what is left and says to publish anyway. An edit runs it too, on the whole post, before its "publish".
 
 ## 12. Publish
 

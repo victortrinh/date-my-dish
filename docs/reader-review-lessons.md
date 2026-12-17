@@ -24,7 +24,7 @@ How to keep it:
 - Give one route, one time, one order for the evening; the alternative is labelled as the alternative and points the same way everywhere (opening, essentials, rows, tips). (1, Kondiaronk)
 - A plan that only works in one season or on weekends says so in its row ("A winter weekend", "On a weekday, that means leaving work early"). (1, Kondiaronk)
 - Advice must survive the season: no winter plan that sends readers up icy stairs. (1, Kondiaronk)
-- Never send a reader where a car, taxi or bus cannot go; check access before writing "take a taxi". (1, Kondiaronk)
+- Never send a reader where a car, taxi or bus cannot go; access is an outside fact, looked up and confirmed by the author (step 4), before "take a taxi" goes on the page. (1, Kondiaronk)
 
 ## Essentials and layout
 
