@@ -11,7 +11,7 @@ How to keep it:
 ## Opening and verdict
 
 - Build the opening and the proposed verdict reason from the author's own lines, and have the author confirm the reason. (1, Kondiaronk)
-- The opening says what, where, for whom and when it works, and never says one word ("free", "sunset") twice. (1, Kondiaronk)
+- The opening says what, where, for whom and when it works, and never says one word ("free", "sunset") twice; no praise ("a date classic") the author did not give. (1, Kondiaronk)
 
 ## Answers
 
@@ -35,6 +35,8 @@ How to keep it:
 - The transit line in the essentials says the whole trip: metro, bus, stop, walk. (1, Kondiaronk)
 
 ## French
+
+- "tu" to the reader and "vous" for the couple, as every published post does; never "vous" to the reader. (1, Kondiaronk)
 
 - Quebec French, never a translation of the English sentence shape ("Visez le coucher du soleil", not "c'est le moment"); "une course en taxi", "bottes qui ne glissent pas". (1, Kondiaronk)
 - The French meta description carries the same facts as the English (hours included). (1, Kondiaronk)
