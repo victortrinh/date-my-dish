@@ -1,0 +1,28 @@
+# Date My Dish
+
+> Date My Dish is a bilingual (English and Quebec French) date-night guide to Montréal. Every post is about a place Victor visited himself and is written by him. No AI-generated photos.
+
+## What is on the site
+
+- Reviews: restaurants and bars, judged on how they work for a date: food, atmosphere, service, real cost and booking.
+- Date Spots: activities and chef-led experiences, with when they work, the cost and how to do them well.
+- Chef pages: the chefs behind the places, in their own words.
+- Chef Recipe Cards: recipes supplied by those chefs.
+
+## Main sections (English)
+
+- [Home](https://datemydish.com/en/)
+- [Reviews](https://datemydish.com/en/reviews/)
+- [Date Spots](https://datemydish.com/en/date-spots/)
+- [About](https://datemydish.com/en/about/)
+
+## Sections principales (français)
+
+- [Accueil](https://datemydish.com/fr/)
+- [Critiques](https://datemydish.com/fr/critiques/)
+- [Lieux](https://datemydish.com/fr/lieux/)
+- [À propos](https://datemydish.com/fr/a-propos/)
+
+## Sitemap
+
+- [Sitemap index](https://datemydish.com/sitemap-index.xml)
