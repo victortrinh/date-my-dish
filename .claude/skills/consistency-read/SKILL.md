@@ -55,4 +55,6 @@ When the author asks to proofread a live post, run the same read on the publishe
 
 **English and French say the same thing.** Same facts, same numbers, same recommendation, nothing softened or strengthened in translation.
 
+**Evergreen.** Nothing in the body depends on a date: a named temporary exhibition, show, promotion, works or a dated closure is flagged for removal (it belongs in a dated update line), and times are given by season.
+
 **Outside facts are flagged, not fixed.** A value that may be out of date or seasonal is listed for the author to confirm, never replaced by the reader.

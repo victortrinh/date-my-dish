@@ -62,6 +62,13 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 
 ## 3. Rules that keep it trustworthy
 
+**Evergreen first.** A reader may land on the page in any month of any year, so the page must stay true all year round without anyone touching it:
+- Write by season, never by date: "sunset is around 4:15pm in December", "the pond rink usually opens in January", not "until February 14, 2027" or "this winter".
+- Leave out anything temporary: a named exhibition, show, menu, promotion, construction work, detour or closure with an end date. Describe what is always there ("Wednesday evenings, part of the museum stays open late; check which galleries").
+- Prices, hours and transit can change: give them, and add "check before you go" where they change by season or are likely to move.
+- Something time-bound that matters right now goes in a dated update line (edit policy), or on Instagram, never in the body.
+- The only dates in the body are the Published and Checked dates the template prints.
+
 - One fact, one value; one recommendation, with the alternative labelled. Say each fact once.
 - Advice survives the season and the dark: no icy stairs in a winter plan, no forest trail after dark, no taxi where cars cannot go, no path to a stop that the page says to avoid.
 - Outside facts (hours, transit, sunset, rinks, closures) come from a source the author confirms, with "check before you go" where they change.
