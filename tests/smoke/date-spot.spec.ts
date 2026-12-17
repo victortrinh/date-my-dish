@@ -178,6 +178,7 @@ for (const [width, height] of [[1280, 800], [1024, 600]]) {
     // newsletter scrolls with the page, so Subscribe is never held below the fold.
     const block = await page.locator("#spot-actions").boundingBox();
     if (!block) throw new Error("missing the sticky block");
+    expect(block.y).toBeGreaterThanOrEqual(92);
     expect(block.y + block.height).toBeLessThanOrEqual(height);
     const subscribe = page.locator("article aside").getByRole("button", { name: enLabels.newsletter.subscribe });
     await subscribe.scrollIntoViewIfNeeded();

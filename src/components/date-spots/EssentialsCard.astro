@@ -73,6 +73,7 @@ const snapshots = spot.googleReviews ?? [];
   </dl>
   <EssentialsActions spot={spot} locale={locale} class:list={["mt-6", actionsTarget && "lg:hidden"]} />
   {/* Desktop only (display: none below lg keeps it out of the accessibility
-      tree there), so one Book and one Map link exist at every width. */}
-  {actionsTarget && <p data-pagefind-ignore class="no-print mt-6 hidden font-ui text-body-sm lg:block"><a href={`#${actionsTarget}`} class="link-draw text-accent-ink">{t(locale, spot.bookingUrl ? "dateSpot.toBookAndMap" : "dateSpot.toMap")}</a></p>}
+      tree there), so one Book and one Map link exist at every width. A skip
+      link: shown only while focused, since the buttons sit just below it. */}
+  {actionsTarget && <p data-pagefind-ignore class="no-print hidden font-ui text-body-sm lg:block lg:sr-only lg:focus-within:not-sr-only lg:focus-within:mt-6"><a href={`#${actionsTarget}`} class="link-draw text-accent-ink">{t(locale, spot.bookingUrl ? "dateSpot.toBookAndMap" : "dateSpot.toMap")}</a></p>}
 </section>
