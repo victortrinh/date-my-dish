@@ -1,6 +1,7 @@
 // The Article JSON-LD of an Activity or Chef-led Experience Date Spot page.
 // It describes only facts visible on the planning page: never Review or Rating
 // markup, and no openingHours while hours are free text.
+import { dateSpotDetailPath } from "./date-spot-paths.mjs";
 import { isFreeCost, parsePostalAddress } from "./postal-address.mjs";
 
 /**
@@ -41,4 +42,46 @@ export function buildDateSpotJsonLd(input) {
     },
     ...(host ? { contributor: { "@type": "Person", name: host.name, jobTitle: host.role } } : {}),
   };
+}
+
+/**
+ * The JSON-LD of one locale's page, built from the Date Spot record the
+ * template renders. The canonical is this locale's page; the place @id is
+ * always the English page URL plus #place, so the EN and FR pages describe
+ * one place. DateSpotSchema.astro calls this, and the contract tests call it
+ * with a French locale to hold that parity.
+ * @param {{
+ *   siteUrl: string, locale: "en" | "fr", title: string, description: string,
+ *   spot: {
+ *     spotType: "activity" | "chef-led-experience", name: string, city: string, neighbourhood: string,
+ *     image: { src: string }, mapUrl?: string,
+ *     freshness: { published: string, lastChecked: string },
+ *     host?: { name: string, role: "chef" | "bartender" },
+ *     locales: Record<"en" | "fr-CA", { slug: string, imageAlt: string, essentials?: { address?: string, cost?: string } }>,
+ *   },
+ * }} input
+ */
+export function buildDateSpotPageJsonLd({ siteUrl, locale, title, description, spot }) {
+  const copy = spot.locales[locale === "fr" ? "fr-CA" : "en"];
+  const en = spot.locales.en;
+  const image = spot.image.src;
+  return buildDateSpotJsonLd({
+    siteUrl,
+    canonical: `${siteUrl}${dateSpotDetailPath(spot, locale)}`,
+    placeId: `${siteUrl}${dateSpotDetailPath(spot, "en")}#place`,
+    spotType: spot.spotType,
+    title,
+    description,
+    name: spot.name,
+    city: spot.city,
+    neighbourhood: spot.neighbourhood,
+    imageUrl: image.startsWith("http") ? image : `${siteUrl}${image}`,
+    imageAlt: copy.imageAlt,
+    mapUrl: spot.mapUrl,
+    addressEn: en.essentials?.address,
+    costEn: en.essentials?.cost,
+    published: spot.freshness.published,
+    lastChecked: spot.freshness.lastChecked,
+    host: spot.host,
+  });
 }

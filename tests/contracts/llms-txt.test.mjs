@@ -1,0 +1,47 @@
+// /llms.txt names a section only when it has a published post.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { buildLlmsTxt } from "../../src/content-contracts/llms-txt.mjs";
+
+const FLAGS = ["hasReviews", "hasDateSpots", "hasChefs", "hasRecipeCards"];
+// What each flag alone adds to the text.
+const MARKERS = {
+  hasReviews: ["- Reviews:", "/en/reviews/", "/fr/critiques/"],
+  hasDateSpots: ["- Date Spots:", "/en/date-spots/", "/fr/lieux/"],
+  hasChefs: ["- Chef pages:", "/en/chefs/", "/fr/chefs/"],
+  hasRecipeCards: ["- Chef Recipe Cards:", "/en/recipe-cards/", "/fr/fiches-recettes/"],
+};
+
+/** Every combination of the four flags. */
+const combinations = Array.from({ length: 16 }, (_, n) => Object.fromEntries(FLAGS.map((flag, i) => [flag, Boolean(n & (1 << i))])));
+
+test("each section appears only when its flag is true", () => {
+  for (const flags of combinations) {
+    const text = buildLlmsTxt(flags);
+    for (const flag of FLAGS) {
+      for (const marker of MARKERS[flag]) {
+        assert.equal(text.includes(marker), flags[flag], `${marker} with ${JSON.stringify(flags)}`);
+      }
+    }
+    assert.equal(text.includes("## What is on the site"), FLAGS.some((flag) => flags[flag]));
+    assert.equal(text.includes("## Chefs and Chef Recipe Cards"), flags.hasChefs || flags.hasRecipeCards);
+    for (const always of ["/en/about/", "/fr/a-propos/", "](https://datemydish.com/en/)", "](https://datemydish.com/fr/)", "/sitemap-index.xml"]) {
+      assert.ok(text.includes(always), always);
+    }
+  }
+});
+
+test("every page URL ends in a slash", () => {
+  for (const flags of combinations) {
+    const urls = buildLlmsTxt(flags).match(/https:\/\/[^\s)]+/g) ?? [];
+    assert.ok(urls.length > 0);
+    for (const url of urls) {
+      if (url.endsWith("/sitemap-index.xml")) continue;
+      assert.ok(url.endsWith("/"), url);
+    }
+  }
+});
+
+test("no em dashes", () => {
+  for (const flags of combinations) assert.equal(buildLlmsTxt(flags).includes("\u2014"), false);
+});

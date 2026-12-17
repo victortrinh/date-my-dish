@@ -1,38 +1,19 @@
 ---
 import type { Locale } from "@i18n/utils";
-import { getDateSpotLocalizedPath } from "@i18n/utils";
 import { SITE_URL } from "@utils/constants";
-import { buildDateSpotJsonLd } from "@content-contracts/date-spot-jsonld.mjs";
+import type { PlanningSpot } from "@utils/date-spots";
+import { buildDateSpotPageJsonLd } from "@content-contracts/date-spot-jsonld.mjs";
 
 interface Props {
   title: string;
   description: string;
-  slug: string;
-  /** The English slug, for the place's @id. */
-  slugEn: string;
   locale: Locale;
-  spotType: "activity" | "chef-led-experience";
-  name: string;
-  city: string;
-  neighbourhood: string;
-  image: string;
-  imageAlt: string;
-  mapUrl?: string;
-  /** The English essentials address, for both locales, so EN and FR describe the same place. */
-  addressEn?: string;
-  /** The English essentials cost: only an unconditional "Free" marks the place free. */
-  costEn?: string;
-  published: string;
-  lastChecked: string;
-  host?: { name: string; role: "chef" | "bartender" };
+  /** The record the page renders: the canonical is this locale's page, the place @id the English page plus #place. */
+  spot: PlanningSpot;
 }
 
-const { title, description, slug, slugEn, locale, spotType, name, city, neighbourhood, image, imageAlt, mapUrl, addressEn, costEn, published, lastChecked, host } = Astro.props;
-const canonical = `${SITE_URL}${getDateSpotLocalizedPath(locale, slug)}`;
-// One id for the place on both locales: the English page URL plus #place.
-const placeId = `${SITE_URL}${getDateSpotLocalizedPath("en", slugEn)}#place`;
-const imageUrl = image.startsWith("http") ? image : `${SITE_URL}${image}`;
-const articleJsonLd = buildDateSpotJsonLd({ siteUrl: SITE_URL, canonical, placeId, spotType, title, description, name, city, neighbourhood, imageUrl, imageAlt, mapUrl, addressEn, costEn, published, lastChecked, host });
+const { title, description, locale, spot } = Astro.props;
+const articleJsonLd = buildDateSpotPageJsonLd({ siteUrl: SITE_URL, locale, title, description, spot });
 ---
 
 <script type="application/ld+json" is:inline set:html={JSON.stringify(articleJsonLd)} />

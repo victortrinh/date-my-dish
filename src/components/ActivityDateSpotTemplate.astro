@@ -46,7 +46,7 @@ const h2 = "scroll-mt-20 text-heading-2 text-ink";
 const body = "max-w-measure font-body text-body-lg text-ink-muted";
 ---
 <DateSpotLayout title={copy.metaTitle} description={copy.metaDescription} locale={locale} canonical={planningPath(spot, locale)} alternatePath={planningPath(spot, other)} ogImage={spot.image.src} published={spot.freshness.published} lastChecked={spot.freshness.lastChecked}>
-  <DateSpotSchema slot="head" title={title} description={copy.metaDescription} slug={copy.slug} slugEn={spot.locales.en.slug} locale={locale} name={spot.name} city={spot.city} neighbourhood={spot.neighbourhood} image={spot.image.src} imageAlt={copy.imageAlt} mapUrl={spot.mapUrl} spotType={spot.spotType} addressEn={spot.locales.en.essentials.address} costEn={spot.locales.en.essentials.cost} published={spot.freshness.published} lastChecked={spot.freshness.lastChecked} host={host} />
+  <DateSpotSchema slot="head" title={title} description={copy.metaDescription} locale={locale} spot={spot} />
 
   <article class="page-container pt-8 pb-section-sm" data-pagefind-body data-pagefind-filter={`lang:${locale}`} data-spot-type={spot.spotType}>
     <Breadcrumbs locale={locale} items={[

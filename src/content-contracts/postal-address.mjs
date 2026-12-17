@@ -3,7 +3,7 @@
 //
 // parsePostalAddress accepts "{street}, {locality}{, | space}{QC | Québec |
 // (Québec)}{, }{Canada }{postal code}" with an optional "Canada" before the
-// postal code or an optional ", Canada" (or ", CA") suffix,
+// postal code or an optional "Canada" (or "CA") suffix, with or without a comma,
 // and a postal code written "H2X 2H8", "H2X2H8" or "H2X-2H8". Everything before
 // the last comma ahead of the locality becomes streetAddress, so a venue-name
 // prefix ("Marché Jean-Talon, 7070 avenue Henri-Julien, ...") is kept as part
@@ -12,7 +12,7 @@
 // caller keeps its city-only address rather than emit a guessed street. The
 // locality "Montreal" is written the official way, "Montréal".
 
-const ADDRESS = /^(?<street>.+?),\s*(?<locality>[^,()\d]+?)\s*,?\s*(?:\(\s*(?:QC|Qu[ée]bec)\s*\)|QC|Qu[ée]bec)\s*,?\s*(?:Canada\s*,?\s*)?(?<postal>[GHJ]\d[ABCEGHJ-NPRSTV-Z][\s-]?\d[ABCEGHJ-NPRSTV-Z]\d)\s*(?:,\s*(?:Canada|CA))?\.?$/iu;
+const ADDRESS = /^(?<street>.+?),\s*(?<locality>[^,()\d]+?)\s*,?\s*(?:\(\s*(?:QC|Qu[ée]bec)\s*\)|QC|Qu[ée]bec)\s*,?\s*(?:Canada\s*,?\s*)?(?<postal>[GHJ]\d[ABCEGHJ-NPRSTV-Z][\s-]?\d[ABCEGHJ-NPRSTV-Z]\d)\s*(?:,?\s*(?:Canada|CA))?\.?$/iu;
 
 /**
  * @param {string | undefined} address

@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isFreeCost, parsePostalAddress } from "../../src/content-contracts/postal-address.mjs";
-import { buildDateSpotJsonLd } from "../../src/content-contracts/date-spot-jsonld.mjs";
+import { buildDateSpotJsonLd, buildDateSpotPageJsonLd } from "../../src/content-contracts/date-spot-jsonld.mjs";
 
 const PLATEAU = { streetAddress: "1234 rue Saint-Denis", addressLocality: "Montréal", addressRegion: "QC", postalCode: "H2X 2H8", addressCountry: "CA" };
 
@@ -26,6 +26,8 @@ test("the common Quebec ways of writing the region and postal code parse to the 
     "1234 rue Saint-Denis, Montréal, Québec, H2X 2H8",
     "1234 rue Saint-Denis, Montréal, QC H2X 2H8, Canada",
     "1234 rue Saint-Denis, Montréal (Québec) H2X 2H8, Canada",
+    "1234 rue Saint-Denis, Montréal, QC H2X 2H8 Canada",
+    "1234 rue Saint-Denis, Montréal (Québec) H2X 2H8 CA",
     "1234 rue Saint-Denis, Montréal, QC H2X-2H8",
     "1234 rue Saint-Denis, Montréal, qc h2x2h8",
     "1234 rue Saint-Denis, Montréal, Québec, Canada H2X 2H8",
@@ -136,4 +138,27 @@ test("EN and FR pages describe the same place, and a Chef-led Experience is a Pl
 test("an address that does not parse falls back to the city alone", () => {
   const jsonLd = buildDateSpotJsonLd({ ...SPOT, spotType: "activity", addressEn: "Old Port, Montreal" });
   assert.deepEqual(jsonLd.about.address, { "@type": "PostalAddress", addressLocality: "Montreal", addressRegion: "QC", addressCountry: "CA" });
+});
+
+test("the French page's place @id is the English page URL plus #place", () => {
+  // Built the way DateSpotSchema.astro builds it for ActivityDateSpotTemplate.astro.
+  const spot = {
+    spotType: "activity",
+    name: "Jean-Talon Market",
+    city: "Montreal",
+    neighbourhood: "Little Italy",
+    image: { src: "/images/jean-talon.webp" },
+    freshness: { published: "2026-11-01", lastChecked: "2026-12-01" },
+    locales: {
+      en: { slug: "jean-talon-market", imageAlt: "Stalls at Jean-Talon Market", essentials: { address: "7070 avenue Henri-Julien, Montreal, QC H2S 3S3", cost: "Free" } },
+      "fr-CA": { slug: "marche-jean-talon", imageAlt: "Les étals du marché Jean-Talon", essentials: { address: "7070, avenue Henri-Julien, Montréal (Québec) H2S 3S3", cost: "Gratuit" } },
+    },
+  };
+  const page = (locale) => buildDateSpotPageJsonLd({ siteUrl: "https://datemydish.com", locale, title: "Marché Jean-Talon", description: "Une promenade.", spot });
+  const fr = page("fr");
+  assert.equal(fr.mainEntityOfPage, "https://datemydish.com/fr/lieux/marche-jean-talon/");
+  assert.equal(fr.about["@id"], "https://datemydish.com/en/date-spots/jean-talon-market/#place");
+  assert.equal(fr.image.caption, "Les étals du marché Jean-Talon");
+  assert.equal(fr.about.isAccessibleForFree, true);
+  assert.deepEqual(fr.about, page("en").about);
 });
