@@ -75,7 +75,7 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 2. Consistency read (step 8b): nothing disagrees with anything else, the linked reviews or the other language.
 3. Checks (step 10) and the preview (step 11), phone first.
 4. Reader review (step 11b): fresh readers planning a date score it until 10.
-5. Lessons and this playbook updated with anything new.
+5. Lessons and this playbook updated with anything new; `publish --send` commits them on the post's branch with the post.
 6. After it publishes: the linked reviews' picks get the `spotId`, the tracker row (if kept) gets the live link, the Carousel and pins follow.
 
 ## 5. Site changes that serve every Date Spot

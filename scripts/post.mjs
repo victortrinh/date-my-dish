@@ -699,8 +699,9 @@ async function publish() {
   const { merged, name } = draftPost(slug);
   const live = livePost(slug);
   // Only what makes a post: its Author Source, content, Companion File, photos
-  // and Carousel, and the SEO suggestions an edit accepted.
-  const postPaths = [DEFAULT_SOURCES_DIR, "src/content", "public/images", CAROUSEL_DIR, SUGGESTIONS_FILE].filter((path) => existsSync(path));
+  // and Carousel, the SEO suggestions an edit accepted, and what its reader
+  // review taught (the lessons file and the Date Spot playbook).
+  const postPaths = [DEFAULT_SOURCES_DIR, "src/content", "public/images", CAROUSEL_DIR, SUGGESTIONS_FILE, "docs/reader-review-lessons.md", "docs/date-spot-playbook.md"].filter((path) => existsSync(path));
   execFileSync("git", ["add", "-A", "--", ...postPaths], { stdio: "ignore" });
   if (git("diff", "--cached", "--name-only")) execFileSync("git", ["commit", "--quiet", "-m", `${name}: ${live ? "edit " : ""}ready for review`], { stdio: "ignore" });
   execFileSync("git", ["push", "--quiet", "-u", "origin", branch], { stdio: "ignore" });
