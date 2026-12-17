@@ -45,3 +45,9 @@ test("every page URL ends in a slash", () => {
 test("no em dashes", () => {
   for (const flags of combinations) assert.equal(buildLlmsTxt(flags).includes("\u2014"), false);
 });
+
+test("recipe cards with no chef pages make no claim about chef pages", () => {
+  const text = buildLlmsTxt({ hasReviews: false, hasDateSpots: false, hasChefs: false, hasRecipeCards: true });
+  assert.doesNotMatch(text, /linked from|those chefs|chef's page/);
+  assert.match(text, /every card is listed in the sitemap/);
+});
