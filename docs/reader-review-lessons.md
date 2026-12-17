@@ -15,7 +15,7 @@ How to keep it:
 
 ## Answers
 
-- Every question label is answered in its first words ("Yes, both.", "The terrace, yes; the trails, no."), then the detail. (1, Kondiaronk)
+- Every question label is answered in its first words ("Yes, both."), then the detail; for a safety question, say what is fine and what to avoid. (1, Kondiaronk)
 - Answer the question the way people search it ("Is Mount Royal safe at night?"), not a narrower one ("Is it safe to walk down?"). (1, Kondiaronk)
 - When a label asks two things, answer them in the order asked. (1, Kondiaronk)
 
@@ -24,13 +24,15 @@ How to keep it:
 - Give one route, one time, one order for the evening; the alternative is labelled as the alternative and points the same way everywhere (opening, essentials, rows, tips). (1, Kondiaronk)
 - A plan that only works in one season or on weekends says so in its row ("A winter weekend", "On a weekday, that means leaving work early"). (1, Kondiaronk)
 - Advice must survive the season: no winter plan that sends readers up icy stairs. (1, Kondiaronk)
+- Never send readers along a route the page warns against (a trail after dark, icy stairs), including the way to the bus stop or taxi. (1, Kondiaronk)
 - Never send a reader where a car, taxi or bus cannot go; access is an outside fact, looked up and confirmed by the author (step 4), before "take a taxi" goes on the page. (1, Kondiaronk)
 
 ## Essentials and layout
 
 - Essentials values are a few words each; detail goes in the tips. A label that can be misread ("Allow") gets a value that says what it measures. (1, Kondiaronk)
 - Say each fact once; repeated hours, prices and sunset times drift apart. (1, Kondiaronk)
-- Transit directions are one line per destination. (1, Kondiaronk)
+- Transit directions are one line per destination, each named with its neighbourhood, and the simplest option first ("a taxi from Maison Smith"). (1, Kondiaronk)
+- The transit line in the essentials says the whole trip: metro, bus, stop, walk. (1, Kondiaronk)
 
 ## French
 

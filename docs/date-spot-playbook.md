@@ -6,10 +6,10 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 
 ## 0. The weekly rhythm
 
-- The backlog is every Make a night of it pick in the published reviews that has no page yet. Picks named by two reviews go first (two links in); Social and Romantic picks never get a page (lesson 29).
+- The backlog is every Make a night of it pick in the published reviews that has no page yet. Picks named by two or more reviews go first (more links in); Social and Romantic picks never get a page (lesson 29).
 - One spot a week. Prepare it with the `date-spot-prep` skill a week ahead: public facts with sources, timing, pairings, and the author's visit kit.
 - The author visits before the page is written. No visit, no page: the Checked date, the verdict and the When it works states are the author's. One outing can cover three or four spots on the backlog that sit close together.
-- Track every spot in the Date Spot tracker (status, photo status, text status, author confirmed, FR approved, live link).
+- If the author keeps a Date Spot tracker, update its row (status, photos, text, confirmed, FR approved, live link).
 
 ## 1. Before the visit (`date-spot-prep`)
 
@@ -56,9 +56,9 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 - Are there washrooms or food?
 - Can you get there with a stroller or wheelchair?
 
-**Essentials box.** A few words per line; the detail goes in the tips. Category; Cost ("Free"); Allow (what it measures: "35 to 50 min walk up from downtown; stay until the lights come on"); Season ("All year"); Booking ("Not needed"); Hours ("6am to midnight, daily"); Transit (metro, bus, stop, walk); Address; `stepFree` when the author confirmed access. Map link.
+**Essentials box.** A few words per line; the detail goes in the tips. `essentials.duration` (shown as Allow; say what it measures: "35 to 50 min walk up from downtown; stay until the lights come on"), `essentials.cost` ("Free"), `essentials.hours` (required: "6am to midnight, daily"), `copy.season` (required, shown as Season: "All year"), `essentials.booking` ("Not needed"), `essentials.transit` (metro, bus, stop, walk), `essentials.address`, `essentials.stepFree` only when the author confirmed access. Category comes from the Companion File. The Map link comes from `mapUrl`.
 
-**Pair it with.** The published reviews that recommend this spot. Their Make a night of it pick gets this page's `spotId` and the same category when the page publishes (a Companion File change).
+**Pair it with.** The published reviews that recommend this spot. When the page publishes, their Make a night of it pick gets this page's `spotId` (Companion File). A different category on that pick is a question for the author, made as an edit of that review.
 
 ## 3. Rules that keep it trustworthy
 
@@ -76,10 +76,10 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 3. Checks (step 10) and the preview (step 11), phone first.
 4. Reader review (step 11b): fresh readers planning a date score it until 10.
 5. Lessons and this playbook updated with anything new.
-6. After it publishes: the linked reviews' picks get the `spotId`, the tracker row gets the live link, the Carousel and pins follow.
+6. After it publishes: the linked reviews' picks get the `spotId`, the tracker row (if kept) gets the live link, the Carousel and pins follow.
 
-## 5. Site rules that serve every Date Spot
+## 5. Site changes that serve every Date Spot
 
-- Structured data: activity Date Spots describe the place as a `TouristAttraction` (chef-led experiences as a `Place`) with its full address when it parses, and `isAccessibleForFree` only for an unconditional "Free". No Review, AggregateRating or FAQPage markup.
-- `public/llms.txt` describes the site for AI assistants.
-- On phones the Essentials box comes right after the hero.
+Only what has shipped is listed here. A site change a review proposes goes to a pull request or an issue first, and is added here once it is merged.
+
+- Proposed, not yet merged: richer structured data for Date Spots (a `TouristAttraction` with the full address and `isAccessibleForFree`) and `llms.txt` (pull request #722); the Essentials box right after the hero on phones (pull request #723).

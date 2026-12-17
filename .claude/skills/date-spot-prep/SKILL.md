@@ -14,6 +14,6 @@ Read `docs/date-spot-playbook.md` (the rules) and `docs/reader-review-lessons.md
 3. **Timing.** Sunset for the planned visit date and for late December and late June; what "before dinner" and "after dinner" mean in each season; the last bus or closing time if the spot is an evening one.
 4. **Pairings.** The published reviews that name this spot, with their address and neighbourhood, and the simplest way from the spot to each in one line.
 5. **The visit kit.** The playbook's ten questions, adapted to this spot (name the stairs, the show, the view), and the shot list with the best time to arrive. Tell the author when to be there.
-6. **Hand-off.** Save everything to `.author-session/{slug}-prep.json` (facts with sources, timing, pairings, the kit) so the Author Session starts from it. Tell the author in a few lines: the spot, when to go, what to bring, and the kit. Update the Date Spot tracker row if the author keeps one ("Visit kit ready").
+6. **Hand-off.** Save everything to `.author-session/{slug}-prep.json` (facts with sources, timing, pairings, the kit) so the Author Session starts from it. Tell the author in a few lines: the spot, when to go, what to bring, and the kit. If the author keeps a Date Spot tracker, update its row ("Visit kit ready").
 
 Never write the page in this skill, never claim a visit, and never put a looked-up fact on a page before the author confirms it.
