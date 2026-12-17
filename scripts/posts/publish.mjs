@@ -207,7 +207,8 @@ export function pullRequestBody({ record, sourcePath, photos, checks, edit = und
   if (kindOf(record)) return contributorRequestBody({ record, sourcePath, photos, checks, edit, linkedReview, site });
   const en = dateSpotDetailPath(/** @type {any} */ (record), "en");
   const fr = dateSpotDetailPath(/** @type {any} */ (record), "fr");
-  const verdict = { favourite: "A favourite", conditional: "Depends on the night", pass: "Not our first pick" }[record.reviewVerdict] ?? record.reviewVerdict;
+  // Only a Review carries a verdict; a Date Spot is informative.
+  const verdict = record.reviewVerdict === undefined ? null : { favourite: "A favourite", conditional: "Depends on the night", pass: "Not our first pick" }[record.reviewVerdict] ?? record.reviewVerdict;
   return `## ${record.name}, ${record.neighbourhood}
 
 ${edit
@@ -219,8 +220,7 @@ ${edit
 
 - English: \`${en}\` (live at ${site}${en} once merged)
 - French: \`${fr}\`
-- Verdict: ${verdict}
-- Author Source: \`${sourcePath}\`
+${verdict ? `- Verdict: ${verdict}\n` : ""}- Author Source: \`${sourcePath}\`
 - Companion File: \`src/content/editorial/${record.id}.json\`
 - Photos (${photos.length}):
 ${photos.map((photo) => `  - \`public${photo}\``).join("\n") || "  - none"}

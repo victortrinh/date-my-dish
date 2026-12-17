@@ -104,6 +104,8 @@ function photoLine(photo, dish) {
  * @param {{ cover?: string, order?: string[] }} [options] photo keys: another cover, or an explicit photo-slide order
  */
 export function planCarousel(spot, options = {}) {
+  // The cover carries the verdict, and only a Review is judged.
+  if (spot.spotType !== "restaurant" && spot.spotType !== "bar") throw new Error(`${spot.id}: the Carousel is made for Reviews only; a Date Spot carries no verdict`);
   // The full-screen viewer copy, when the post has one, is the sharpest source.
   const photos = postPhotos(spot).map((photo) => {
     const large = photo.key === "hero" ? spot.image?.large : spot.photos?.[photo.key]?.large;

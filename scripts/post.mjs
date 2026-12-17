@@ -71,7 +71,8 @@
 //   node scripts/post.mjs source gaps <slug>
 //       What the interview still needs, as JSON.
 //   node scripts/post.mjs favourites <slug> <verdict>
-//       Whether this Verdict pushes "A favourite" above one in four.
+//       Whether this Verdict pushes "A favourite" above one in four Reviews
+//       (a Review's only: a Date Spot carries no verdict).
 //   node scripts/post.mjs photo <slug> <original> --alt <alt text> [--hero]
 //       Put one of the author's photos into the post within the photo
 //       budgets, named from the alt text; prints what the record declares.
@@ -154,7 +155,7 @@ import {
   today as localToday, upsertRecord,
 } from "./posts/author-source.mjs";
 import { postCheck } from "./posts/check.mjs";
-import { interviewGaps } from "./posts/date-spot-session.mjs";
+import { interviewGaps, isDateSpot } from "./posts/date-spot-session.mjs";
 import { CAROUSEL_DIR, POST_BRANCH_PREFIX, STATUS_FILE, branchSlug, postStatus, renderPostStatus } from "./posts/status.mjs";
 import { LAST_SESSION_FILE, hookText, resumeState, sessionStart, statusBranches } from "./posts/session.mjs";
 import {
@@ -739,6 +740,7 @@ async function carousel() {
   if (!slug || !["plan", "make"].includes(action)) throw new Error("Usage: carousel <slug> plan | make <caption.txt | -> [--cover <photo>] [--order <photo,photo>]");
   const { merged } = draftPost(slug);
   if (kindOf(merged)) throw new Error(`${slug} is a chef page or recipe card; the Carousel is made for Reviews only`);
+  if (isDateSpot(merged)) throw new Error(`${slug} is a Date Spot; the Carousel is made for Reviews only (its cover carries the verdict, and a Date Spot carries none)`);
   const cover = option("cover");
   const order = option("order")?.split(",").map((key) => key.trim()).filter(Boolean);
   const slides = planCarousel(merged, { cover, order });

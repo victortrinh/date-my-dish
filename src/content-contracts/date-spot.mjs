@@ -116,8 +116,6 @@ const commonCopy = {
   // Usually supplied by the Companion File, merged in before this runs.
   metaTitle,
   metaDescription,
-  // The verdict is always paired with a one-line reason.
-  verdictReason: text,
   sourceNotes: text.optional(),
   factNotes: text.optional(),
   imageAlt: text,
@@ -167,6 +165,8 @@ export const pairing = object({ spotId: slug, walkMinutes: z.number().int().posi
 
 const venueCopy = {
   ...commonCopy,
+  // A review's verdict is always paired with a one-line reason.
+  verdictReason: text,
   // Ideally one sentence naming the chef (when known), the venue, the
   // neighbourhood and the cuisine.
   opening: text,
@@ -235,7 +235,6 @@ const planningCopy = object({
   paymentDisclosure: text.optional(),
   essentials: planningEssentials,
   season: text,
-  verdictQualifier: text.optional(),
   whenItWorks: whenItWorks.optional(),
   whatItIs: text.optional(),
   howToDoItWell: z.array(object({ label: text, text })).min(1).optional(),
@@ -271,8 +270,6 @@ const common = {
   mapUrl: z.string().url().optional(),
   payment: z.enum(["paid", "hosted", "other"]).optional(),
   priceRange: z.enum(["free", "$", "$$", "$$$", "$$$$"]).optional(),
-  // Every Date Spot uses the same three-state signal; it is also the listing filter.
-  reviewVerdict: z.enum(VERDICTS),
   instagram: z.string().regex(/^[A-Za-z0-9._]{1,30}$/, "Instagram handle without the @").optional(),
   bookingUrl: z.string().url().optional(),
   // The venue's own Google rating, frozen on the day it was recorded. It is
@@ -281,6 +278,13 @@ const common = {
   googleReviews: googleReviews.optional(),
 };
 const category = z.enum(DATE_SPOT_CATEGORIES);
+// Only a Review (a restaurant or bar) is judged: it carries the verdict, a
+// one-line reason on its copy. A Date Spot (an activity or a Chef-led
+// Experience) is informative and carries no verdict; the strict objects
+// reject one. Its When it works rows keep their own states.
+const reviewVerdict = z.enum(VERDICTS);
+/** @param {{ spotType?: string }} spot */
+export const isReview = (spot) => spot.spotType === "restaurant" || spot.spotType === "bar";
 
 const collect = (value, key, found = []) => {
   if (Array.isArray(value)) value.forEach((item) => collect(item, key, found));
@@ -327,8 +331,8 @@ const structure = (copy) => JSON.stringify(shape(copy));
 
 // Strict objects at every level reject old scores as well as undeclared fields.
 export const dateSpotSchema = z.discriminatedUnion("spotType", [
-  object({ ...common, spotType: z.literal("restaurant"), locales: pair(restaurantCopy) }),
-  object({ ...common, spotType: z.literal("bar"), category: category.optional(), locales: pair(barCopy) }),
+  object({ ...common, spotType: z.literal("restaurant"), reviewVerdict, locales: pair(restaurantCopy) }),
+  object({ ...common, spotType: z.literal("bar"), reviewVerdict, category: category.optional(), locales: pair(barCopy) }),
   object({ ...common, spotType: z.literal("activity"), category, locales: pair(planningCopy) }),
   object({ ...common, spotType: z.literal("chef-led-experience"), category, host: object({ name: text, role: z.enum(["chef", "bartender"]) }).optional(), locales: pair(planningCopy) }),
 ]).superRefine((spot, ctx) => {

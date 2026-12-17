@@ -458,7 +458,6 @@
       "height": 800,
       "provenance": "dmd-held-photograph"
     },
-    "reviewVerdict": "conditional",
     "mapUrl": "https://example.com",
     "payment": "paid",
     "priceRange": "free",
@@ -470,7 +469,6 @@
         "metaTitle": "Test Park, Test Quarter: Date Spot Guide",
         "metaDescription": "[TEST ONLY] mechanical fixture describing a Date Spot for checking the bilingual route, its visible modules, metadata and schema output here............",
         "opening": "[TEST ONLY] opening",
-        "verdictReason": "[TEST ONLY] verdict reason",
         "imageAlt": "[TEST ONLY] image description",
         "imageCredit": "[TEST ONLY] image credit",
         "essentials": {
@@ -508,8 +506,7 @@
             "spotId": "test-only-restaurant",
             "walkMinutes": 12
           }
-        ],
-        "verdictQualifier": "[TEST ONLY] in season"
+        ]
       },
       "fr-CA": {
         "title": "[TEST ONLY] Test Park",
@@ -517,7 +514,6 @@
         "metaTitle": "Test Park, Test Quarter: Date Spot Guide",
         "metaDescription": "[TEST ONLY] mechanical fixture describing a Date Spot for checking the bilingual route, its visible modules, metadata and schema output here............",
         "opening": "[TEST ONLY] opening",
-        "verdictReason": "[TEST ONLY] verdict reason",
         "imageAlt": "[TEST ONLY] image description",
         "imageCredit": "[TEST ONLY] image credit",
         "essentials": {
@@ -555,8 +551,7 @@
             "spotId": "test-only-restaurant",
             "walkMinutes": 12
           }
-        ],
-        "verdictQualifier": "[TEST ONLY] in season"
+        ]
       }
     },
     "borough": "Verdun"
@@ -870,7 +865,6 @@
       "height": 800,
       "provenance": "dmd-held-photograph"
     },
-    "reviewVerdict": "favourite",
     "mapUrl": "https://example.com",
     "payment": "paid",
     "priceRange": "free",
@@ -882,7 +876,6 @@
         "metaTitle": "Test Museum, Test Quarter: Date Spot Guide",
         "metaDescription": "[TEST ONLY] mechanical fixture describing a Date Spot for checking the bilingual route, its visible modules, metadata and schema output here............",
         "opening": "[TEST ONLY] opening",
-        "verdictReason": "[TEST ONLY] verdict reason",
         "imageAlt": "[TEST ONLY] image description",
         "imageCredit": "[TEST ONLY] image credit",
         "essentials": {
@@ -921,7 +914,6 @@
         "metaTitle": "Test Museum, Test Quarter: Date Spot Guide",
         "metaDescription": "[TEST ONLY] mechanical fixture describing a Date Spot for checking the bilingual route, its visible modules, metadata and schema output here............",
         "opening": "[TEST ONLY] opening",
-        "verdictReason": "[TEST ONLY] verdict reason",
         "imageAlt": "[TEST ONLY] image description",
         "imageCredit": "[TEST ONLY] image credit",
         "essentials": {

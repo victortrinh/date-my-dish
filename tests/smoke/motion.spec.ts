@@ -47,8 +47,8 @@ test("reduced motion turns off reveals, the settle and the zoom", async ({ page 
     expect(await hiddenRevealCount(page)).toBe(0);
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   }
-  await page.locator("article[data-verdict] a").first().hover();
-  expect(await page.locator("article[data-verdict] img").first().evaluate((img) => getComputedStyle(img).transform)).toBe("none");
+  await page.locator("article[data-spot-card] a").first().hover();
+  expect(await page.locator("article[data-spot-card] img").first().evaluate((img) => getComputedStyle(img).transform)).toBe("none");
 });
 
 test("a card's photo and title share their view-transition names with the post hero", async ({ page }) => {
@@ -56,7 +56,7 @@ test("a card's photo and title share their view-transition names with the post h
   const names = await page.locator("[style*='view-transition-name']").evaluateAll((elements) => elements.map((element) => getComputedStyle(element).viewTransitionName));
   expect(names.length).toBeGreaterThan(0);
   expect(new Set(names).size).toBe(names.length);
-  const card = page.locator("article[data-verdict]").first();
+  const card = page.locator("article[data-spot-card]").first();
   const photo = await card.locator(".arch").evaluate((element) => getComputedStyle(element).viewTransitionName);
   const title = await card.locator("h2, h3").evaluate((element) => getComputedStyle(element).viewTransitionName);
   await page.goto((await card.locator("a").getAttribute("href"))!);

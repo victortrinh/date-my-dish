@@ -39,7 +39,9 @@ const without = (spot, path) => {
 for (const type of ["restaurant", "bar", "activity", "chef-led-experience"]) {
   test(`${type} accepts a complete pair and rejects missing common requirements`, () => {
     accepts(fixture(type));
-    for (const key of ["locales", "freshness", "image", "reporterByline", "name", "neighbourhood", "reviewVerdict"]) {
+    // Only a Review (restaurant or bar) carries a verdict.
+    const required = ["locales", "freshness", "image", "reporterByline", "name", "neighbourhood", ...(type === "restaurant" || type === "bar" ? ["reviewVerdict"] : [])];
+    for (const key of required) {
       rejects(without(fixture(type), key));
     }
     rejects(without(fixture(type), "locales.fr-CA"));
@@ -209,13 +211,12 @@ test("scores cannot be silently stripped at any structured level", () => {
   }
 });
 
-test("Date Spots require category, signal reason, address and practical info; the rest is optional", () => {
+test("Date Spots require category, address and practical info; the rest is optional", () => {
   for (const type of ["activity", "chef-led-experience"]) {
-    accepts(bothLocales(fixture(type), (copy) => { copy.verdictQualifier = token; }));
     for (const key of ["whatItIs", "howToDoItWell", "whenItWorks", "opening", "paymentDisclosure"]) {
       accepts(bothLocales(fixture(type), (copy) => { delete copy[key]; }));
     }
-    for (const key of ["verdictReason", "season", "essentials.address", "essentials.cost", "essentials.hours", "imageAlt"]) {
+    for (const key of ["season", "essentials.address", "essentials.cost", "essentials.hours", "imageAlt"]) {
       rejects(without(fixture(type), `locales.en.${key}`));
     }
     rejects(without(fixture(type), "category"));
@@ -327,8 +328,42 @@ test("cross-collection references must resolve", () => {
 test("editorial targets warn without blocking", () => {
   const spots = dateSpotsSchema.parse(acceptanceCollection());
   assert.ok(editorialWarnings(spots).some((warning) => /internal links/.test(warning)));
-  const favourites = [0, 1, 2, 3].map((index) => ({ ...fixture("activity", `a-${index}`), reviewVerdict: "favourite" }));
+  const favourites = [0, 1, 2, 3].map((index) => ({ ...fixture("restaurant", `r-${index}`), reviewVerdict: "favourite" }));
   assert.ok(editorialWarnings(favourites).some((warning) => /one in four/.test(warning)));
+  // The share counts Reviews only: Date Spots carry no verdict and do not dilute it.
+  const withSpots = [favourites[0], fixture("restaurant", "r-x"), fixture("restaurant", "r-y"), fixture("restaurant", "r-z"), ...[0, 1, 2, 3].map((index) => fixture("activity", `a-${index}`))];
+  assert.ok(!editorialWarnings(withSpots).some((warning) => /one in four/.test(warning)));
+});
+
+test("a Date Spot carries no verdict: the schema rejects one, and a Review still needs its own", () => {
+  for (const type of ["activity", "chef-led-experience"]) {
+    const spot = accepts(fixture(type));
+    assert.equal("reviewVerdict" in spot, false);
+    assert.equal("verdictReason" in spot.locales.en, false);
+    assert.ok(issuePaths({ ...fixture(type), reviewVerdict: "favourite" }).length > 0);
+    for (const field of ["verdictReason", "verdictQualifier", "verdictHeadline", "verdictDetail"]) {
+      rejects(bothLocales(fixture(type), (copy) => { copy[field] = token; }));
+    }
+  }
+  for (const type of ["restaurant", "bar"]) {
+    assert.ok(issuePaths(without(fixture(type), "reviewVerdict")).includes("reviewVerdict"));
+    assert.ok(issuePaths(without(fixture(type), "locales.en.verdictReason")).includes("locales.en.verdictReason"));
+  }
+});
+
+test("a Date Spot's Companion File carries no verdict; a Review's may", async () => {
+  const { companionSchema } = await import("../../src/content-contracts/companion.mjs");
+  for (const spotType of ["activity", "chef-led-experience"]) {
+    assert.equal(companionSchema.safeParse({ id: "test-only", spotType }).success, true);
+    assert.equal(companionSchema.safeParse({ id: "test-only", spotType, reviewVerdict: "favourite" }).success, false);
+    assert.equal(companionSchema.safeParse({ id: "test-only", spotType, locales: { en: { verdictReason: token } } }).success, false);
+  }
+  for (const spotType of ["restaurant", "bar"]) {
+    assert.equal(companionSchema.safeParse({ id: "test-only", spotType, reviewVerdict: "favourite", locales: { en: { verdictReason: token } } }).success, true);
+  }
+  // A Companion File that names no Spot Type is held by the merged record's schema.
+  const { applyCompanion } = await import("../../src/content-contracts/companion.mjs");
+  rejects(applyCompanion(fixture("activity"), { id: "test-only", reviewVerdict: "favourite" }));
 });
 
 test("borough is optional and, when set, one of the Montréal boroughs", () => {
