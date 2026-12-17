@@ -12,7 +12,7 @@ A post loses credibility the moment one line disagrees with another: the opening
 - It never adds a claim. Each finding is fixed by removing practical copy, rewording practical copy so two places say the same thing, or asking the author.
 - When two values disagree, keep the one `sources/{slug}.json` holds. If both or neither are there, ask the author.
 - A conflict that involves the Verdict, a signal (Good for, When it works) or an Author's Words sentence (My note, the verdict paragraph, a chef's answer or recipe) always goes to the author. Remove or reword only practical copy, never Author's Words.
-- A value that depends on the world outside the page (hours, transit, sunset, seasonal closures, rink dates) is never corrected by the reader. Flag it; the fix is a lookup the author confirms (Author Session step 4), with a "check before you go" line where it changes by season.
+- A value that depends on the world outside the page (hours, transit, sunset, seasonal closures, rink dates) is never looked up or corrected by the reader. If the Author Source holds it, align every place to that value and flag it for the author to reconfirm; if not, flag it, and the fix is a lookup the author confirms (Author Session step 4), with a "check before you go" line where it changes by season.
 
 ## How to run it
 
@@ -20,23 +20,23 @@ A post loses credibility the moment one line disagrees with another: the opening
    - the post itself: its entry in `src/content/date-spots.json`, `src/content/extended-profiles.json` or `src/content/contributor-recipes.json`, and its Companion File `src/content/editorial/{slug}.json` (the Companion File's fields win over the record's);
    - `sources/{slug}.json`;
    - each post it links to (Pair it with, Make a night of it picks, chef and recipe links), record and Companion File;
-   - on an edit, each published post that links to this one;
+   - on an edit, each published post that links to this one (find them by searching `src/content/` for the slug);
    - the section "What the reader checks" below.
    Tell it: "Return a list only. Do not edit any file and do not start another subagent." Do not tell it what you expect to find, and do not give it your draft notes.
 2. It returns, for each finding: the places that disagree, quoted with their field paths; which check below it breaks; the smallest fix (remove, align practical copy, or ask the author).
 3. Fix each finding under the rules above, or ask the author. Then run a new reader, at most three rounds in all. Whatever is still found after the third round goes to the author as a question.
 4. When it runs:
-   - New post: after the second read (step 8), on the English only. After the French (step 9), once more on both locales, checking meaning only (the French checks already cover structure).
+   - New post: after the second read (step 8), on the English only. After the French (step 9), again on both locales, checking meaning only, with its own limit of three rounds. A fix made then changes the English and the matching French string (step 9's file and `french apply`).
    - After a change the author asks for at the preview (step 11) that touches a value, a recommendation or a signal.
-   - Edit of a live post: on the whole post after `post.mjs edit {slug} apply`. A finding in a field the author did not ask to change is told to the author and fixed only on their yes. Every fix on an edit goes in the change file and `apply` runs again; never edit the record by hand.
-   - Carousel (step 13): the caption is checked against the page before the author sees it.
+   - Edit of a live post: on the whole post after `post.mjs edit {slug} apply`. A finding in a field the author did not ask to change is told to the author and fixed only on their yes. Every fix on an edit goes in the change file and `apply` runs again; never edit the record by hand. A contradiction in another post is told to the author; fixing it is a separate edit of that post.
+   - Carousel (step 13): in this session, with no subagent, run One fact, one value and One recommendation on the caption against the page before the author sees it.
 5. Tell the author in plain words only what changed that they would notice ("The essentials said 20 minutes and the tips said 50; both now say 35 to 50, your number.").
 
 When the author asks to proofread a live post, run the same read on the published files and report the findings in plain words. Making the fixes is an edit (Author Session, Edit a live post), with the author's answer to "Did you go back, or is this a correction?".
 
 ## What the reader checks
 
-**One fact, one value.** Every time, duration, distance, price, address, hours line, transit line, count or date that appears more than once (opening, verdict, essentials, rows, tips, captions, meta title and description, alt text, Carousel caption) has the same value everywhere. A range in one place and a single number in another must agree. A fact repeated in three or more places is flagged, because repeated values drift apart.
+**One fact, one value.** Every time, duration, distance, price, address, hours line, transit line, count or date that appears more than once (opening, verdict, essentials, rows, tips, captions, meta title and description, alt text, Carousel caption) has the same value everywhere. A range in one place and a single number in another must agree. A fact repeated in three or more places is a note, not a finding: it needs no fix while every value agrees.
 
 **One recommendation.** When the page recommends a route, a time, a dish or an order for the evening, every section points the same way. An alternative is labelled as the alternative.
 
