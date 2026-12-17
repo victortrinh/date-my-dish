@@ -6,7 +6,7 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 
 ## 0. The weekly rhythm
 
-- The backlog is every Make a night of it pick in the published reviews that has no page yet. Picks named by two or more reviews go first (more links in); Social and Romantic picks never get a page (lesson 29).
+- The backlog is every Make a night of it pick in the published reviews that has no page yet. Picks named by two or more reviews go first (more links in); Social and Romantic picks never get a page (CLAUDE.md lesson 29).
 - One spot a week. Prepare it with the `date-spot-prep` skill a week ahead: public facts with sources, timing, pairings, and the author's visit kit.
 - The author visits before the page is written. No visit, no page: the Checked date, the verdict and the When it works states are the author's. One outing can cover three or four spots on the backlog that sit close together.
 - If the author keeps a Date Spot tracker, update its row (status, photos, text, confirmed, FR approved, live link).
@@ -42,11 +42,11 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 
 **Verdict.** The author's (`favourite`, `conditional`, `pass`). The reason is the author's line or one they confirm; the qualifier is short and reads naturally in the box ("best at sunset").
 
-**When it works.** One to four rows, each one the author gave, each a real situation with its season or time in the label ("A winter weekend, before dinner", "Summer, after dinner", "Late at night", "A cold, windy night"). The ideal row first. A plan that works only on weekends or in one season says so.
+**When it works.** One row per situation the author gave, each a real situation with its season or time in the label ("A winter weekend, before dinner", "Summer, after dinner", "Late at night", "A cold, windy night"). The ideal row first. A plan that works only on weekends or in one season says so.
 
 **What it actually is.** Two or three sentences of plain description, one detail a local would add, and what is nothing-to-book or nothing-to-pay.
 
-**How to do it well.** Up to eight tips, only those the author's answers or confirmed facts can answer, each a question people actually search, answered in its first words, then one or two lines of detail:
+**How to do it well.** Tips, only those the author's answers or confirmed facts can answer, each a question people actually search, answered in its first words, then one or two lines of detail:
 - What time should you get there?
 - How do you walk up / get in? (one route, its time first)
 - Can you take the bus or drive? (bus first if asked first; parking and car access)
@@ -82,4 +82,4 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 
 Only what has shipped is listed here. A site change a review proposes goes to a pull request or an issue first, and is added here once it is merged.
 
-- Proposed, not yet merged: richer structured data for Date Spots (a `TouristAttraction` with the full address and `isAccessibleForFree`) and `llms.txt` (pull request #722); the Essentials box right after the hero on phones (pull request #723).
+Nothing has shipped yet.
