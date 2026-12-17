@@ -75,9 +75,10 @@ export function editorialWarnings(spots) {
       }
     }
   }
-  const favourites = spots.filter((spot) => spot.reviewVerdict === "favourite").length;
-  if (spots.length >= 4 && favourites / spots.length > FAVOURITE_SHARE_TARGET) {
-    warnings.push(`${favourites} of ${spots.length} Date Spots are "A favourite"; keep it scarce, roughly one in four`);
+  // Only Reviews carry a verdict, so the share counts Reviews only.
+  const favourites = reviews.filter((spot) => spot.reviewVerdict === "favourite").length;
+  if (reviews.length >= 4 && favourites / reviews.length > FAVOURITE_SHARE_TARGET) {
+    warnings.push(`${favourites} of ${reviews.length} Reviews are "A favourite"; keep it scarce, roughly one in four`);
   }
   return warnings;
 }

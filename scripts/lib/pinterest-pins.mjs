@@ -2,9 +2,11 @@
 // What a Date Spot's pins say and look like. Spec:
 // docs/editorial-publishing-system.md ("Pinterest").
 //
-//   - Copy is assembled from the English meta title, meta description and
-//     verdict line (verdict label + its one-line reason). No new prose, and
-//     never an em-dash.
+//   - Copy is assembled from the English meta title, meta description and,
+//     for a Review, the verdict line (verdict label + its one-line reason).
+//     A Date Spot carries no verdict: its pins use the meta title and
+//     description only, with the page's category label as the kicker. No
+//     new prose, and never an em-dash.
 //   - Images are the post's own photos (the hero plus every photo the page
 //     shows), cropped to 1000x1500 with a title overlay rendered here. No
 //     generated imagery: a landscape photo is letterboxed over a blurred copy
@@ -23,6 +25,11 @@ const ALT_MAX = 500;
 const EN_STRINGS = JSON.parse(readFileSync(new URL("../../src/i18n/en.json", import.meta.url), "utf8"));
 /** The verdict labels the page shows ("A favourite", "Depends on the night", "Not our first pick"). */
 export const VERDICT_LABELS = EN_STRINGS.dateSpot.verdict;
+
+/** The category labels the page shows, a Date Spot's kicker. */
+const CATEGORY_LABELS = EN_STRINGS.dateSpot.category;
+/** @param {{ spotType?: string }} spot */
+const isReview = (spot) => spot.spotType === "restaurant" || spot.spotType === "bar";
 
 const GENERIC_IMAGE = "/images/og-default.jpg";
 
@@ -50,8 +57,12 @@ function verdictReason(copy) {
   return cleanCopy(String(copy.verdictReason ?? "").split(/\n\s*\n/)[0]);
 }
 
-/** "A favourite: A lively brunch and lunch in a large industrial room with plenty of daylight." */
+/**
+ * "A favourite: A lively brunch and lunch in a large industrial room with plenty of daylight."
+ * Null for a Date Spot, which carries no verdict.
+ */
 export function verdictLine(spot) {
+  if (!isReview(spot)) return null;
   const label = VERDICT_LABELS[spot.reviewVerdict];
   if (!label) throw new Error(`${spot.id}: unknown verdict "${spot.reviewVerdict}"`);
   const reason = verdictReason(spot.locales.en);
@@ -80,9 +91,18 @@ export function assemblePinCopy(spot, variant = "title") {
   if (!copy?.metaTitle || !copy?.metaDescription) throw new Error(`${spot.id}: pins need an English meta title and meta description`);
   const metaTitle = cleanCopy(copy.metaTitle);
   const metaDescription = cleanCopy(copy.metaDescription);
+  const { lead, tail } = splitMetaTitle(metaTitle);
+  // A Date Spot carries no verdict: the title variant only, kicked by its category.
+  if (!isReview(spot)) {
+    if (variant !== "title") throw new Error(`${spot.id}: a Date Spot carries no verdict, so it has no "${variant}" pin`);
+    return {
+      title: clip(metaTitle, TITLE_MAX),
+      description: clip(metaDescription, DESCRIPTION_MAX),
+      overlay: { kicker: CATEGORY_LABELS[spot.category] ?? "", heading: lead, subheading: tail },
+    };
+  }
   const verdict = verdictLine(spot);
   const label = VERDICT_LABELS[spot.reviewVerdict];
-  const { lead, tail } = splitMetaTitle(metaTitle);
 
   if (variant === "title") {
     return {
@@ -136,14 +156,18 @@ export function postPhotos(spot) {
 }
 
 /**
- * A Date Spot's pin set: one pin per post photo, alternating the title and
- * verdict variants. A post with a single photo gets both variants on it, so
- * every set carries the meta title and the verdict.
+ * A post's pin set: one pin per post photo. A Review alternates the title and
+ * verdict variants, and a single photo gets both variants on it, so every
+ * set carries the meta title and the verdict. A Date Spot carries no
+ * verdict: every pin is a title pin.
  * @returns {{ imageKey: string, photo: ReturnType<typeof postPhotos>[number], variant: "title" | "verdict" }[]}
  */
 export function planPinSet(spot) {
   const photos = postPhotos(spot);
   if (photos.length === 0) return [];
+  if (!isReview(spot)) {
+    return photos.map((photo) => ({ photo, variant: /** @type {const} */ ("title"), imageKey: `${spot.id}--${photo.key}--title` }));
+  }
   const items = photos.length === 1
     ? [{ photo: photos[0], variant: "title" }, { photo: photos[0], variant: "verdict" }]
     : photos.map((photo, index) => ({ photo, variant: index % 2 === 0 ? "title" : "verdict" }));

@@ -14,7 +14,7 @@ Two visitors, equally important:
 
 ## Product Purpose
 
-Date My Dish is a bilingual (English and Quebec French) Montréal date-night guide: where to go, what to drink, what to make for someone. Every Review and Date Spot carries a plain Verdict with its reason (A favourite, Depends on the night, Not our first pick) and says which kinds of dates a place suits. Success is a reader who can decide, book and plan the rest of the evening from one page.
+Date My Dish is a bilingual (English and Quebec French) Montréal date-night guide: where to go, what to drink, what to make for someone. Every Review carries a plain Verdict with its reason (A favourite, Depends on the night, Not our first pick) and says which kinds of dates a place suits. Date Spots are informative and carry no verdict. Success is a reader who can decide, book and plan the rest of the evening from one page.
 
 ## Positioning
 

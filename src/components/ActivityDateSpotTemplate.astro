@@ -19,7 +19,9 @@ import {
 
 // The planning page for Activities and Chef-led Experiences: when it works,
 // what it is, how to do it well, and "Pair it with", which sends the reader
-// back into the reviews. Review to spot to review.
+// back into the reviews. Review to spot to review. A Date Spot is
+// informative and carries no verdict; its Pair it with cards are Reviews and
+// keep theirs.
 interface Props { spot: PlanningSpot; locale: Locale; }
 const { spot, locale } = Astro.props;
 const copy = spot.locales[copyLocale(locale)];
@@ -129,7 +131,7 @@ const body = "max-w-measure font-body text-body-lg text-ink-muted";
       </div>
 
       <aside class="min-w-0 space-y-10 lg:sticky lg:top-24 lg:self-start">
-        <EssentialsCard spot={spot} locale={locale} settleVerdict />
+        <EssentialsCard spot={spot} locale={locale} />
         <nav aria-labelledby="ideas-title" class="no-print">
           <p id="ideas-title" class="eyebrow">{t(locale, "dateSpot.ideasByType")}</p>
           <ul class="mt-4 space-y-2 font-ui text-body-sm">

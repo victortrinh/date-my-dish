@@ -50,9 +50,11 @@ const valued = {
 /**
  * Answer topics:
  * - `name`, `neighbourhood`, `cuisine`, `price-per-person`, `visit-date`,
- *   `verdict-reason` (the wording the author accepted): free answers
- * - `spot-type`, `verdict`, `payment`, `category` (a Date Spot's): the
- *   answer plus its `value`
+ *   `verdict-reason` (the wording the author accepted; a Review's only):
+ *   free answers
+ * - `spot-type`, `verdict` (a Review's only: a Date Spot carries no
+ *   verdict), `payment`, `category` (a Date Spot's): the answer plus its
+ *   `value`
  * - `edit`: an edit to a live post, asked "Did you go back, or is this a
  *   correction?"; `value` `revisit` (the Checked date moves) or
  *   `correction` (it does not). The answer holds what the author asked
@@ -123,7 +125,7 @@ const authorsWords = object({
   text,
 });
 
-export const authorSourceSchema = object({
+export const authorSourceFields = object({
   slug,
   postType: z.enum(SOURCE_POST_TYPES),
   // The collection records this source backs (usually just the slug).
@@ -135,6 +137,19 @@ export const authorSourceSchema = object({
   authorsWords: z.array(authorsWords),
 });
 
+// A Date Spot is informative and carries no verdict: its Author Session never
+// asks for one, so its source holds no verdict or verdict-reason answer. Only
+// a Review is judged.
+const NO_VERDICT_TOPICS = ["verdict", "verdict-reason"];
+export const authorSourceSchema = authorSourceFields.superRefine((source, ctx) => {
+  if (source.postType !== "date-spot") return;
+  source.answers.forEach((entry, index) => {
+    if (NO_VERDICT_TOPICS.includes(entry.topic)) {
+      ctx.addIssue({ code: "custom", path: ["answers", index, "topic"], message: `a Date Spot carries no verdict: no "${entry.topic}" answer (only Reviews are judged)` });
+    }
+  });
+});
+
 /**
  * A source converted once from the retired Notion snapshots. Its converted
  * text stays as it is; an edit appends to the same five lists a new source
@@ -144,11 +159,11 @@ export const migratedSourceSchema = z.object({
   slug,
   records: z.array(slug).min(1),
   migrated: z.object({ from: z.string() }).passthrough(),
-  story: authorSourceSchema.shape.story.optional(),
-  answers: authorSourceSchema.shape.answers.optional(),
-  facts: authorSourceSchema.shape.facts.optional(),
+  story: authorSourceFields.shape.story.optional(),
+  answers: authorSourceFields.shape.answers.optional(),
+  facts: authorSourceFields.shape.facts.optional(),
   photos: z.unknown().optional(),
-  authorsWords: authorSourceSchema.shape.authorsWords.optional(),
+  authorsWords: authorSourceFields.shape.authorsWords.optional(),
 }).passthrough();
 
 /** @typedef {z.infer<typeof authorSourceSchema>} AuthorSource */

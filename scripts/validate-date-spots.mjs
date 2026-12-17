@@ -3,7 +3,7 @@
 // Fails on a missing required field (naming it), a review under the
 // word-count minimum, a missing image or an unresolved link. Warns, without
 // failing, below the word-count and internal-link targets and when
-// "A favourite" passes one in four.
+// "A favourite" passes one in four Reviews (Date Spots carry no verdict).
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { dateSpotsSchema } from "../src/content-contracts/date-spot.mjs";

@@ -9,7 +9,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  REVIEW_OPTIONAL_SECTIONS, SOURCE_LISTS, authorSourceSchema, parseAuthorSource,
+  REVIEW_OPTIONAL_SECTIONS, SOURCE_LISTS, authorSourceFields, authorSourceSchema, parseAuthorSource,
 } from "../../src/content-contracts/author-source.mjs";
 import { OCCASIONS } from "../../src/content-contracts/date-spot.mjs";
 import { FAVOURITE_SHARE_TARGET } from "../../src/content-contracts/cross-references.mjs";
@@ -71,7 +71,7 @@ function appendToMigrated(source, additions, date) {
   for (const [list, entries] of Object.entries(additions)) {
     if (!Array.isArray(entries)) throw new Error(`"${list}" must be a list`);
     const dated = entries.map((entry) => ({ date, ...entry }));
-    const result = z.array(authorSourceSchema.shape[/** @type {typeof SOURCE_LISTS[number]} */ (list)].element).safeParse(dated);
+    const result = z.array(authorSourceFields.shape[/** @type {typeof SOURCE_LISTS[number]} */ (list)].element).safeParse(dated);
     if (!result.success) issues.push(...result.error.issues.map((issue) => `${list}.${issue.path.join(".")}: ${issue.message}`));
     else next[list] = [...(next[list] ?? []), ...result.data];
   }
@@ -186,14 +186,15 @@ export function checkSourceAppendOnly(source, previous) {
 }
 
 /**
- * Would this Verdict push "A favourite" above one in four?
- * @param {{ id: string, reviewVerdict: string }[]} spots published Date Spots and Reviews (Companion Files merged)
+ * Would this Verdict push "A favourite" above one in four? Only Reviews
+ * carry a verdict, so the share counts Reviews only: a Date Spot is left out.
+ * @param {{ id: string, spotType?: string, reviewVerdict?: string }[]} spots published Date Spots and Reviews (Companion Files merged)
  * @param {string} id the post being made
  * @param {string} verdict the author's Verdict for it
  * @returns {{ favourites: number, total: number, over: boolean, message: string | null }}
  */
 export function favouriteShare(spots, id, verdict) {
-  const others = spots.filter((spot) => spot.id !== id);
+  const others = spots.filter((spot) => spot.id !== id && spot.spotType !== "activity" && spot.spotType !== "chef-led-experience");
   const total = others.length + 1;
   const favourites = others.filter((spot) => spot.reviewVerdict === "favourite").length + (verdict === "favourite" ? 1 : 0);
   const over = verdict === "favourite" && total >= 4 && favourites / total > FAVOURITE_SHARE_TARGET;
@@ -202,7 +203,7 @@ export function favouriteShare(spots, id, verdict) {
     total,
     over,
     message: over
-      ? `With this one, ${favourites} of ${total} posts would be "A favourite", more than one in four. Keep it if you mean it; otherwise "Depends on the night" may fit better.`
+      ? `With this one, ${favourites} of ${total} Reviews would be "A favourite", more than one in four. Keep it if you mean it; otherwise "Depends on the night" may fit better.`
       : null,
   };
 }

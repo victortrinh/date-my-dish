@@ -39,7 +39,7 @@ A bilingual (English and Quebec French) Montréal date-night guide: restaurant a
 
 ## About
 
-Date My Dish is a Montréal-first guide to date nights, reported by Victor. Every post is published in English and Quebec French. There are no scores: each Review and Date Spot carries a qualitative verdict (`A favourite`, `Depends on the night`, `Not our first pick`) with its reason, and reasoned Good-for rows. A venue's Google rating appears only as its own dated snapshot.
+Date My Dish is a Montréal-first guide to date nights, reported by Victor. Every post is published in English and Quebec French. There are no scores: each Review carries a qualitative verdict (`A favourite`, `Depends on the night`, `Not our first pick`) with its reason, and reasoned Good-for rows. Date Spots are informative and carry no verdict. A venue's Google rating appears only as its own dated snapshot.
 
 The full rules (what each post must contain, SEO, performance budgets, the publishing flow) live in [`docs/editorial-publishing-system.md`](docs/editorial-publishing-system.md). Domain terms are in [`CONTEXT.md`](CONTEXT.md).
 
