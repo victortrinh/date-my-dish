@@ -1,0 +1,85 @@
+# Date Spot playbook
+
+How to make a Date Spot page that a reader planning a date trusts and uses, and that search engines and AI assistants quote. Every rule here was settled on a real page (the first was Belvédère Kondiaronk, December 2026) and is kept current as posts are made: when a reader review or the author settles a new rule, it is added here in the same line of work, and the patterns readers keep finding go to `docs/reader-review-lessons.md`.
+
+This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUDE.md`: when they disagree, they win, and this file is fixed. The truth rule comes first everywhere: nothing on the page that the author did not say or confirm.
+
+## 0. The weekly rhythm
+
+- The backlog is every Make a night of it pick in the published reviews that has no page yet. Picks named by two reviews go first (two links in); Social and Romantic picks never get a page (lesson 29).
+- One spot a week. Prepare it with the `date-spot-prep` skill a week ahead: public facts with sources, timing, pairings, and the author's visit kit.
+- The author visits before the page is written. No visit, no page: the Checked date, the verdict and the When it works states are the author's. One outing can cover three or four spots on the backlog that sit close together.
+- Track every spot in the Date Spot tracker (status, photo status, text status, author confirmed, FR approved, live link).
+
+## 1. Before the visit (`date-spot-prep`)
+
+- Public facts, each with its source, for the author to confirm: address, hours (the place and any building on it, washrooms), cost and what is not free, booking, transit (line, stop, walk from the stop), parking and whether cars can reach it, step-free access, seasonal changes (closures, rinks, detours), the official page.
+- Timing: sunset in the month of the visit and at the summer and winter extremes; what that means for "before dinner" or "after dinner".
+- Pairings: the published reviews that name the spot, their addresses, and how to get from the spot to each (one line each).
+- The visit kit for the author: the questions below and a shot list.
+
+**The author's questions** (answers by voice are fine):
+1. Getting there: which way, how long, how it felt.
+2. Arriving: the first thing you notice.
+3. Where to stand or sit; where to avoid.
+4. The crowd: how many, romantic or busy.
+5. The moment: what happens at the best time (sunset, show, first course).
+6. Comfort: cold, noise, seats, how long you could stay.
+7. Inside or extras: worth it or not.
+8. Leaving: how you left, and whether it was easy.
+9. Verdict: would you bring a first date here; who would you not bring.
+10. One line for a friend.
+
+**Shot list:** the place you recognise from the street or path (the hero), the main view or activity at its best time, the way in (stairs, door, path), people using it, one detail, and one in the other light (dusk or dark) when the visit spans it. Real photos only, the author's own. No AI images, no stock in the hero. A licensed photo (venue press kit, Unsplash, Wikimedia) needs the photo rules to allow it first, with its credit.
+
+## 2. The page
+
+**Meta title.** `{Name}, {Neighbourhood}: {what it is for a date}`, 46 characters or fewer, the same pattern in French (`{Nom}, {quartier} : ...`). Count it.
+
+**Meta description.** 120 to 160 characters, written from the page: what, when to go, how to get there, the season, the price ("Free, 6am to midnight"). The French carries the same facts.
+
+**Opening.** One or two sentences: what it is, where, for whom, when it works, built from the author's own lines. Answers "is it worth it" in the first sentence. No word twice.
+
+**Verdict.** The author's (`favourite`, `conditional`, `pass`). The reason is the author's line or one they confirm; the qualifier is short and reads naturally in the box ("best at sunset").
+
+**When it works.** Two to four rows, each a real situation with its season or time in the label ("A winter weekend, before dinner", "Summer, after dinner", "Late at night", "A cold, windy night"). The ideal row first. A plan that works only on weekends or in one season says so.
+
+**What it actually is.** Two or three sentences of plain description, one detail a local would add, and what is nothing-to-book or nothing-to-pay.
+
+**How to do it well.** Six to eight tips, each a question people actually search, answered in its first words, then one or two lines of detail:
+- What time should you get there?
+- How do you walk up / get in? (one route, its time first)
+- Can you take the bus or drive? (bus first if asked first; parking and car access)
+- Is it safe at night? (the searched question; what is fine and what to avoid)
+- How do you get to dinner from here? (one line per paired restaurant, named)
+- Is it open in winter? (and the seasonal extra, with "check before you go")
+- Are there washrooms or food?
+- Can you get there with a stroller or wheelchair?
+
+**Essentials box.** A few words per line; the detail goes in the tips. Category; Cost ("Free"); Allow (what it measures: "35 to 50 min walk up from downtown; stay until the lights come on"); Season ("All year"); Booking ("Not needed"); Hours ("6am to midnight, daily"); Transit (metro, bus, stop, walk); Address; `stepFree` when the author confirmed access. Map link.
+
+**Pair it with.** The published reviews that recommend this spot. Their Make a night of it pick gets this page's `spotId` and the same category when the page publishes (a Companion File change).
+
+## 3. Rules that keep it trustworthy
+
+- One fact, one value; one recommendation, with the alternative labelled. Say each fact once.
+- Advice survives the season and the dark: no icy stairs in a winter plan, no forest trail after dark, no taxi where cars cannot go, no path to a stop that the page says to avoid.
+- Outside facts (hours, transit, sunset, rinks, closures) come from a source the author confirms, with "check before you go" where they change.
+- "Free" only for what is free; say what is paid.
+- Never imply a visit, a crowd level or a moment the author did not report.
+- The French is Quebec French (souper, fin de semaine, stationnement, noirceur, "une course en taxi", "bottes qui ne glissent pas"), written for a French reader, not translated sentence by sentence, saying exactly what the English says.
+
+## 4. Before "publish"
+
+1. Second read (step 8): every claim traces to the author.
+2. Consistency read (step 8b): nothing disagrees with anything else, the linked reviews or the other language.
+3. Checks (step 10) and the preview (step 11), phone first.
+4. Reader review (step 11b): fresh readers planning a date score it until 10.
+5. Lessons and this playbook updated with anything new.
+6. After it publishes: the linked reviews' picks get the `spotId`, the tracker row gets the live link, the Carousel and pins follow.
+
+## 5. Site rules that serve every Date Spot
+
+- Structured data: activity Date Spots describe the place as a `TouristAttraction` (chef-led experiences as a `Place`) with its full address when it parses, and `isAccessibleForFree` only for an unconditional "Free". No Review, AggregateRating or FAQPage markup.
+- `public/llms.txt` describes the site for AI assistants.
+- On phones the Essentials box comes right after the hero.
