@@ -1,37 +1,43 @@
 # Reader review lessons
 
-What fresh readers keep finding, kept so the next post starts where the last one finished. Claude reads this file before drafting (Author Session step 7) and adds to it after every reader review (`.claude/skills/reader-review/SKILL.md`). One line per pattern, the general rule, not the post: a pattern found again gets its count raised, not a new line. A lesson never overrides the truth rule or the page contract.
+What fresh readers keep finding, kept so the next post starts where the last one finished. Claude reads this file before drafting (Author Session step 7) and adds to it after every reader review (`.claude/skills/reader-review/SKILL.md`). A lesson never overrides the truth rule, the page contract or a refusal in `data/seo-suggestions.json`.
+
+How to keep it:
+- One line per pattern, written as a general rule, ending with `(count, last post)`: how many posts it was found on, and the most recent one.
+- Before adding a line, merge the finding into an existing line if it fits, and raise its count.
+- Keep the file under 40 lines. To make room, drop the line with the lowest count.
+- On a merge conflict between two post branches, keep both sides and add up the counts.
 
 ## Opening and verdict
 
-- Use the author's own lines in the opening and the verdict reason; a line Claude wrote in their place reads as an opinion they never gave. (Kondiaronk, December 2026)
-- The opening says what, where, for whom and when it works, and never says one word ("free", "sunset") twice. (Kondiaronk)
+- Build the opening and the proposed verdict reason from the author's own lines, and have the author confirm the reason. (1, Kondiaronk)
+- The opening says what, where, for whom and when it works, and never says one word ("free", "sunset") twice. (1, Kondiaronk)
 
 ## Answers
 
-- Every question label is answered in its first words ("Yes, both.", "The terrace, yes; the trails, no."), then the detail. (Kondiaronk, 3 rounds)
-- Answer the question the way people search it ("Is Mount Royal safe at night?"), not a narrower one ("Is it safe to walk down?"). (Kondiaronk)
-- When a label asks two things, answer them in the order asked. (Kondiaronk)
+- Every question label is answered in its first words ("Yes, both.", "The terrace, yes; the trails, no."), then the detail. (1, Kondiaronk)
+- Answer the question the way people search it ("Is Mount Royal safe at night?"), not a narrower one ("Is it safe to walk down?"). (1, Kondiaronk)
+- When a label asks two things, answer them in the order asked. (1, Kondiaronk)
 
 ## One fact, one recommendation
 
-- Give one route, one time, one order for the evening; the alternative is labelled as the alternative and points the same way everywhere (opening, essentials, rows, tips). (Kondiaronk, 3 rounds)
-- A plan that only works in one season or on weekends says so in its row ("A winter weekend", "On a weekday, that means leaving work early"). (Kondiaronk)
-- Advice must survive the season: no winter plan that sends readers up icy stairs. (Kondiaronk)
-- Never send a reader where a car, taxi or bus cannot go; check access before writing "take a taxi". (Kondiaronk)
+- Give one route, one time, one order for the evening; the alternative is labelled as the alternative and points the same way everywhere (opening, essentials, rows, tips). (1, Kondiaronk)
+- A plan that only works in one season or on weekends says so in its row ("A winter weekend", "On a weekday, that means leaving work early"). (1, Kondiaronk)
+- Advice must survive the season: no winter plan that sends readers up icy stairs. (1, Kondiaronk)
+- Never send a reader where a car, taxi or bus cannot go; check access before writing "take a taxi". (1, Kondiaronk)
 
 ## Essentials and layout
 
-- Essentials values are a few words each; detail goes in the tips. A label that can be misread ("Allow") gets a value that says what it measures. (Kondiaronk)
-- Say each fact once; repeated hours, prices and sunset times drift apart. (Kondiaronk)
-- Transit directions are one line per destination. (Kondiaronk)
+- Essentials values are a few words each; detail goes in the tips. A label that can be misread ("Allow") gets a value that says what it measures. (1, Kondiaronk)
+- Say each fact once; repeated hours, prices and sunset times drift apart. (1, Kondiaronk)
+- Transit directions are one line per destination. (1, Kondiaronk)
 
 ## French
 
-- Quebec French, never a translation of the English sentence shape ("Visez le coucher du soleil", not "c'est le moment"); "une course en taxi", "bottes qui ne glissent pas". (Kondiaronk)
-- The French meta description carries the same facts as the English (hours included). (Kondiaronk)
+- Quebec French, never a translation of the English sentence shape ("Visez le coucher du soleil", not "c'est le moment"); "une course en taxi", "bottes qui ne glissent pas". (1, Kondiaronk)
+- The French meta description carries the same facts as the English (hours included). (1, Kondiaronk)
 
 ## Outside facts
 
-- Seasonal facts (rinks, chalet hours, detours) carry a "check before you go" line. (Kondiaronk)
-- Never write "free" for something with paid parts; say what is free and what is not ("free entry, skate rentals on site"). (Kondiaronk)
+- Seasonal facts (rinks, chalet hours, detours) carry a "check before you go" line. (1, Kondiaronk)
+- Never write "free" for something with paid parts; say what is free and what is not ("free entry, skate rentals on site"). (1, Kondiaronk)

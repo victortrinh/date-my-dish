@@ -21,8 +21,8 @@ It also reads as an SEO and AI-search editor for that reader's searches (the pos
 ## What the reader gets
 
 - The post's record and Companion File (both locales) and `sources/{slug}.json`.
-- Phone and desktop screenshots of the English and the French preview (step 11), taken after the last fix.
-- The page rules it must respect in any suggestion: meta title 46 characters or fewer and starting `{Name}, {Neighbourhood}`, meta description 120 to 160, no em dashes, no claim the Author Source does not hold, no implied visit, the Allowed Edits for Author's Words.
+- Phone and desktop screenshots of the English and the French preview (step 11), taken after the last fix and saved as files whose paths you give it; if they cannot be saved, the `en` and `fr` preview addresses to open at phone and desktop width.
+- The page rules it must respect in any suggestion: the meta title pattern the spec sets for this post type, 46 characters or fewer, meta description 120 to 160, no em dashes, no claim the Author Source does not hold, no implied visit, the Allowed Edits for Author's Words.
 - This instruction: "Score the page out of 10. 10 means you would decide (or plan your date) from it with no hesitation and genuinely cannot find anything to improve; do not invent issues to fill space. List every remaining issue, ranked, with its field path, what is wrong for you as the reader, and the exact replacement text in English and French. List separately anything only the author can supply (a fact, an opinion, a photo, a visit) under 'For the author'; those are not counted in the score. Return the list only: do not edit any file and do not start another subagent."
 
 Never tell the reader the score you expect, the earlier scores or what the earlier rounds found.
@@ -40,10 +40,10 @@ Never tell the reader the score you expect, the earlier scores or what the earli
 ## The loop
 
 1. Take fresh screenshots (step 11) and start round 1.
-2. Fix every issue under the truth rule: rewrite or move practical copy, cut filler, shorten, restructure. Never add a fact, an opinion, a price or a dish the Author Source does not hold; an issue that needs one becomes a question for the author (saved as an answer before it reaches the page). Author's Words change only with the Allowed Edits; an issue in them goes to the author. Change the English and the matching French together (step 9's file and `french apply`).
+2. Fix every issue under the truth rule: rewrite or move practical copy, cut filler, shorten, restructure. Never add a fact, an opinion, a price or a dish the Author Source does not hold; an issue that needs one becomes a question for the author (saved as an answer before it reaches the page). Author's Words change only with the Allowed Edits; an issue in them goes to the author. Change the English and the matching French together (step 9's file and `french apply`). Never make a change the author refused in `data/seo-suggestions.json`.
 3. If a fix touched a value, a recommendation or a signal, run the consistency read again (step 8b). Run the checks (step 10) and refresh the preview.
 4. Start the next round with a new reader. Repeat until a reader scores 10 with no issues.
-5. After the fifth round, or as soon as every remaining issue is under "For the author", stop: ask the author those questions in plain words, save the answers, and run the loop again from round 1.
+5. Stop after the fifth round, or sooner when every remaining issue is under "For the author". Ask the author those questions in plain words and save the answers. Then run one more loop of at most five rounds. If it still does not reach 10, show the author the last score and every open issue, and let them decide.
 6. Add what this review taught to `docs/reader-review-lessons.md`: one line per pattern, as a general rule, raising the count when a pattern is already there. Commit it with the post.
 7. Tell the author the final score in one line, what changed that they would notice, and what is still waiting for them. "Publish" happens only after a 10, or when the author has seen what is left and says to publish anyway.
 
