@@ -69,13 +69,16 @@ const body = "max-w-measure font-body text-body-lg text-ink-muted";
 
     {/* One Essentials card, first in the DOM so phones read it right after the
         hero. On desktop it tops the sidebar column; the card can be taller
-        than the window, so it scrolls, and Book and Map move to the top of a
-        sticky block under it that also holds the rest of the sidebar (last in
-        the column, so it never slides over anything). The body spans both rows. */}
-    <div class="mt-section-sm grid grid-cols-[minmax(0,1fr)] gap-16 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:gap-y-10">
-      <EssentialsCard spot={spot} locale={locale} settleVerdict actionsBelowLg class="min-w-0 lg:col-start-2 lg:row-start-1" />
+        than the window, so it scrolls, and Book and Map move to a sticky block
+        under it (row 2, which spans the body, so the block never slides over
+        anything), with the date ideas. The rest of the sidebar sits in row 3
+        and scrolls normally, so nothing in it is ever held below the fold. The
+        card links to the sticky block, which comes after the body in the DOM,
+        so keyboard users reach Book and Map right after the card. */}
+    <div class="mt-section-sm grid grid-cols-[minmax(0,1fr)] gap-16 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr_auto] lg:gap-y-10">
+      <EssentialsCard spot={spot} locale={locale} settleVerdict actionsTarget="spot-actions" class="min-w-0 lg:col-start-2 lg:row-start-1" />
 
-      <div class="min-w-0 space-y-section-sm lg:col-start-1 lg:row-span-2 lg:row-start-1">
+      <div class="min-w-0 space-y-section-sm lg:col-start-1 lg:row-span-3 lg:row-start-1">
         {copy.whenItWorks && <section aria-labelledby="works-title" class="border-t border-line-strong pt-8">
           <h2 id="works-title" data-reveal class={h2}>{t(locale, "dateSpot.h.whenItWorks")}</h2>
           <ul class="mt-6 divide-y divide-line border-y border-line">
@@ -136,26 +139,27 @@ const body = "max-w-measure font-body text-body-lg text-ink-muted";
         <CorrectionLine locale={locale} class="border-t border-line pt-6" />
       </div>
 
-      <div class="min-w-0 space-y-10 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2 lg:self-start">
+      <div id="spot-actions" class="min-w-0 scroll-mt-24 space-y-10 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2 lg:self-start">
         {/* No box of its own: the buttons line up with the card's text column (its
             lg padding), and a rule sets them off from the links under them. */}
         <EssentialsActions spot={spot} locale={locale} desktopOnly class="border-b border-line px-8 pb-6" />
-        <aside class="min-w-0 space-y-10">
-          <nav aria-labelledby="ideas-title" class="no-print">
-            <p id="ideas-title" class="eyebrow">{t(locale, "dateSpot.ideasByType")}</p>
-            <ul class="mt-4 space-y-2 font-ui text-body-sm">
-              {categoriesWithContent.map((key) => <li><a href={categoryPath(key, locale)} aria-current={key === category ? "page" : undefined} class:list={["link-draw", key === category ? "font-semibold text-ink" : "text-ink-muted hover:text-ink"]}>{t(locale, `dateSpot.category.${key}`)}</a></li>)}
-            </ul>
-          </nav>
-          {moreInCategory.length > 0 && <div>
-            <p class="eyebrow">{tf(locale, "dateSpot.moreCategory", { category: categoryLabel })}</p>
-            <ul class="mt-4 space-y-3 font-ui text-body-sm">
-              {moreInCategory.map((item) => <li class="flex justify-between gap-3"><a href={dateSpotPath(item, locale)} class="link-draw">{item.name}</a><span class="text-ink-subtle">{item.neighbourhood}</span></li>)}
-            </ul>
-          </div>}
-          <NewsletterSignup locale={locale} compact />
-        </aside>
+        <nav aria-labelledby="ideas-title" class="no-print">
+          <p id="ideas-title" class="eyebrow">{t(locale, "dateSpot.ideasByType")}</p>
+          <ul class="mt-4 space-y-2 font-ui text-body-sm">
+            {categoriesWithContent.map((key) => <li><a href={categoryPath(key, locale)} aria-current={key === category ? "page" : undefined} class:list={["link-draw", key === category ? "font-semibold text-ink" : "text-ink-muted hover:text-ink"]}>{t(locale, `dateSpot.category.${key}`)}</a></li>)}
+          </ul>
+        </nav>
       </div>
+
+      <aside class="min-w-0 space-y-10 lg:col-start-2 lg:row-start-3">
+        {moreInCategory.length > 0 && <div>
+          <p class="eyebrow">{tf(locale, "dateSpot.moreCategory", { category: categoryLabel })}</p>
+          <ul class="mt-4 space-y-3 font-ui text-body-sm">
+            {moreInCategory.map((item) => <li class="flex justify-between gap-3"><a href={dateSpotPath(item, locale)} class="link-draw">{item.name}</a><span class="text-ink-subtle">{item.neighbourhood}</span></li>)}
+          </ul>
+        </div>}
+        <NewsletterSignup locale={locale} compact />
+      </aside>
     </div>
   </article>
 </DateSpotLayout>

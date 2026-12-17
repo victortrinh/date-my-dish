@@ -93,13 +93,17 @@ test("the spot page, chef page, recipe card and listings render and link back in
   expect((await page.goto("/en/date-spots/neighbourhood/test-quarter/"))?.status()).toBe(200);
 });
 
+// The viewport-looping tests set their own sizes, so one project runs them.
+const ownViewport = (projectName: string) => projectName !== "desktop-light";
+
 for (const width of [390, 768, 1024, 1280]) {
-  test(`an activity page reads the essentials first on phones and keeps them atop the sidebar on desktop (${width}px)`, async ({ page }) => {
+  test(`an activity page reads the essentials first on phones and keeps them atop the sidebar on desktop (${width}px)`, async ({ page }, testInfo) => {
+    test.skip(ownViewport(testInfo.project.name), "sets its own viewport; runs once, in desktop-light");
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/en/date-spots/test-only-activity/");
     const headings = (await page.locator("article h2").allTextContents()).map((heading) => heading.trim());
-    expect(headings.slice(0, 2)).toEqual(["The essentials", "When it works"]);
-    await expect(page.locator("article h2", { hasText: "The essentials" })).toHaveCount(1);
+    expect(headings.slice(0, 2)).toEqual([enLabels.dateSpot.essentials, enLabels.dateSpot.h.whenItWorks]);
+    await expect(page.locator("article h2", { hasText: enLabels.dateSpot.essentials })).toHaveCount(1);
     const card = await page.locator("section[aria-labelledby='essentials-title']").boundingBox();
     const works = await page.locator("section[aria-labelledby='works-title']").boundingBox();
     const ideas = await page.locator("#ideas-title").boundingBox();
@@ -116,25 +120,48 @@ for (const width of [390, 768, 1024, 1280]) {
     // and tablets, the sticky block's on desktop).
     await expect(page.getByRole("link", { name: enLabels.dateSpot.book, exact: true })).toHaveCount(1);
     await expect(page.getByRole("link", { name: enLabels.dateSpot.map, exact: true })).toHaveCount(1);
+    // On desktop the card links to the sticky block, so the next Tab after it
+    // lands on Book; below lg the card holds Book and Map and the link is gone.
+    const jump = page.getByRole("link", { name: enLabels.dateSpot.toBookAndMap, exact: true });
+    if (width >= 1024) {
+      await expect(jump).toHaveCount(1);
+      await jump.focus();
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("link", { name: enLabels.dateSpot.book, exact: true })).toBeFocused();
+    } else {
+      await expect(jump).toHaveCount(0);
+    }
   });
 }
 
-test("Book and Map stick to the top of the desktop sidebar once the card has scrolled away", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/en/date-spots/test-only-activity/");
-  const card = page.locator("section[aria-labelledby='essentials-title']");
-  const map = page.getByRole("link", { name: enLabels.dateSpot.map, exact: true });
-  const top = async () => (await map.boundingBox())?.y ?? Number.NaN;
-  // Scroll until the whole card is above the window; the block then sits at top-24 (96px).
-  const box = await card.boundingBox();
-  if (!box) throw new Error("missing the Essentials card");
-  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), box.y + box.height + 1);
-  const scrolled = await card.boundingBox();
-  expect((scrolled?.y ?? 0) + (scrolled?.height ?? 0)).toBeLessThan(0);
-  expect(Math.abs((await top()) - 96)).toBeLessThanOrEqual(4);
-  await page.evaluate(() => window.scrollBy({ top: 400, behavior: "instant" }));
-  expect(Math.abs((await top()) - 96)).toBeLessThanOrEqual(4);
-});
+for (const [width, height] of [[1280, 800], [1024, 600]]) {
+  test(`Book and Map stick to the top of the desktop sidebar once the card has scrolled away, and Subscribe still scrolls into view (${width}x${height})`, async ({ page }, testInfo) => {
+    test.skip(ownViewport(testInfo.project.name), "sets its own viewport; runs once, in desktop-light");
+    await page.setViewportSize({ width, height });
+    await page.goto("/en/date-spots/test-only-activity/");
+    const card = page.locator("section[aria-labelledby='essentials-title']");
+    const map = page.getByRole("link", { name: enLabels.dateSpot.map, exact: true });
+    const top = async () => (await map.boundingBox())?.y ?? Number.NaN;
+    // Scroll until the whole card is above the window; the block then sits at top-24 (96px).
+    const box = await card.boundingBox();
+    if (!box) throw new Error("missing the Essentials card");
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), box.y + box.height + 1);
+    const scrolled = await card.boundingBox();
+    expect((scrolled?.y ?? 0) + (scrolled?.height ?? 0)).toBeLessThan(0);
+    expect(Math.abs((await top()) - 96)).toBeLessThanOrEqual(4);
+    await page.evaluate(() => window.scrollBy({ top: 200, behavior: "instant" }));
+    expect(Math.abs((await top()) - 96)).toBeLessThanOrEqual(4);
+    // Only Book, Map and the date ideas stick, and they fit the window; the
+    // newsletter scrolls with the page, so Subscribe is never held below the fold.
+    const block = await page.locator("#spot-actions").boundingBox();
+    if (!block) throw new Error("missing the sticky block");
+    expect(block.y + block.height).toBeLessThanOrEqual(height);
+    const subscribe = page.locator("article aside").getByRole("button", { name: enLabels.newsletter.subscribe });
+    await subscribe.scrollIntoViewIfNeeded();
+    await expect(subscribe).toBeInViewport();
+  });
+}
 
 test("the Date Spots listing holds activities only, grouped by category", async ({ page }) => {
   await page.goto("/en/date-spots/");

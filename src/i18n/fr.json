@@ -422,6 +422,8 @@
     "googleTheirs": "Leur note sur Google, pas la nôtre.",
     "book": "Réserver",
     "map": "Carte",
+    "toBookAndMap": "Aller aux boutons Réserver et Carte",
+    "toMap": "Aller au bouton Carte",
     "disclosure": "Divulgation",
     "visited": "Visité",
     "hostedBy": "Animé par {name}",
