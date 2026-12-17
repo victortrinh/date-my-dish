@@ -31,7 +31,7 @@ How to keep it:
 
 - Essentials values are a few words each; detail goes in the tips. A label that can be misread ("Allow") gets a value that says what it measures. (1, Kondiaronk)
 - Say each fact once; repeated hours, prices and sunset times drift apart. (1, Kondiaronk)
-- Transit directions are one line per destination, each named with its neighbourhood, and the simplest option first ("a taxi from Maison Smith"). (1, Kondiaronk)
+- Transit directions are one line per destination, each named with its neighbourhood, and the simplest option first ("a taxi from {landmark}"). (1, Kondiaronk)
 - The transit line in the essentials says the whole trip: metro, bus, stop, walk. (1, Kondiaronk)
 
 ## French
@@ -44,4 +44,4 @@ How to keep it:
 
 - Write evergreen: seasons, not dates; no named temporary exhibitions, shows, works or detours in the body. Cover them with one general line of what is always true plus where to check what is on now ("check what's on at {official site}"); anything time-bound goes in a dated update line. (1, Kondiaronk)
 - Seasonal facts (rinks, chalet hours, detours) carry a "check before you go" line. (1, Kondiaronk)
-- Never write "free" for something with paid parts; say what is free and what is not ("free entry, skate rentals on site"). (1, Kondiaronk)
+- Never write "free" for something with paid parts; say what is free and what is not ("free entry, {paid extra} on site"). (1, Kondiaronk)

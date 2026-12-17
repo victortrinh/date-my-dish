@@ -36,7 +36,7 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 
 **Meta title.** Leads with `{Name}, {Neighbourhood}`, 46 characters or fewer, no fixed suffix (for example "{Name}, {Neighbourhood}: Date Idea"); the French leads the same way. Count it.
 
-**Meta description.** 120 to 160 characters, written from the page: what, when to go, how to get there, the season, the price ("Free, 6am to midnight"). The French carries the same facts.
+**Meta description.** 120 to 160 characters, written from the page: what, when to go, how to get there, the season, the price ("Free, {hours}"). The French carries the same facts.
 
 **Opening.** One or two sentences: what it is, where, for whom, when it works, built from the author's own lines. Answers "is it worth it" in the first sentence. No key word ("free", "sunset") twice.
 
@@ -56,7 +56,7 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 - Are there washrooms or food?
 - Can you get there with a stroller or wheelchair?
 
-**Essentials box.** A few words per line; the detail goes in the tips. `essentials.duration` (shown as Allow; say what it measures: "35 to 50 min walk up from downtown; stay until the lights come on"), `essentials.cost` (required: "Free"), `essentials.hours` (required: "6am to midnight, daily"), `copy.season` (required, shown as Season: "All year"), `essentials.booking` ("Not needed"), `essentials.transit` (metro, bus, stop, walk), `essentials.address` (required), `essentials.stepFree` only when the author confirmed access. Category comes from the Companion File. The Map link comes from `mapUrl`.
+**Essentials box.** A few words per line; the detail goes in the tips. `essentials.duration` (shown as Allow; say what it measures: "{range} walk up from {start}; stay until {moment}"), `essentials.cost` (required: "Free"), `essentials.hours` (required: "6am to midnight, daily"), `copy.season` (required, shown as Season: "All year"), `essentials.booking` ("Not needed"), `essentials.transit` (metro, bus, stop, walk), `essentials.address` (required), `essentials.stepFree` only when the author confirmed access. Category comes from the Companion File. The Map link comes from `mapUrl`.
 
 **Pair it with.** The published reviews that recommend this spot. When the page publishes, their Make a night of it pick gets this page's `spotId` (Companion File). A different category on that pick is a question for the author, made as an edit of that review.
 
