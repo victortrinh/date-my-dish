@@ -26,9 +26,9 @@ A post loses credibility the moment one line disagrees with another: the opening
 2. It returns, for each finding: the places that disagree, quoted with their field paths; which check below it breaks; the smallest fix (remove, align practical copy, or ask the author).
 3. Fix each finding under the rules above, or ask the author. Then run a new reader, at most three rounds in all. Whatever is still found after the third round goes to the author as a question.
 4. When it runs:
-   - New post: after the second read (step 8), on the English only. After the French (step 9), again on both locales, checking meaning only, with its own limit of three rounds. A fix made then changes the English and the matching French string (step 9's file and `french apply`).
+   - New post: after the second read (step 8), on the English only. After the French (step 9), again on both locales, checking meaning only, with its own limit of three rounds. A fix made then changes the English in the draft, then the matching string in step 9's file, then runs `french apply` again.
    - After a change the author asks for at the preview (step 11) that touches a value, a recommendation or a signal.
-   - Edit of a live post: on the whole post after `post.mjs edit {slug} apply`. A finding in a field the author did not ask to change is told to the author and fixed only on their yes. Every fix on an edit goes in the change file and `apply` runs again; never edit the record by hand. A contradiction in another post is told to the author; fixing it is a separate edit of that post.
+   - Edit of a live post: on the whole post after `post.mjs edit {slug} apply`. A finding in a field the author did not ask to change is told to the author and fixed only on their yes. Put the fixes in a new change file that names only the fixed fields, with no `update` or `googleReview` (those were already appended), and apply it; never edit the record by hand. A contradiction in another post is told to the author; fixing it is a separate edit of that post.
    - Carousel (step 13): in this session, with no subagent, run One fact, one value and One recommendation on the caption against the page before the author sees it.
 5. Tell the author in plain words only what changed that they would notice ("The essentials said 20 minutes and the tips said 50; both now say 35 to 50, your number.").
 
