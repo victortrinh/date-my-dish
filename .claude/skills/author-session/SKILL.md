@@ -251,7 +251,7 @@ The post check runs the Source Check on the draft: each sentence of an Author's 
 
 ## 7. The draft
 
-Before writing, read `docs/reader-review-lessons.md`: what fresh readers found in earlier posts. Draft so none of it needs finding again; the truth rule and the page contract still come first.
+Before writing, read `docs/reader-review-lessons.md`: what fresh readers found in earlier posts. Write every sentence by the `post-copy` skill (`.claude/skills/post-copy/SKILL.md`): answer first, evergreen, a general line for anything specific, one fact in one place, short, the author's voice kept. Draft so none of the lessons needs finding again; the truth rule and the page contract still come first.
 
 Write the record and the Companion File under the drafting hierarchy (spec, SEO rules): truth, then the page contract, then SEO and AI-SEO, then voice. In practice:
 
@@ -292,7 +292,7 @@ Once the second read passes, run the consistency read (`.claude/skills/consisten
 
 ## 9. The French
 
-Once the English has passed the second read and the consistency read, translate it into Quebec French, section by section, in this session. The French says exactly what the English says: no sentence added, dropped or softened, the same numbers, names and links.
+Once the English has passed the second read and the consistency read, translate it (by the `post-copy` skill's Quebec French rules) into Quebec French, section by section, in this session. The French says exactly what the English says: no sentence added, dropped or softened, the same numbers, names and links.
 
 ```
 node scripts/post.mjs french {slug} sheet
@@ -345,7 +345,7 @@ When the author asks for changes in plain words, make them under the same rules 
 
 ## 11b. The reader review
 
-Before "publish", run the reader review (`.claude/skills/reader-review/SKILL.md`): a new reader who is choosing a restaurant or planning a date scores the page out of 10, you fix what they find under the truth rule, and a new reader scores it again, until a reader gives 10 with no issues. Anything only the author can supply becomes a question for them. Run at most five rounds, stopping sooner when every remaining issue is one only the author can supply; then ask the author those questions, save the answers, and run at most five more rounds, even when there was nothing to ask; if it is still not 10, show the author the last score and every open issue. Tell the author the final score in one line. "Publish" waits for a 10, unless the author has seen what is left and says to publish anyway. An edit runs it too, on the whole post, before its "publish".
+Before "publish", run the reader review (`.claude/skills/reader-review/SKILL.md`): a new reader who is choosing a restaurant or planning a date scores the page out of 10, you fix what they find under the truth rule, and a new reader scores it again, until a reader gives 10 with no issues. Anything only the author can supply becomes a question for them. Run at most five rounds, stopping sooner when nothing is left but items under "For the author"; then ask the author those questions, save the answers, and run at most five more rounds, even when there was nothing to ask; if it is still not 10, show the author the last score and every open issue. Tell the author the final score in one line. "Publish" waits for a 10, unless the author has seen what is left and says to publish anyway. An edit runs it too, on the whole post, before its "publish".
 
 ## 12. Publish
 

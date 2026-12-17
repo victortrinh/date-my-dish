@@ -56,7 +56,7 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 - Are there washrooms or food?
 - Can you get there with a stroller or wheelchair?
 
-**Essentials box.** A few words per line; the detail goes in the tips. `essentials.duration` (shown as Allow; say what it measures: "35 to 50 min walk up from downtown; stay until the lights come on"), `essentials.cost` ("Free"), `essentials.hours` (required: "6am to midnight, daily"), `copy.season` (required, shown as Season: "All year"), `essentials.booking` ("Not needed"), `essentials.transit` (metro, bus, stop, walk), `essentials.address`, `essentials.stepFree` only when the author confirmed access. Category comes from the Companion File. The Map link comes from `mapUrl`.
+**Essentials box.** A few words per line; the detail goes in the tips. `essentials.duration` (shown as Allow; say what it measures: "35 to 50 min walk up from downtown; stay until the lights come on"), `essentials.cost` (required: "Free"), `essentials.hours` (required: "6am to midnight, daily"), `copy.season` (required, shown as Season: "All year"), `essentials.booking` ("Not needed"), `essentials.transit` (metro, bus, stop, walk), `essentials.address` (required), `essentials.stepFree` only when the author confirmed access. Category comes from the Companion File. The Map link comes from `mapUrl`.
 
 **Pair it with.** The published reviews that recommend this spot. When the page publishes, their Make a night of it pick gets this page's `spotId` (Companion File). A different category on that pick is a question for the author, made as an edit of that review.
 

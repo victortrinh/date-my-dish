@@ -6,7 +6,7 @@ How to keep it:
 - One line per pattern, written as a general rule, ending with `(count, last post)`: how many posts it was found on, and the most recent one.
 - Before adding a line, merge the finding into an existing line if it fits, and raise its count.
 - Keep it to 30 lessons at most. To make room, drop the lowest-count lesson that is not about safety or the truth rule; on a tie, drop the oldest.
-- On a merge conflict between two post branches, keep both sides and add up the counts.
+- On a merge conflict between two post branches, keep both sides; for a line both changed, its count is the main count plus each branch's increase, and its last post is the one merged later.
 
 ## Opening and verdict
 
