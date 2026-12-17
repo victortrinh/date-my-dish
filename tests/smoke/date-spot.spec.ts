@@ -1,4 +1,7 @@
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+const enLabels = JSON.parse(readFileSync("src/i18n/en.json", "utf8"));
 
 // Routes rendered from the mechanical acceptance fixtures in tests/fixtures/.
 const restaurant = { en: "/en/reviews/test-quarter/test-only-restaurant/", fr: "/fr/critiques/test-quarter/test-only-restaurant-fr/" };
@@ -106,15 +109,32 @@ for (const width of [390, 768, 1024, 1280]) {
       expect(card.x).toBeGreaterThan(works.x + works.width);
       expect(Math.abs(card.y - works.y)).toBeLessThanOrEqual(4);
       expect(ideas.y).toBeGreaterThan(card.y + card.height);
-      // Book and Map stay in reach once the card has scrolled away.
-      await page.mouse.wheel(0, 1200);
-      await expect(page.locator("article a", { hasText: "Map" })).toHaveCount(2);
-      await expect(page.locator("article a:visible", { hasText: "Map" })).toBeInViewport();
     } else {
       expect(card.y + card.height).toBeLessThan(works.y);
     }
+    // Book and Map: one of each on screen at every width (the card's on phones
+    // and tablets, the sticky block's on desktop).
+    await expect(page.getByRole("link", { name: enLabels.dateSpot.book, exact: true })).toHaveCount(1);
+    await expect(page.getByRole("link", { name: enLabels.dateSpot.map, exact: true })).toHaveCount(1);
   });
 }
+
+test("Book and Map stick to the top of the desktop sidebar once the card has scrolled away", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/en/date-spots/test-only-activity/");
+  const card = page.locator("section[aria-labelledby='essentials-title']");
+  const map = page.getByRole("link", { name: enLabels.dateSpot.map, exact: true });
+  const top = async () => (await map.boundingBox())?.y ?? Number.NaN;
+  // Scroll until the whole card is above the window; the block then sits at top-24 (96px).
+  const box = await card.boundingBox();
+  if (!box) throw new Error("missing the Essentials card");
+  await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), box.y + box.height + 1);
+  const scrolled = await card.boundingBox();
+  expect((scrolled?.y ?? 0) + (scrolled?.height ?? 0)).toBeLessThan(0);
+  expect(Math.abs((await top()) - 96)).toBeLessThanOrEqual(4);
+  await page.evaluate(() => window.scrollBy({ top: 400, behavior: "instant" }));
+  expect(Math.abs((await top()) - 96)).toBeLessThanOrEqual(4);
+});
 
 test("the Date Spots listing holds activities only, grouped by category", async ({ page }) => {
   await page.goto("/en/date-spots/");

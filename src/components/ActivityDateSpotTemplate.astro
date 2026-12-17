@@ -137,7 +137,9 @@ const body = "max-w-measure font-body text-body-lg text-ink-muted";
       </div>
 
       <div class="min-w-0 space-y-10 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2 lg:self-start">
-        <EssentialsActions spot={spot} locale={locale} class="card hidden p-4 sm:p-4 lg:flex" />
+        {/* No box of its own: the buttons line up with the card's text column (its
+            lg padding), and a rule sets them off from the links under them. */}
+        <EssentialsActions spot={spot} locale={locale} desktopOnly class="border-b border-line px-8 pb-6" />
         <aside class="min-w-0 space-y-10">
           <nav aria-labelledby="ideas-title" class="no-print">
             <p id="ideas-title" class="eyebrow">{t(locale, "dateSpot.ideasByType")}</p>

@@ -5,11 +5,12 @@ import type { CollectionEntry } from "astro:content";
 
 // Book and Map: the two things a reader acts on. The Essentials card ends with
 // them; on a Date Spot page the desktop sidebar holds them in a sticky block of
-// their own, because the whole card can be taller than the window.
-interface Props { spot: CollectionEntry<"dateSpots">["data"]; locale: Locale; class?: string; }
-const { spot, locale, class: className } = Astro.props;
+// their own, because the whole card can be taller than the window. Search
+// skips the buttons: they are actions, not content, and a page renders them twice.
+interface Props { spot: CollectionEntry<"dateSpots">["data"]; locale: Locale; class?: string; /** Hidden below lg, a flex row from lg (the desktop sticky block). */ desktopOnly?: boolean; }
+const { spot, locale, class: className, desktopOnly = false } = Astro.props;
 ---
-<div class:list={["no-print flex flex-wrap gap-3", className]}>
+<div data-pagefind-ignore class:list={["no-print flex-wrap gap-3", desktopOnly ? "hidden lg:flex" : "flex", className]}>
   {spot.bookingUrl && <a href={spot.bookingUrl} rel="external noopener" class="btn btn-accent flex-1">{t(locale, "dateSpot.book")}</a>}
   <a href={mapLink(spot, locale)} rel="external noopener" class="btn btn-secondary flex-1">{t(locale, "dateSpot.map")}</a>
 </div>
