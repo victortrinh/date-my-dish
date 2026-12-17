@@ -74,5 +74,5 @@ const snapshots = spot.googleReviews ?? [];
   <EssentialsActions spot={spot} locale={locale} class:list={["mt-6", actionsTarget && "lg:hidden"]} />
   {/* Desktop only (display: none below lg keeps it out of the accessibility
       tree there), so one Book and one Map link exist at every width. */}
-  {actionsTarget && <p class="no-print mt-6 hidden font-ui text-body-sm lg:block"><a href={`#${actionsTarget}`} class="link-draw text-accent-ink">{t(locale, spot.bookingUrl ? "dateSpot.toBookAndMap" : "dateSpot.toMap")}</a></p>}
+  {actionsTarget && <p data-pagefind-ignore class="no-print mt-6 hidden font-ui text-body-sm lg:block"><a href={`#${actionsTarget}`} class="link-draw text-accent-ink">{t(locale, spot.bookingUrl ? "dateSpot.toBookAndMap" : "dateSpot.toMap")}</a></p>}
 </section>

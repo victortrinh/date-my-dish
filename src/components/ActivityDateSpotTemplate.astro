@@ -139,7 +139,7 @@ const body = "max-w-measure font-body text-body-lg text-ink-muted";
         <CorrectionLine locale={locale} class="border-t border-line pt-6" />
       </div>
 
-      <div id="spot-actions" class="min-w-0 scroll-mt-24 space-y-10 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2 lg:self-start">
+      <div id="spot-actions" tabindex="-1" class="min-w-0 scroll-mt-24 focus:outline-none space-y-10 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2 lg:self-start">
         {/* No box of its own: the buttons line up with the card's text column (its
             lg padding), and a rule sets them off from the links under them. */}
         <EssentialsActions spot={spot} locale={locale} desktopOnly class="border-b border-line px-8 pb-6" />

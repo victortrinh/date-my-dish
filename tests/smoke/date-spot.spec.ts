@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
 const enLabels = JSON.parse(readFileSync("src/i18n/en.json", "utf8"));
+const frLabels = JSON.parse(readFileSync("src/i18n/fr.json", "utf8"));
 
 // Routes rendered from the mechanical acceptance fixtures in tests/fixtures/.
 const restaurant = { en: "/en/reviews/test-quarter/test-only-restaurant/", fr: "/fr/critiques/test-quarter/test-only-restaurant-fr/" };
@@ -134,6 +135,27 @@ for (const width of [390, 768, 1024, 1280]) {
     }
   });
 }
+
+test("on desktop the French jump link lands on Réserver, and a spot with no booking link offers Map alone", async ({ page }, testInfo) => {
+  test.skip(ownViewport(testInfo.project.name), "sets its own viewport; runs once, in desktop-light");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/fr/lieux/test-only-activity-fr/");
+  const jump = page.getByRole("link", { name: frLabels.dateSpot.toBookAndMap, exact: true });
+  await expect(jump).toHaveCount(1);
+  await jump.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: frLabels.dateSpot.book, exact: true })).toBeFocused();
+
+  await page.goto("/en/date-spots/test-only-museum/");
+  await expect(page.getByRole("link", { name: enLabels.dateSpot.toBookAndMap, exact: true })).toHaveCount(0);
+  const toMap = page.getByRole("link", { name: enLabels.dateSpot.toMap, exact: true });
+  await expect(toMap).toHaveCount(1);
+  await toMap.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: enLabels.dateSpot.map, exact: true })).toBeFocused();
+});
 
 for (const [width, height] of [[1280, 800], [1024, 600]]) {
   test(`Book and Map stick to the top of the desktop sidebar once the card has scrolled away, and Subscribe still scrolls into view (${width}x${height})`, async ({ page }, testInfo) => {
