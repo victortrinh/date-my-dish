@@ -861,5 +861,14 @@
       "hero": false,
       "originalFile": "DSCF7468.jpg"
     }
+  ],
+  "answers": [
+    {
+      "date": "2026-12-17",
+      "topic": "edit",
+      "question": "Did you go back, or is this a correction?",
+      "answer": "Correction. Make the date spot lines timeless for all posts; Parc La Fontaine is ten minutes east, not north. Do it for me.",
+      "value": "correction"
+    }
   ]
 }
