@@ -1,4 +1,8 @@
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+const enLabels = JSON.parse(readFileSync("src/i18n/en.json", "utf8"));
+const frLabels = JSON.parse(readFileSync("src/i18n/fr.json", "utf8"));
 
 // Routes rendered from the mechanical acceptance fixtures in tests/fixtures/.
 const restaurant = { en: "/en/reviews/test-quarter/test-only-restaurant/", fr: "/fr/critiques/test-quarter/test-only-restaurant-fr/" };
@@ -89,6 +93,133 @@ test("the spot page, chef page, recipe card and listings render and link back in
   expect((await page.goto("/fr/lieux/categorie/nature-et-panoramas/"))?.status()).toBe(200);
   expect((await page.goto("/en/date-spots/neighbourhood/test-quarter/"))?.status()).toBe(200);
 });
+
+// The viewport-looping tests set their own sizes, so one project runs them.
+const ownViewport = (projectName: string) => projectName !== "desktop-light";
+
+for (const width of [390, 768, 1024, 1280]) {
+  test(`an activity page reads the essentials first on phones and keeps them atop the sidebar on desktop (${width}px)`, async ({ page }, testInfo) => {
+    test.skip(ownViewport(testInfo.project.name), "sets its own viewport; runs once, in desktop-light");
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/en/date-spots/test-only-activity/");
+    const headings = (await page.locator("article h2").allTextContents()).map((heading) => heading.trim());
+    expect(headings.slice(0, 2)).toEqual([enLabels.dateSpot.essentials, enLabels.dateSpot.h.whenItWorks]);
+    await expect(page.locator("article h2", { hasText: enLabels.dateSpot.essentials })).toHaveCount(1);
+    const card = await page.locator("section[aria-labelledby='essentials-title']").boundingBox();
+    const works = await page.locator("section[aria-labelledby='works-title']").boundingBox();
+    const ideas = await page.locator("#ideas-title").boundingBox();
+    if (!card || !works || !ideas) throw new Error("missing essentials, When it works or the sidebar");
+    if (width >= 1024) {
+      // Right column, level with the top of When it works, with the sidebar under it.
+      expect(card.x).toBeGreaterThan(works.x + works.width);
+      expect(Math.abs(card.y - works.y)).toBeLessThanOrEqual(4);
+      expect(ideas.y).toBeGreaterThan(card.y + card.height);
+    } else {
+      expect(card.y + card.height).toBeLessThan(works.y);
+    }
+    // Book and Map: one of each on screen at every width (the card's on phones
+    // and tablets, the sticky block's on desktop).
+    await expect(page.getByRole("link", { name: enLabels.dateSpot.book, exact: true })).toHaveCount(1);
+    await expect(page.getByRole("link", { name: enLabels.dateSpot.map, exact: true })).toHaveCount(1);
+    // On desktop the card links to the sticky block, so the next Tab after it
+    // lands on Book; below lg the card holds Book and Map and the link is gone.
+    const jump = page.getByRole("link", { name: enLabels.dateSpot.toBookAndMap, exact: true });
+    if (width >= 1024) {
+      await expect(jump).toHaveCount(1);
+      await jump.focus();
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("link", { name: enLabels.dateSpot.book, exact: true })).toBeFocused();
+    } else {
+      await expect(jump).toHaveCount(0);
+    }
+  });
+}
+
+test("on desktop the French jump link lands on Réserver, and a spot with no booking link offers Map alone", async ({ page }, testInfo) => {
+  test.skip(ownViewport(testInfo.project.name), "sets its own viewport; runs once, in desktop-light");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/fr/lieux/test-only-activity-fr/");
+  const jump = page.getByRole("link", { name: frLabels.dateSpot.toBookAndMap, exact: true });
+  await expect(jump).toHaveCount(1);
+  await jump.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: frLabels.dateSpot.book, exact: true })).toBeFocused();
+
+  await page.goto("/en/date-spots/test-only-museum/");
+  await expect(page.getByRole("link", { name: enLabels.dateSpot.toBookAndMap, exact: true })).toHaveCount(0);
+  const toMap = page.getByRole("link", { name: enLabels.dateSpot.toMap, exact: true });
+  await expect(toMap).toHaveCount(1);
+  await toMap.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: enLabels.dateSpot.map, exact: true })).toBeFocused();
+});
+
+test("below lg the French page has no jump link and one Réserver link", async ({ page }, testInfo) => {
+  test.skip(ownViewport(testInfo.project.name), "sets its own viewport; runs once, in desktop-light");
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/fr/lieux/test-only-activity-fr/");
+  await expect(page.getByRole("link", { name: frLabels.dateSpot.toBookAndMap, exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: frLabels.dateSpot.book, exact: true })).toHaveCount(1);
+});
+
+for (const width of [390, 1280]) {
+  test(`a review page still shows one Book and one Map link (${width}px)`, async ({ page }, testInfo) => {
+    test.skip(ownViewport(testInfo.project.name), "sets its own viewport; runs once, in desktop-light");
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/en/reviews/test-quarter/test-only-restaurant/");
+    await expect(page.getByRole("link", { name: enLabels.dateSpot.book, exact: true })).toHaveCount(1);
+    await expect(page.getByRole("link", { name: enLabels.dateSpot.map, exact: true })).toHaveCount(1);
+    await expect(page.getByRole("link", { name: enLabels.dateSpot.toBookAndMap, exact: true })).toHaveCount(0);
+  });
+}
+
+for (const [width, height] of [[1280, 800], [1024, 600]]) {
+  test(`Book and Map stick to the top of the desktop sidebar once the card has scrolled away, and Subscribe still scrolls into view (${width}x${height})`, async ({ page }, testInfo) => {
+    test.skip(ownViewport(testInfo.project.name), "sets its own viewport; runs once, in desktop-light");
+    await page.setViewportSize({ width, height });
+    await page.goto("/en/date-spots/test-only-activity/");
+    const card = page.locator("section[aria-labelledby='essentials-title']");
+    const map = page.getByRole("link", { name: enLabels.dateSpot.map, exact: true });
+    const top = async () => (await map.boundingBox())?.y ?? Number.NaN;
+    // Scroll until the whole card is above the window; the block then sits at top-24 (96px).
+    const box = await card.boundingBox();
+    if (!box) throw new Error("missing the Essentials card");
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), box.y + box.height + 1);
+    const scrolled = await card.boundingBox();
+    expect((scrolled?.y ?? 0) + (scrolled?.height ?? 0)).toBeLessThan(0);
+    expect(Math.abs((await top()) - 96)).toBeLessThanOrEqual(4);
+    await page.evaluate(() => window.scrollBy({ top: 200, behavior: "instant" }));
+    expect(Math.abs((await top()) - 96)).toBeLessThanOrEqual(4);
+    // Only Book, Map and the date ideas stick, and they fit the window; the
+    // newsletter scrolls with the page, so Subscribe is never held below the fold.
+    const block = await page.locator("#spot-actions").boundingBox();
+    if (!block) throw new Error("missing the sticky block");
+    expect(block.y).toBeGreaterThanOrEqual(92);
+    expect(block.y + block.height).toBeLessThanOrEqual(height);
+    // Step down to the end of the page: the block never reaches into the aside.
+    const asideBox = async () => (await page.locator("article aside").boundingBox())?.y ?? Number.NaN;
+    const maxScroll = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+    for (let y = box.y; y <= maxScroll; y += 80) {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+      const now = await page.locator("#spot-actions").boundingBox();
+      if (!now) throw new Error("missing the sticky block");
+      expect(now.y + now.height, `scrolled to ${y}`).toBeLessThanOrEqual((await asideBox()) + 1);
+    }
+    const subscribe = page.locator("article aside").getByRole("button", { name: enLabels.newsletter.subscribe });
+    await subscribe.scrollIntoViewIfNeeded();
+    await expect(subscribe).toBeInViewport();
+    // Nothing covers it: the topmost element at its centre is the button itself.
+    const hit = await subscribe.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return top === el || el.contains(top);
+    });
+    expect(hit).toBe(true);
+  });
+}
 
 test("the Date Spots listing holds activities only, grouped by category", async ({ page }) => {
   await page.goto("/en/date-spots/");

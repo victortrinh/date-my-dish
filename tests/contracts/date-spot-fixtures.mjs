@@ -136,6 +136,8 @@ export function acceptanceCollection() {
   minimal.reviewVerdict = "pass";
   bar.category = "arts-culture";
   activity.borough = "Verdun";
+  // So the activity page renders Book as well as Map.
+  activity.bookingUrl = "https://example.com/book-activity";
   museum.borough = "Ville-Marie";
   museum.category = "arts-culture";
   museum.reviewVerdict = "favourite";
@@ -170,6 +172,10 @@ export function acceptanceCollection() {
     activity.locales[locale].verdictQualifier = `${token} in season`;
     activity.locales[locale].season = `${token} May to October`;
     activity.locales[locale].essentials.transit = `${token} metro`;
+    // Long enough that the desktop sidebar has room to stick below the card.
+    // The Lighthouse PR check audits this page too, so its word count and LCP
+    // reflect this filler.
+    activity.locales[locale].whatItIs = filler("what it is", 900);
   }
   return [restaurant, activity, bar, minimal, museum];
 }
