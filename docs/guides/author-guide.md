@@ -11,7 +11,7 @@ Say what happened, in your own words:
 - **A chef interview**: "I interviewed the chef at Giwa." Paste the chef's answers exactly as you got them.
 - **A chef's recipe**: "She sent me her recipe." Paste it exactly as she sent it.
 
-Claude asks you to tell the night as you would tell a friend, then asks a few batches of short questions: which verdict fits, who it is good for, anything else you want on the page. Skip whatever you like. Claude also looks up the address, hours and Google rating and asks you to confirm them.
+Claude asks you to tell the night as you would tell a friend, then asks a few batches of short questions: which verdict fits (restaurants and bars only: a Date Spot has no verdict), who it is good for, anything else you want on the page. Skip whatever you like. Claude also looks up the address, hours and Google rating and asks you to confirm them.
 
 **The one rule**: only what you said or confirmed goes on the page. If Claude asks "Is this right?", answer honestly; it would rather leave something out than guess.
 

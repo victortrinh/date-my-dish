@@ -5,7 +5,7 @@ description: Prepare the next Date My Dish Date Spot before the author visits it
 
 # Date Spot prep
 
-Read `docs/date-spot-playbook.md` (the rules) and `docs/reader-review-lessons.md` (what readers keep finding) first. This skill prepares a spot; the page itself is made in an Author Session after the author's visit.
+Read `docs/date-spot-playbook.md` (the rules) and `docs/reader-review-lessons.md` (what readers keep finding) first. Every Date Spot follows the same four settled rules: it is informative, with no verdict; it is about the spot, so restaurants appear only in Pair it with; it is evergreen, with no dated or temporary detail in the body; and its reader review passes at 8 out of 10. This skill prepares a spot; the page itself is made in an Author Session after the author's visit.
 
 ## Steps
 
