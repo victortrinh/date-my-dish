@@ -36,14 +36,12 @@ How to keep it:
 
 ## French
 
-- "tu" to the reader and "vous" for the couple, as every published post does; never "vous" to the reader. (1, Kondiaronk)
-
+- "tu" to the reader and "vous" for the couple, as every published post does; never "vous" to the reader (set phrases such as "apportez votre vin" stay). (1, Kondiaronk)
 - Quebec French, never a translation of the English sentence shape ("Visez le coucher du soleil", not "c'est le moment"); "une course en taxi", "bottes qui ne glissent pas". (1, Kondiaronk)
 - The French meta description carries the same facts as the English (hours included). (1, Kondiaronk)
 
 ## Outside facts
 
 - Write evergreen: seasons, not dates; no named temporary exhibitions, shows, works or detours in the body. Cover them with one general line of what is always true plus where to check what is on now ("check what's on at mbam.qc.ca"); anything time-bound goes in a dated update line. (1, Kondiaronk)
-
 - Seasonal facts (rinks, chalet hours, detours) carry a "check before you go" line. (1, Kondiaronk)
 - Never write "free" for something with paid parts; say what is free and what is not ("free entry, skate rentals on site"). (1, Kondiaronk)

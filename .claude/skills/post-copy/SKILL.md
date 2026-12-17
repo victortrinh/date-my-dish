@@ -9,7 +9,7 @@ How to write the words of a post. The truth rule comes first: nothing the author
 
 ## The ten rules
 
-Rules 1 to 8 shape practical copy. Author's Words (My note, the verdict paragraph, chef quotes and recipes) change only by the Allowed Edits; when one of them breaks a rule, the rule goes to the author as a question, never as an edit.
+Rules 1 to 8 shape practical copy. Author's Words (My note, the Verdict and every signal state, the verdict paragraph and any field the Author Source declares in `authorsWords`, a chef's answers and recipe) change only by the Allowed Edits; when one of them breaks a rule, the rule goes to the author as a question, never as an edit.
 
 1. **Answer first.** The first words of every section, row and tip are the answer; the detail follows. "Yes, both. Bus 11 runs from...", not "There are a few ways to get there...".
 2. **Evergreen.** True in any month of any year. By season, never by date: "around 4:15pm in December". Nothing temporary in practical copy (a named exhibition, show, promotion, works, a dated closure). A Review's dishes and prices are the author's visit, dated by the Checked date: keep them.
@@ -19,14 +19,14 @@ Rules 1 to 8 shape practical copy. Author's Words (My note, the verdict paragrap
 6. **One recommendation.** One route, one time, one order for the evening; label the alternative as the alternative.
 7. **Short.** Sentences under 25 words, rows and tips one or two lines (practical copy), essentials a few words. No filler openings ("If you're looking for...", "Nestled in...", "a hidden gem").
 8. **Searchable words.** Write the question the way people search it ("Is Mount Royal safe at night?") and use the names people type (the place, the neighbourhood, "date", "sunset", "brunch"). No keyword stuffing: each term once where it is natural.
-9. **The author's voice.** Build the opening and the verdict reason from the author's own lines; keep their phrasing ("Sunset is the move") and place it where it reads first. Practical copy is DMD's plain, warm, direct voice: "you", no hype, no exclamation marks.
+9. **The author's voice.** Build the opening and the verdict reason from the author's own lines; keep their phrasing ("Sunset is the move") right after the plain answer; never cut it (CLAUDE.md lesson 18). Practical copy is DMD's plain, warm, direct voice: "you", no hype, no exclamation marks.
 10. **House style.** No em dashes (use commas, colons, semicolons, periods). Canadian English spelling (neighbourhood, centre). Times "6pm", "7:30pm"; prices "$16". Older posts that write "17:00" change only in an edit.
 
 ## Quebec French
 
 - Translate section by section, saying exactly what the English says, no sentence added or dropped (step 9), in natural Quebec French, never word for word: "Visez le coucher du soleil", not "c'est le moment".
 - Quebec usage: souper (dinner), dîner (lunch), déjeuner (breakfast), fin de semaine, stationnement, noirceur, "une course en taxi", "bottes qui ne glissent pas".
-- "tu" to the reader ("Amène trois amis", "Prends l'autobus 11"); "vous" for the two of you ("si vous partagez").
+- "tu" to the reader ("Amène trois amis", "Prends l'autobus 11"); "vous" for the two of you ("si vous partagez"). Set phrases such as "apportez votre vin" stay as they are.
 - Times "18 h", "19 h 30"; prices "90 $"; a space before ":" only, none before ";", "?" or "!".
 - The French meta title and description carry the same facts as the English (hours and price included).
 
