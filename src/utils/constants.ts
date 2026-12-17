@@ -1,1 +1,1 @@
-export const SITE_URL = "https://datemydish.com";
+export { SITE_URL } from "../content-contracts/site.mjs";

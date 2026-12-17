@@ -51,3 +51,11 @@ test("recipe cards with no chef pages make no claim about chef pages", () => {
   assert.doesNotMatch(text, /linked from|those chefs|chef's page/);
   assert.match(text, /every card is listed in the sitemap/);
 });
+
+test("the section lines name only what every post of that type carries", () => {
+  const text = buildLlmsTxt({ hasReviews: true, hasDateSpots: true, hasChefs: true, hasRecipeCards: true });
+  assert.match(text, /- Reviews: restaurants and bars, judged on how they work for a date, with the real price\./);
+  assert.match(text, /- Date Spots: activities and chef-led experiences, with when they work and what they cost\./);
+  assert.match(text, /- Chef pages: the chefs and bartenders behind the places, with their answers in their own words\./);
+  assert.doesNotMatch(text, /how to do them well|service, real cost and booking|Chef pages and Chef Recipe Cards are/);
+});

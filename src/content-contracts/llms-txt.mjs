@@ -3,7 +3,7 @@
 // /date-spots/ and /chefs/ (and their French pages) are noindex while empty.
 // src/pages/llms.txt.ts reads the published collections and calls this.
 
-const SITE_URL = "https://datemydish.com";
+import { SITE_URL } from "./site.mjs";
 
 /**
  * @param {{ hasReviews: boolean, hasDateSpots: boolean, hasChefs: boolean, hasRecipeCards: boolean }} flags
@@ -12,9 +12,9 @@ const SITE_URL = "https://datemydish.com";
  */
 export function buildLlmsTxt({ hasReviews, hasDateSpots, hasChefs, hasRecipeCards }, siteUrl = SITE_URL) {
   const sections = [
-    hasReviews && "- Reviews: restaurants and bars, judged on how they work for a date: food, atmosphere, service, real cost and booking.",
-    hasDateSpots && "- Date Spots: activities and chef-led experiences, with when they work, the cost and how to do them well.",
-    hasChefs && "- Chef pages: the chefs behind the places, in their own words.",
+    hasReviews && "- Reviews: restaurants and bars, judged on how they work for a date, with the real price.",
+    hasDateSpots && "- Date Spots: activities and chef-led experiences, with when they work and what they cost.",
+    hasChefs && "- Chef pages: the chefs and bartenders behind the places, with their answers in their own words.",
     hasRecipeCards && "- Chef Recipe Cards: recipes in the words of the chef or bartender who supplied them.",
   ].filter(Boolean);
 
@@ -29,7 +29,7 @@ export function buildLlmsTxt({ hasReviews, hasDateSpots, hasChefs, hasRecipeCard
   return [
     "# Date My Dish",
     "",
-    "> Date My Dish is a bilingual (English and Quebec French) date-night guide, mostly Montréal, by Victor. Every Review and Date Spot is a place Victor visited. Chef pages and Chef Recipe Cards are in their contributors' own words.",
+    "> Date My Dish is a bilingual (English and Quebec French) date-night guide, mostly Montréal, by Victor. Every Review and Date Spot is a place Victor visited. Chef answers and Chef Recipe Cards are in the contributors' own words.",
     "",
     ...(sections.length > 0 ? ["## What is on the site", "", ...sections, ""] : []),
     "## Main sections (English)",
