@@ -8,7 +8,7 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 
 - The backlog is every Make a night of it pick in the published reviews that has no page yet. Picks named by two or more reviews go first (more links in); Social and Romantic picks never get a page (CLAUDE.md lesson 29).
 - One spot a week. Prepare it with the `date-spot-prep` skill a week ahead: public facts with sources, timing, pairings, and the author's visit kit.
-- The author visits before the page is written. No visit, no page: the Checked date, the verdict and the When it works states are the author's. One outing can cover three or four spots on the backlog that sit close together.
+- The author visits before the page is written. No visit, no page: the Checked date and the When it works states are the author's. One outing can cover three or four spots on the backlog that sit close together.
 - If the author keeps a Date Spot tracker, update its row (status, photos, text, confirmed, FR approved, live link).
 
 ## 1. Before the visit (`date-spot-prep`)
@@ -27,7 +27,7 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 6. Comfort: cold, noise, seats, how long you could stay.
 7. Inside or extras: worth it or not.
 8. Leaving: how you left, and whether it was easy.
-9. Verdict: would you bring a first date here; who would you not bring.
+9. Who it suits, and who it does not (for the When it works rows).
 10. One line for a friend.
 
 **Shot list:** the place you recognise from the street or path (the hero), the main view or activity at its best time, the way in (stairs, door, path), people using it, one detail, and one in the other light (dusk or dark) when the visit spans it. Real photos only, the author's own. No AI images, no stock in the hero. A licensed photo (venue press kit, Unsplash, Wikimedia) needs the photo rules to allow it first, with its credit.
@@ -40,7 +40,7 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 
 **Opening** (optional; when written). One or two sentences: what it is, where, for whom, when it works, built from the author's own lines. Answers "is it worth it" in the first sentence. No key word ("free", "sunset") twice.
 
-**Verdict.** The author's (`favourite`, `conditional`, `pass`). The reason is the author's line or one they confirm; the qualifier is short and reads naturally in the box ("best at sunset").
+**No verdict.** A Date Spot is informative: it carries no verdict, reason or qualifier. Only Reviews are judged. The When it works labels (ideal, works with a caveat, not for) stay, and they are the author's.
 
 **When it works.** One row per situation the author gave, each a real situation with its season or time in the label ("A winter weekend afternoon", "A summer evening", "Late at night", "A cold, windy night"). The ideal row first. A plan that works only on weekends or in one season says so.
 

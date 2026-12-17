@@ -43,7 +43,7 @@ When the author asks to proofread a live post, run the same read on the publishe
 
 **Advice that holds together.** No section tells the reader to do something another section warns against (walk down the trail / the trails are unsafe at night; arrive at 6 / it closes at 5; take a taxi to a place cars cannot reach).
 
-**The verdict matches the page.** The Verdict, its one-line reason and qualifier, the When it works or Good for rows and the author's verdict paragraph agree. An "ideal" row next to a "pass" verdict needs its reason to say why.
+**The verdict matches the page** (Reviews; a Date Spot has no verdict). The Verdict, its one-line reason and qualifier, the When it works or Good for rows and the author's verdict paragraph agree. An "ideal" row next to a "pass" verdict needs its reason to say why.
 
 **Time and season logic.** Times on the page fit each other: sunset, opening hours, last transit, the suggested dinner time (Reviews), the season line. A plan that only works on weekends or in one season says so.
 

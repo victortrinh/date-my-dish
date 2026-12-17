@@ -29,7 +29,7 @@ Never tell the reader the score you expect, the earlier scores or what the earli
 
 ## What the reader judges
 
-1. **The first screen.** The opening, the Verdict and its reason tell the reader in seconds what the place is, where, for whom, and whether it is worth it.
+1. **The first screen.** The opening, and on a Review the Verdict and its reason, tell the reader in seconds what the place is, where, for whom, and whether it is worth it.
 2. **Practical answers, first words first.** Price, booking, hours, getting there, how long to allow, what to order or do, each answered in the first words of its section, nothing the reader must hunt for.
 3. **Specific, not generic.** Every line says something only this page could say; no filler, no line that would fit any restaurant or park.
 4. **Trust.** The page is evergreen: true in any month of any year, written by season, with nothing temporary in the body (named exhibitions, shows, works, dated closures). A Review's dishes and prices are the author's visit, dated by the Checked date: never flag them as temporary. Honest drawbacks are on the page, nothing reads as an advert, the Checked date and update lines are visible where the post type has them (not on a Chef page or Recipe Card), and nothing contradicts (the consistency read already ran; anything it missed is an issue here too).
