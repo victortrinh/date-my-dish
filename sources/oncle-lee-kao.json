@@ -922,5 +922,14 @@
         "C'est un spot de souper en amoureux?"
       ]
     }
-  }
+  },
+  "answers": [
+    {
+      "date": "2026-12-17",
+      "topic": "edit",
+      "question": "Did you go back, or is this a correction?",
+      "answer": "Correction. Make the date spot lines timeless: the museum is open late on Wednesdays, check what is open after 5pm. Do it for me.",
+      "value": "correction"
+    }
+  ]
 }
