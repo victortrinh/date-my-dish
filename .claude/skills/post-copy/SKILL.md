@@ -20,13 +20,13 @@ Rules 1 to 8 shape practical copy. Author's Words (My note, the Verdict and ever
 7. **Short.** Sentences under 25 words, rows and tips one or two lines (practical copy), essentials a few words. No filler openings ("If you're looking for...", "Nestled in...", "a hidden gem").
 8. **Searchable words.** Write the question the way people search it ("Is Mount Royal safe at night?") and use the names people type (the place, the neighbourhood, "date", "sunset", "brunch"). No keyword stuffing: each term once where it is natural.
 9. **The author's voice.** Build the opening and the verdict reason from the author's own lines; keep their phrasing ("Sunset is the move") right after the plain answer; never cut it (CLAUDE.md lesson 18). Practical copy is DMD's plain, warm, direct voice: "you", no hype, no exclamation marks.
-10. **House style.** No em dashes (use commas, colons, semicolons, periods). Canadian English spelling (neighbourhood, centre). Times "6pm", "7:30pm"; prices "$16". New posts write times this way. On an edit, the practical copy of that page moves to this style; Author's Words keep the author's format.
+10. **House style.** No em dashes (use commas, colons, semicolons, periods). Canadian English spelling (neighbourhood, centre). Times "6pm", "7:30pm"; prices "$16". New posts write times this way. On an edit, practical copy outside the fields the author asked to change moves to this style only on the author's yes, in a separate change file, as in the consistency read.
 
 ## Quebec French
 
 - Translate section by section, saying exactly what the English says, no sentence added or dropped (step 9), in natural Quebec French, never word for word: "Vise le coucher du soleil", not "c'est le moment".
 - Quebec usage: souper (dinner), dîner (lunch), déjeuner (breakfast), fin de semaine, stationnement, noirceur, "une course en taxi", "bottes qui ne glissent pas".
-- "tu" to the reader ("Amène trois amis", "Prends l'autobus 11"); "vous" for the two of you ("si vous partagez"). Set phrases such as "apportez votre vin" stay as they are.
+- "tu" to the reader ("Amène trois amis", "Prends l'autobus {ligne}"); "vous" for the two of you ("si vous partagez"). Set phrases such as "apportez votre vin" stay as they are.
 - Times "18 h", "19 h 30"; prices "90 $"; a space before ":" only, none before ";", "?" or "!".
 - The French meta title and description carry the same facts as the English (hours and price included).
 
