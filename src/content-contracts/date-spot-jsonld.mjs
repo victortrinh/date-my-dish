@@ -17,7 +17,7 @@ export function buildDateSpotJsonLd(input) {
   const { siteUrl, canonical, placeId, spotType, title, description, name, city, neighbourhood, imageUrl, imageAlt, mapUrl, addressEn, costEn, published, lastChecked, host } = input;
   // The full address only when the English address parses cleanly; otherwise the city alone.
   const postalAddress = parsePostalAddress(addressEn) ?? { addressLocality: officialLocality(city), addressRegion: "QC", addressCountry: "CA" };
-  return {
+  const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: title,
@@ -42,6 +42,9 @@ export function buildDateSpotJsonLd(input) {
     },
     ...(host ? { contributor: { "@type": "Person", name: host.name, jobTitle: host.role } } : {}),
   };
+  // Every string in composed Unicode (headline, caption, host name too), so
+  // one accented letter is never written two ways.
+  return JSON.parse(JSON.stringify(jsonLd).normalize("NFC"));
 }
 
 /**

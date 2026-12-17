@@ -38,6 +38,16 @@ test("the common Quebec ways of writing the region and postal code parse to the 
   }
 });
 
+test("a unit before the civic number stays on the street", () => {
+  for (const [address, street] of [
+    ["#200, 1234 rue Saint-Denis, Montréal, QC H2X 2H8", "#200, 1234 rue Saint-Denis"],
+    ["200-1234 rue Saint-Denis, Montréal, QC H2X 2H8", "200-1234 rue Saint-Denis"],
+    ["200-1234, rue Saint-Denis, Montréal (Québec) H2X 2H8", "200-1234 rue Saint-Denis"],
+  ]) {
+    assert.equal(parsePostalAddress(address)?.streetAddress, street, address);
+  }
+});
+
 test("a venue-name prefix is kept as part of streetAddress", () => {
   // Documented behaviour: everything before the locality is the street.
   assert.deepEqual(parsePostalAddress("Marché Jean-Talon, 7070 avenue Henri-Julien, Montréal, QC H2S 3S3"), {
@@ -174,4 +184,11 @@ test("a decomposed street is written in composed form", () => {
   const parsed = parsePostalAddress("1234 rue Saint-De\u0301nis, Montréal, QC H2X 2H8");
   assert.equal(parsed?.streetAddress, "1234 rue Saint-Dénis");
   assert.equal(parsed?.streetAddress, parsed?.streetAddress.normalize("NFC"));
+});
+
+test("every string in the JSON-LD is in composed form", () => {
+  const jsonLd = buildDateSpotJsonLd({ ...SPOT, spotType: "chef-led-experience", title: "Cre\u0300me bru\u0302le\u0301e", imageAlt: "Le marche\u0301", host: { name: "Chef He\u0301le\u0300ne", role: "chef" } });
+  const text = JSON.stringify(jsonLd);
+  assert.equal(text, text.normalize("NFC"));
+  assert.equal(jsonLd.contributor.name, "Chef Hélène");
 });

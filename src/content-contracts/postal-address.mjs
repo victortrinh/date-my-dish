@@ -10,7 +10,9 @@
 // of the street. It returns null whenever it is unsure (no street number, a
 // digit in the locality, no Quebec postal code: one starting G, H or J), so a
 // caller keeps its city-only address rather than emit a guessed street. The
-// locality "Montreal" is written the official way, "Montréal".
+// locality "Montreal" is written the official way, "Montréal". Known limit:
+// a venue name that starts with a number ("2 Pierrot, Montréal, QC ...") reads
+// as a street; Date Spot addresses name the street, so this stays a note.
 
 const ADDRESS = /^(?<street>.+?),\s*(?<locality>[^,()\d]+?)\s*,?\s*(?:\(\s*(?:QC|Qu[ée]bec)\s*\)|QC|Qu[ée]bec)\s*,?\s*(?:Canada\s*,?\s*)?(?<postal>[GHJ]\d[ABCEGHJ-NPRSTV-Z][\s-]?\d[ABCEGHJ-NPRSTV-Z]\d)\s*(?:,?\s*(?:Canada|CA))?\.?$/iu;
 
@@ -27,7 +29,7 @@ export function officialLocality(locality) {
 export function parsePostalAddress(address) {
   // Canada Post's French form puts a comma after the civic number
   // ("1234, rue Saint-Denis, ..."): join it back onto the street.
-  const text = (address ?? "").normalize("NFC").trim().replace(/^(\d+[A-Z]?),\s*/i, "$1 ");
+  const text = (address ?? "").normalize("NFC").trim().replace(/^(\d+[A-Z]?(?:-\d+[A-Z]?)?),\s*/i, "$1 ");
   const match = ADDRESS.exec(text);
   if (!match?.groups) return null;
   const street = match.groups.street.trim();
