@@ -864,5 +864,14 @@
         "Pour Quel Type de Rendez-vous?"
       ]
     }
-  }
+  },
+  "answers": [
+    {
+      "date": "2026-12-17",
+      "topic": "edit",
+      "question": "Did you go back, or is this a correction?",
+      "answer": "Correction. Make the date spot lines timeless: the beach season as summer only, and no end date for the Auditorium works. Do it for me.",
+      "value": "correction"
+    }
+  ]
 }
