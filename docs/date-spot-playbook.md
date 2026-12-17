@@ -1,6 +1,6 @@
 # Date Spot playbook
 
-How to make a Date Spot page that a reader planning a date trusts and uses, and that search engines and AI assistants quote. Every rule here was settled on a real page (the first was Belvédère Kondiaronk, December 2026) and is kept current as posts are made: when a reader review or the author settles a new rule, it is added here in the same line of work, and the patterns readers keep finding go to `docs/reader-review-lessons.md`.
+How to make a Date Spot page that a reader planning an outing trusts and uses, and that search engines and AI assistants quote. Every rule here was settled on a real page (the first was Belvédère Kondiaronk, December 2026) and is kept current as posts are made: when a reader review or the author settles a new rule, it is added here in the same line of work, and the patterns readers keep finding go to `docs/reader-review-lessons.md`.
 
 This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUDE.md`: when they disagree, they win, and this file is fixed. The truth rule comes first everywhere: nothing on the page that the author did not say or confirm.
 
@@ -14,7 +14,7 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 ## 1. Before the visit (`date-spot-prep`)
 
 - Public facts, each with its source, for the author to confirm: address, hours (the place and any building on it, washrooms), cost and what is not free, booking, transit (line, stop, walk from the stop), parking and whether cars can reach it, step-free access, seasonal changes (closures, rinks, detours), the official page.
-- Timing: sunset in the month of the visit and at the summer and winter extremes; what that means for "before dinner" or "after dinner".
+- Timing: sunset in the month of the visit and at the summer and winter extremes; what that means for the time of day to go.
 - Pairings: the published reviews that name the spot, their addresses, and how to get from the spot to each (one line each).
 - The visit kit for the author: the questions below and a shot list.
 
@@ -42,7 +42,7 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 
 **Verdict.** The author's (`favourite`, `conditional`, `pass`). The reason is the author's line or one they confirm; the qualifier is short and reads naturally in the box ("best at sunset").
 
-**When it works.** One row per situation the author gave, each a real situation with its season or time in the label ("A winter weekend, before dinner", "Summer, after dinner", "Late at night", "A cold, windy night"). The ideal row first. A plan that works only on weekends or in one season says so.
+**When it works.** One row per situation the author gave, each a real situation with its season or time in the label ("A winter weekend afternoon", "A summer evening", "Late at night", "A cold, windy night"). The ideal row first. A plan that works only on weekends or in one season says so.
 
 **What it actually is.** Two or three sentences of plain description, one detail a local would add, and what is nothing-to-book or nothing-to-pay.
 
@@ -51,14 +51,13 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 - How do you walk up / get in? (one route, its time first)
 - Can you take the bus or drive? (bus first if asked first; parking and car access)
 - Is it safe at night? (the searched question; what is fine and what to avoid)
-- How do you get to dinner from here? (one line per paired restaurant, named)
 - Is it open in winter? (and the seasonal extra, with "check before you go")
 - Are there washrooms or food?
 - Can you get there with a stroller or wheelchair?
 
 **Essentials box.** A few words per line; the detail goes in the tips. `essentials.duration` (shown as Allow; say what it measures: "{range} walk up from {start}; stay until {moment}"), `essentials.cost` (required, for example "Free" or "Free entry, {paid extra} on site"), `essentials.hours` (required: "{open} to {close}, daily"), `copy.season` (required, shown as Season: "All year"), `essentials.booking` ("Not needed"), `essentials.transit` (metro, bus, stop, walk), `essentials.address` (required), `essentials.stepFree` only when the author confirmed access. Category comes from the Companion File. The Map link comes from `mapUrl`.
 
-**Pair it with.** The published reviews that recommend this spot. When the page publishes, their Make a night of it pick gets this page's `spotId` (Companion File). A different category on that pick is a question for the author, made as an edit of that review. The contract allows one pick per category and rejects a pick whose category differs from its Date Spot's; when recategorising would clash with another pick, the author chooses which pick changes, in an edit of that review.
+**Pair it with.** The page is about the spot, not about dinner: restaurants appear only here, as nearby places, and never in the title, the meta fields, the rows or the tips. These are the published reviews that recommend this spot. When the page publishes, their Make a night of it pick gets this page's `spotId` (Companion File). A different category on that pick is a question for the author, made as an edit of that review. The contract allows one pick per category and rejects a pick whose category differs from its Date Spot's; when recategorising would clash with another pick, the author chooses which pick changes, in an edit of that review.
 
 ## 3. Rules that keep it trustworthy
 
@@ -82,7 +81,7 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 1. Second read (step 8): every claim traces to the author.
 2. Consistency read (step 8b): nothing disagrees with anything else, the linked reviews or the other language.
 3. Checks (step 10) and the preview (step 11), phone first.
-4. Reader review (step 11b): fresh readers planning a date score it until 10.
+4. Reader review (step 11b): fresh readers planning an outing score it until 10.
 5. Lessons and this playbook updated with anything new; `publish --send` commits them on the post's branch with the post.
 6. After it publishes: each linked review's pick gets the `spotId` through an edit of that review (a correction), or through the weekly SEO routine (CLAUDE.md lesson 14); then the tracker row (if kept) gets the live link, and the Carousel and pins follow.
 

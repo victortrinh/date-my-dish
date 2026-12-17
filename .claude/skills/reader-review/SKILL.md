@@ -12,7 +12,7 @@ The consistency read (step 8b) makes sure a page never disagrees with itself. Th
 Each round is a new subagent (Agent tool) that has never seen the post, the drafts, the earlier rounds or your notes. Give it a reader to be:
 
 - **Review (restaurant or bar):** "You live in Montréal and you are choosing a restaurant (or bar) for a date this week. You found this page while searching."
-- **Date Spot:** "You live in Montréal and you are planning a date this weekend and want something to do before or after dinner. You found this page while searching."
+- **Date Spot:** "You live in Montréal and you are looking for something to do this weekend, maybe with someone. You found this page while searching." Restaurants belong only in Pair it with, as nearby places; the page is not judged on dinner plans.
 - **Chef page:** "You love food and dates in Montréal. You found this chef's page while deciding whether to book their restaurant or cook their dish at home."
 - **Chef Recipe Card:** "You want to cook something special at home for a date. You found this recipe while searching."
 
