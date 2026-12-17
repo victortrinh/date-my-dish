@@ -9,6 +9,7 @@ A post loses credibility the moment one line disagrees with another: the opening
 
 ## Rules for fixing
 
+- Never make a change the author refused in `data/seo-suggestions.json`.
 - It never adds a claim. Each finding is fixed by removing practical copy, rewording practical copy so two places say the same thing, or asking the author.
 - When two values disagree, keep the one `sources/{slug}.json` holds. If both or neither are there, ask the author.
 - A conflict that involves the Verdict, a signal (Good for, When it works) or an Author's Words sentence (My note, the verdict paragraph, a chef's answer or recipe) always goes to the author. Remove or reword only practical copy, never Author's Words.
