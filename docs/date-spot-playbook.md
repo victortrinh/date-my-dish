@@ -34,19 +34,19 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 
 ## 2. The page
 
-**Meta title.** `{Name}, {Neighbourhood}: {what it is for a date}`, 46 characters or fewer, the same pattern in French (`{Nom}, {quartier} : ...`). Count it.
+**Meta title.** Leads with `{Name}, {Neighbourhood}`, 46 characters or fewer, no fixed suffix (for example "{Name}, {Neighbourhood}: Date Idea"); the French leads the same way. Count it.
 
 **Meta description.** 120 to 160 characters, written from the page: what, when to go, how to get there, the season, the price ("Free, 6am to midnight"). The French carries the same facts.
 
-**Opening.** One or two sentences: what it is, where, for whom, when it works, built from the author's own lines. Answers "is it worth it" in the first sentence. No word twice.
+**Opening.** One or two sentences: what it is, where, for whom, when it works, built from the author's own lines. Answers "is it worth it" in the first sentence. No key word ("free", "sunset") twice.
 
 **Verdict.** The author's (`favourite`, `conditional`, `pass`). The reason is the author's line or one they confirm; the qualifier is short and reads naturally in the box ("best at sunset").
 
-**When it works.** Two to four rows, each a real situation with its season or time in the label ("A winter weekend, before dinner", "Summer, after dinner", "Late at night", "A cold, windy night"). The ideal row first. A plan that works only on weekends or in one season says so.
+**When it works.** One to four rows, each one the author gave, each a real situation with its season or time in the label ("A winter weekend, before dinner", "Summer, after dinner", "Late at night", "A cold, windy night"). The ideal row first. A plan that works only on weekends or in one season says so.
 
 **What it actually is.** Two or three sentences of plain description, one detail a local would add, and what is nothing-to-book or nothing-to-pay.
 
-**How to do it well.** Six to eight tips, each a question people actually search, answered in its first words, then one or two lines of detail:
+**How to do it well.** Up to eight tips, only those the author's answers or confirmed facts can answer, each a question people actually search, answered in its first words, then one or two lines of detail:
 - What time should you get there?
 - How do you walk up / get in? (one route, its time first)
 - Can you take the bus or drive? (bus first if asked first; parking and car access)

@@ -456,7 +456,7 @@ Ask for a section's answers only if the chef gave them; never write a question's
 
 **The French** (step 9) is the same sheet and apply. The question keys, links and times are copied, not translated. A Recipe Card's French keeps every quantity exactly and writes the measures the Quebec way: tasse (cup), c. à soupe (tablespoon), c. à thé (teaspoon); never cuillère à café or c. à s. The French checks fail a recipe line whose quantities differ from the English or whose measure is not written that way. The chef's answers are translated faithfully, never improved.
 
-**Checks, preview and publish** (steps 10 to 12) are the same commands. The Carousel (step 13) is made for Reviews only; skip it for these two. The preview opens the chef page (`/en/chefs/{slug}/`) or the recipe card (`/en/recipe-cards/{slug}/`), English and French.
+**Second read, consistency read, checks, preview, reader review and publish** (steps 8, 8b and 10 to 12, 11b included) are the same. The Carousel (step 13) is made for Reviews only; skip it for these two. The preview opens the chef page (`/en/chefs/{slug}/`) or the recipe card (`/en/recipe-cards/{slug}/`), English and French.
 
 ## 14. Leaving the session
 
