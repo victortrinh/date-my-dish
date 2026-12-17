@@ -22,7 +22,7 @@ It also reads as an SEO and AI-search editor for that reader's searches (the pos
 
 - The post's record and Companion File (both locales) and `sources/{slug}.json`.
 - Phone and desktop screenshots of the English and the French preview (step 11), taken after the last fix and saved as files whose paths you give it; if they cannot be saved, the `en` and `fr` preview addresses to open at phone and desktop width.
-- The page rules it must respect in any suggestion: the meta title pattern the spec sets for this post type, 46 characters or fewer, meta description 120 to 160, no em dashes, no claim the Author Source does not hold, no implied visit, the Allowed Edits for Author's Words.
+- The page rules it must respect in any suggestion: the meta title rule (leads with `{Name}, {Neighbourhood}`; Reviews use the spec's Review pattern), 46 characters or fewer, meta description 120 to 160, no em dashes, no claim the Author Source does not hold, no implied visit, the Allowed Edits for Author's Words.
 - This instruction: "Score the page out of 10. 10 means you would decide (or plan your date) from it with no hesitation and genuinely cannot find anything to improve; do not invent issues to fill space. List every remaining issue, ranked, with its field path, what is wrong for you as the reader, and the exact replacement text in English and French. List separately anything only the author can supply (a fact, an opinion, a photo, a visit) under 'For the author'; those are not counted in the score. Return the list only: do not edit any file and do not start another subagent."
 
 Never tell the reader the score you expect, the earlier scores or what the earlier rounds found.

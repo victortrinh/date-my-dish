@@ -67,7 +67,7 @@ This file sits under the spec (`docs/editorial-publishing-system.md`) and `CLAUD
 - Outside facts (hours, transit, sunset, rinks, closures) come from a source the author confirms, with "check before you go" where they change.
 - "Free" only for what is free; say what is paid.
 - Never imply a visit, a crowd level or a moment the author did not report.
-- The French is Quebec French (souper, fin de semaine, stationnement, noirceur, "une course en taxi", "bottes qui ne glissent pas"), written for a French reader, not translated sentence by sentence, saying exactly what the English says.
+- The French is Quebec French (souper, fin de semaine, stationnement, noirceur, "une course en taxi", "bottes qui ne glissent pas"), written for a French reader, translated section by section with natural Quebec phrasing, never word for word, saying exactly what the English says: no sentence added or dropped.
 
 ## 4. Before "publish"
 
