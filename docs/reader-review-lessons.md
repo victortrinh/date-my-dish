@@ -42,6 +42,6 @@ How to keep it:
 
 ## Outside facts
 
-- Write evergreen: seasons, not dates; no named temporary exhibitions, shows, works or detours in the body. Cover them with one general line of what is always true plus where to check what is on now ("check what's on at mbam.qc.ca"); anything time-bound goes in a dated update line. (1, Kondiaronk)
+- Write evergreen: seasons, not dates; no named temporary exhibitions, shows, works or detours in the body. Cover them with one general line of what is always true plus where to check what is on now ("check what's on at {official site}"); anything time-bound goes in a dated update line. (1, Kondiaronk)
 - Seasonal facts (rinks, chalet hours, detours) carry a "check before you go" line. (1, Kondiaronk)
 - Never write "free" for something with paid parts; say what is free and what is not ("free entry, skate rentals on site"). (1, Kondiaronk)
