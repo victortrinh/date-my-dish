@@ -157,6 +157,25 @@ test("on desktop the French jump link lands on Réserver, and a spot with no boo
   await expect(page.getByRole("link", { name: enLabels.dateSpot.map, exact: true })).toBeFocused();
 });
 
+test("below lg the French page has no jump link and one Réserver link", async ({ page }, testInfo) => {
+  test.skip(ownViewport(testInfo.project.name), "sets its own viewport; runs once, in desktop-light");
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/fr/lieux/test-only-activity-fr/");
+  await expect(page.getByRole("link", { name: frLabels.dateSpot.toBookAndMap, exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: frLabels.dateSpot.book, exact: true })).toHaveCount(1);
+});
+
+for (const width of [390, 1280]) {
+  test(`a review page still shows one Book and one Map link (${width}px)`, async ({ page }, testInfo) => {
+    test.skip(ownViewport(testInfo.project.name), "sets its own viewport; runs once, in desktop-light");
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/en/reviews/test-quarter/test-only-restaurant/");
+    await expect(page.getByRole("link", { name: enLabels.dateSpot.book, exact: true })).toHaveCount(1);
+    await expect(page.getByRole("link", { name: enLabels.dateSpot.map, exact: true })).toHaveCount(1);
+    await expect(page.getByRole("link", { name: enLabels.dateSpot.toBookAndMap, exact: true })).toHaveCount(0);
+  });
+}
+
 for (const [width, height] of [[1280, 800], [1024, 600]]) {
   test(`Book and Map stick to the top of the desktop sidebar once the card has scrolled away, and Subscribe still scrolls into view (${width}x${height})`, async ({ page }, testInfo) => {
     test.skip(ownViewport(testInfo.project.name), "sets its own viewport; runs once, in desktop-light");
