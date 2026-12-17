@@ -1,16 +1,17 @@
 ---
+import EssentialsActions from "./EssentialsActions.astro";
 import VerdictBadge from "./VerdictBadge.astro";
 import { t, tf, type Locale } from "@i18n/utils";
-import { copyLocale, isVenueReview, mapLink, priceLabel, spotCategory } from "@utils/date-spots";
+import { copyLocale, isVenueReview, priceLabel, spotCategory } from "@utils/date-spots";
 import type { CollectionEntry } from "astro:content";
 
 // The one fact card per page. "Our take" repeats the page verdict word for
 // word, so a reader who goes straight to the sidebar still gets the answer.
 // The Google rating is the venue's number, dated, and labelled as theirs.
-interface Props { spot: CollectionEntry<"dateSpots">["data"]; locale: Locale; id?: string; class?: string; /** Play the verdict settle here (pages with no #verdict section). */ settleVerdict?: boolean; }
+interface Props { spot: CollectionEntry<"dateSpots">["data"]; locale: Locale; id?: string; class?: string; /** Play the verdict settle here (pages with no #verdict section). */ settleVerdict?: boolean; /** Leave Book and Map out on desktop (the page shows them in a sticky block). */ actionsBelowLg?: boolean; }
 // Rendered twice on review pages (after the verdict on phones, in the sidebar
 // on desktop), so the heading id is configurable.
-const { spot, locale, id = "essentials-title", class: className, settleVerdict = false } = Astro.props;
+const { spot, locale, id = "essentials-title", class: className, settleVerdict = false, actionsBelowLg = false } = Astro.props;
 const copy = spot.locales[copyLocale(locale)];
 const { essentials } = copy;
 const category = spotCategory(spot);
@@ -70,8 +71,5 @@ const snapshots = spot.googleReviews ?? [];
     </div>}
     {copy.paymentDisclosure && <div class="py-3"><dt class="text-ink-subtle">{t(locale, "dateSpot.disclosure")}</dt><dd class="mt-1 text-ink">{copy.paymentDisclosure}</dd></div>}
   </dl>
-  <div class="no-print mt-6 flex flex-wrap gap-3">
-    {spot.bookingUrl && <a href={spot.bookingUrl} rel="external noopener" class="btn btn-accent flex-1">{t(locale, "dateSpot.book")}</a>}
-    <a href={mapLink(spot, locale)} rel="external noopener" class="btn btn-secondary flex-1">{t(locale, "dateSpot.map")}</a>
-  </div>
+  <EssentialsActions spot={spot} locale={locale} class:list={["mt-6", actionsBelowLg && "lg:hidden"]} />
 </section>

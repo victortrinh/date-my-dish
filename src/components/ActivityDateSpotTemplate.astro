@@ -5,6 +5,7 @@ import Breadcrumbs from "@components/Breadcrumbs.astro";
 import NewsletterSignup from "@components/NewsletterSignup.astro";
 import DateSpotSchema from "./DateSpotSchema.astro";
 import CorrectionLine from "./date-spots/CorrectionLine.astro";
+import EssentialsActions from "./date-spots/EssentialsActions.astro";
 import EssentialsCard from "./date-spots/EssentialsCard.astro";
 import Paragraphs from "./date-spots/Paragraphs.astro";
 import SignalIcon from "./date-spots/SignalIcon.astro";
@@ -67,10 +68,12 @@ const body = "max-w-measure font-body text-body-lg text-ink-muted";
     </SpotHero>
 
     {/* One Essentials card, first in the DOM so phones read it right after the
-        hero. On desktop the grid places it at the top of the sidebar column and
-        the rest of the sidebar under it; the body spans both rows. */}
+        hero. On desktop it tops the sidebar column; the card can be taller
+        than the window, so it scrolls, and Book and Map move to the top of a
+        sticky block under it that also holds the rest of the sidebar (last in
+        the column, so it never slides over anything). The body spans both rows. */}
     <div class="mt-section-sm grid grid-cols-[minmax(0,1fr)] gap-16 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:gap-y-10">
-      <EssentialsCard spot={spot} locale={locale} settleVerdict class="min-w-0 lg:col-start-2 lg:row-start-1" />
+      <EssentialsCard spot={spot} locale={locale} settleVerdict actionsBelowLg class="min-w-0 lg:col-start-2 lg:row-start-1" />
 
       <div class="min-w-0 space-y-section-sm lg:col-start-1 lg:row-span-2 lg:row-start-1">
         {copy.whenItWorks && <section aria-labelledby="works-title" class="border-t border-line-strong pt-8">
@@ -133,21 +136,24 @@ const body = "max-w-measure font-body text-body-lg text-ink-muted";
         <CorrectionLine locale={locale} class="border-t border-line pt-6" />
       </div>
 
-      <aside class="min-w-0 space-y-10 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2 lg:self-start">
-        <nav aria-labelledby="ideas-title" class="no-print">
-          <p id="ideas-title" class="eyebrow">{t(locale, "dateSpot.ideasByType")}</p>
-          <ul class="mt-4 space-y-2 font-ui text-body-sm">
-            {categoriesWithContent.map((key) => <li><a href={categoryPath(key, locale)} aria-current={key === category ? "page" : undefined} class:list={["link-draw", key === category ? "font-semibold text-ink" : "text-ink-muted hover:text-ink"]}>{t(locale, `dateSpot.category.${key}`)}</a></li>)}
-          </ul>
-        </nav>
-        {moreInCategory.length > 0 && <div>
-          <p class="eyebrow">{tf(locale, "dateSpot.moreCategory", { category: categoryLabel })}</p>
-          <ul class="mt-4 space-y-3 font-ui text-body-sm">
-            {moreInCategory.map((item) => <li class="flex justify-between gap-3"><a href={dateSpotPath(item, locale)} class="link-draw">{item.name}</a><span class="text-ink-subtle">{item.neighbourhood}</span></li>)}
-          </ul>
-        </div>}
-        <NewsletterSignup locale={locale} compact />
-      </aside>
+      <div class="min-w-0 space-y-10 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2 lg:self-start">
+        <EssentialsActions spot={spot} locale={locale} class="card hidden p-4 sm:p-4 lg:flex" />
+        <aside class="min-w-0 space-y-10">
+          <nav aria-labelledby="ideas-title" class="no-print">
+            <p id="ideas-title" class="eyebrow">{t(locale, "dateSpot.ideasByType")}</p>
+            <ul class="mt-4 space-y-2 font-ui text-body-sm">
+              {categoriesWithContent.map((key) => <li><a href={categoryPath(key, locale)} aria-current={key === category ? "page" : undefined} class:list={["link-draw", key === category ? "font-semibold text-ink" : "text-ink-muted hover:text-ink"]}>{t(locale, `dateSpot.category.${key}`)}</a></li>)}
+            </ul>
+          </nav>
+          {moreInCategory.length > 0 && <div>
+            <p class="eyebrow">{tf(locale, "dateSpot.moreCategory", { category: categoryLabel })}</p>
+            <ul class="mt-4 space-y-3 font-ui text-body-sm">
+              {moreInCategory.map((item) => <li class="flex justify-between gap-3"><a href={dateSpotPath(item, locale)} class="link-draw">{item.name}</a><span class="text-ink-subtle">{item.neighbourhood}</span></li>)}
+            </ul>
+          </div>}
+          <NewsletterSignup locale={locale} compact />
+        </aside>
+      </div>
     </div>
   </article>
 </DateSpotLayout>

@@ -1,0 +1,15 @@
+---
+import { t, type Locale } from "@i18n/utils";
+import { mapLink } from "@utils/date-spots";
+import type { CollectionEntry } from "astro:content";
+
+// Book and Map: the two things a reader acts on. The Essentials card ends with
+// them; on a Date Spot page the desktop sidebar holds them in a sticky block of
+// their own, because the whole card can be taller than the window.
+interface Props { spot: CollectionEntry<"dateSpots">["data"]; locale: Locale; class?: string; }
+const { spot, locale, class: className } = Astro.props;
+---
+<div class:list={["no-print flex flex-wrap gap-3", className]}>
+  {spot.bookingUrl && <a href={spot.bookingUrl} rel="external noopener" class="btn btn-accent flex-1">{t(locale, "dateSpot.book")}</a>}
+  <a href={mapLink(spot, locale)} rel="external noopener" class="btn btn-secondary flex-1">{t(locale, "dateSpot.map")}</a>
+</div>
