@@ -66,8 +66,13 @@ const body = "max-w-measure font-body text-body-lg text-ink-muted";
       </p>
     </SpotHero>
 
-    <div class="mt-section-sm grid grid-cols-[minmax(0,1fr)] gap-16 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <div class="min-w-0 space-y-section-sm">
+    {/* One Essentials card, first in the DOM so phones read it right after the
+        hero. On desktop the grid places it at the top of the sidebar column and
+        the rest of the sidebar under it; the body spans both rows. */}
+    <div class="mt-section-sm grid grid-cols-[minmax(0,1fr)] gap-16 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:gap-y-10">
+      <EssentialsCard spot={spot} locale={locale} settleVerdict class="min-w-0 lg:col-start-2 lg:row-start-1" />
+
+      <div class="min-w-0 space-y-section-sm lg:col-start-1 lg:row-span-2 lg:row-start-1">
         {copy.whenItWorks && <section aria-labelledby="works-title" class="border-t border-line-strong pt-8">
           <h2 id="works-title" data-reveal class={h2}>{t(locale, "dateSpot.h.whenItWorks")}</h2>
           <ul class="mt-6 divide-y divide-line border-y border-line">
@@ -128,8 +133,7 @@ const body = "max-w-measure font-body text-body-lg text-ink-muted";
         <CorrectionLine locale={locale} class="border-t border-line pt-6" />
       </div>
 
-      <aside class="min-w-0 space-y-10 lg:sticky lg:top-24 lg:self-start">
-        <EssentialsCard spot={spot} locale={locale} settleVerdict />
+      <aside class="min-w-0 space-y-10 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2 lg:self-start">
         <nav aria-labelledby="ideas-title" class="no-print">
           <p id="ideas-title" class="eyebrow">{t(locale, "dateSpot.ideasByType")}</p>
           <ul class="mt-4 space-y-2 font-ui text-body-sm">

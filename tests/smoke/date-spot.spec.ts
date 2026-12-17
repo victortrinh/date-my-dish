@@ -90,6 +90,25 @@ test("the spot page, chef page, recipe card and listings render and link back in
   expect((await page.goto("/en/date-spots/neighbourhood/test-quarter/"))?.status()).toBe(200);
 });
 
+test("an activity page reads the essentials first on phones and keeps them in the sidebar on desktop", async ({ page }) => {
+  await page.goto("/en/date-spots/test-only-activity/");
+  const headings = (await page.locator("article h2").allTextContents()).map((heading) => heading.trim());
+  expect(headings.slice(0, 2)).toEqual(["The essentials", "When it works"]);
+  await expect(page.locator("article h2", { hasText: "The essentials" })).toHaveCount(1);
+  const card = await page.locator("section[aria-labelledby='essentials-title']").boundingBox();
+  const works = await page.locator("#works-title").boundingBox();
+  const ideas = await page.locator("#ideas-title").boundingBox();
+  if (!card || !works || !ideas) throw new Error("missing essentials, When it works or the sidebar");
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    // Right column, level with the body's first section, with the sidebar under it.
+    expect(card.x).toBeGreaterThan(works.x + works.width);
+    expect(Math.abs(card.y - works.y)).toBeLessThan(60);
+    expect(ideas.y).toBeGreaterThan(card.y + card.height);
+  } else {
+    expect(card.y + card.height).toBeLessThan(works.y);
+  }
+});
+
 test("the Date Spots listing holds activities only, grouped by category", async ({ page }) => {
   await page.goto("/en/date-spots/");
   await expect(page.locator("article[data-verdict]")).toHaveCount(2);
