@@ -1334,7 +1334,9 @@
           "altText": "A wine glass lit by candlelight on the black counter",
           "link": "https://datemydish.com/en/reviews/the-plateau/cabaret-lenfer/",
           "scheduledFor": "2026-12-18T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860542592",
+          "postedAt": "2026-12-18T15:58:36.011Z"
         },
         {
           "imageKey": "cabaret-lenfer--otoro-canape--title",
