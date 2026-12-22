@@ -2285,7 +2285,9 @@
           "altText": "A dark red sorbet with green leaves in a metal coupe",
           "link": "https://datemydish.com/en/reviews/villeray/moccione/",
           "scheduledFor": "2026-12-22T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860659637",
+          "postedAt": "2026-12-22T17:17:34.383Z"
         },
         {
           "imageKey": "moccione--beef--verdict",
