@@ -2427,7 +2427,9 @@
           "altText": "The MICHELIN 2026 plaque in the front window",
           "link": "https://datemydish.com/en/reviews/old-montreal/oncle-lee-kao/",
           "scheduledFor": "2026-12-23T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860685521",
+          "postedAt": "2026-12-23T16:55:44.089Z"
         },
         {
           "imageKey": "oncle-lee-kao--banquette--verdict",
