@@ -2650,7 +2650,9 @@
           "altText": "A slab of rye and sunflower bread with whipped butter",
           "link": "https://datemydish.com/en/reviews/the-village/othym/",
           "scheduledFor": "2026-12-24T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860714147",
+          "postedAt": "2026-12-24T16:54:16.480Z"
         },
         {
           "imageKey": "othym--drinks-bottle--verdict",
