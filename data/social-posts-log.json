@@ -1349,7 +1349,9 @@
           "altText": "A single otoro canapé with microgreens on a folded black napkin",
           "link": "https://datemydish.com/en/reviews/the-plateau/cabaret-lenfer/",
           "scheduledFor": "2026-12-25T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860739729",
+          "postedAt": "2026-12-25T16:55:34.123Z"
         },
         {
           "imageKey": "cabaret-lenfer--rolled-crisps--verdict",
