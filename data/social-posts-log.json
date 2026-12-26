@@ -1623,7 +1623,9 @@
           "altText": "Doenjang crème brûlée in a ramekin",
           "link": "https://datemydish.com/en/reviews/verdun/giwa/",
           "scheduledFor": "2026-12-26T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860768229",
+          "postedAt": "2026-12-26T15:57:26.990Z"
         },
         {
           "imageKey": "giwa--somaek-and-omija--title",
