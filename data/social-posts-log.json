@@ -1780,7 +1780,9 @@
           "altText": "Grilled bread with whipped butter",
           "link": "https://datemydish.com/en/reviews/rosemont/hoogan-et-beaufort/",
           "scheduledFor": "2026-12-27T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860800327",
+          "postedAt": "2026-12-27T16:42:41.208Z"
         },
         {
           "imageKey": "hoogan-et-beaufort--michelin-plaque--title",
