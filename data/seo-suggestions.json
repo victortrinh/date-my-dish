@@ -1,4 +1,125 @@
 {
-  "waiting": [],
+  "waiting": [
+    {
+      "id": "hoogan-et-beaufort-15a690fe",
+      "slug": "hoogan-et-beaufort",
+      "locale": "en",
+      "field": "room",
+      "quote": "A two-top along the wall is easier for conversation; a table where you can feel the room without sitting in the middle of it is the compromise.",
+      "proposal": "A two-top along the wall is easier for conversation; a table where you can feel the room without sitting in the middle of it is the compromise.\n\nDress code is casual to smart casual. A little effort goes a long way here.",
+      "why": "People search for the Hoogan et Beaufort dress code and the page does not mention it. These two sentences are yours, from the older version of this review. Only if it still holds since the renovation.",
+      "date": "2026-12-27"
+    },
+    {
+      "id": "hoogan-et-beaufort-a5cf10c0",
+      "slug": "hoogan-et-beaufort",
+      "locale": "fr-CA",
+      "field": "room",
+      "quote": "Une table à deux le long du mur facilite la conversation; une table où tu sens la salle sans être assis en plein milieu, c'est le compromis.",
+      "proposal": "Une table à deux le long du mur facilite la conversation; une table où tu sens la salle sans être assis en plein milieu, c'est le compromis.\n\nCode vestimentaire : casual à smart casual. Un petit effort va loin ici.",
+      "why": "The French side of the dress code suggestion. Accept or refuse both together.",
+      "date": "2026-12-27"
+    },
+    {
+      "id": "hoogan-et-beaufort-22ccb9f6",
+      "slug": "hoogan-et-beaufort",
+      "locale": "en",
+      "field": "goodFor[5].reason",
+      "quote": "There's a full a la carte alongside the tasting menu, so a late glass and a plate is on.",
+      "proposal": "There's a full à la carte alongside the tasting menu, so a late glass and a plate is on.",
+      "why": "Spelling: \"à la carte\" takes an accent, as on your other reviews.",
+      "date": "2026-12-27"
+    },
+    {
+      "id": "giwa-0fc32b93",
+      "slug": "giwa",
+      "locale": "fr-CA",
+      "field": "whatToOrder.dishes[6].note",
+      "quote": "Tentant, à essayer une fois, mais je ne le recommanderais pas.",
+      "proposal": "Tentant, à essayer une fois, mais je ne le reprendrais pas.",
+      "why": "Your English says you wouldn't reorder the Haemul jang. The French says you wouldn't recommend it, which is harsher than what you wrote.",
+      "date": "2026-12-27"
+    },
+    {
+      "id": "giwa-528d9bdd",
+      "slug": "giwa",
+      "locale": "fr-CA",
+      "field": "whatToOrder.dishes[1].note",
+      "quote": "Rouleau de mer avec poisson du moment, concombre, avocat et vinaigrette gochujang.",
+      "proposal": "Rouleau d'algue avec poisson du moment, concombre, avocat et vinaigrette gochujang.",
+      "why": "Your English says seaweed roll. The French says \"sea roll\", which does not tell a reader what the gimbap is.",
+      "date": "2026-12-27"
+    },
+    {
+      "id": "oncle-lee-kao-30db3c2d",
+      "slug": "oncle-lee-kao",
+      "locale": "fr-CA",
+      "field": "meetChef.approach",
+      "quote": "avec un menu qui mise sur le char fumé, les textures croustillantes, et les assiettes à partager qui t'encouragent à commander large.",
+      "proposal": "avec un menu qui mise sur le goût fumé du grill, les textures croustillantes, et les assiettes à partager qui t'encouragent à commander large.",
+      "why": "Your English says smoky char. In French \"char\" means a car or a tank, so the sentence reads as a mistake.",
+      "date": "2026-12-27"
+    },
+    {
+      "id": "moccione-754333c9",
+      "slug": "moccione",
+      "locale": "fr-CA",
+      "field": "whatToOrder.dishes[5].note",
+      "quote": "Un reset de palais après les pâtes et le bœuf plus riches.",
+      "proposal": "Un reset de palais après les pâtes plus riches.",
+      "why": "Your English says the sorbet comes after the richer pastas. The French adds the beef, which the English does not mention.",
+      "date": "2026-12-27"
+    },
+    {
+      "id": "moccione-6c42e94c",
+      "slug": "moccione",
+      "locale": "fr-CA",
+      "field": "whatToOrder.dishes[2].note",
+      "quote": "Moelleuses, riches, avec une finale parfumée citron-safran.",
+      "proposal": "Moelleuses, riches, avec une finale d'agrumes parfumée.",
+      "why": "Your English says a perfumed citrus finish, and the dish has bergamot. The French says lemon and saffron, and there is no lemon in the dish as you describe it.",
+      "date": "2026-12-27"
+    },
+    {
+      "id": "othym-2058140d",
+      "slug": "othym",
+      "locale": "fr-CA",
+      "field": "meetChef.background",
+      "quote": "Les deux ont racheté la fondatrice Nadine Tessier en 2023,",
+      "proposal": "Les deux ont racheté les parts de la fondatrice Nadine Tessier en 2023,",
+      "why": "The French literally says they bought the founder. It should say they bought her share, as your English does.",
+      "date": "2026-12-27"
+    },
+    {
+      "id": "othym-9b4163e2",
+      "slug": "othym",
+      "locale": "fr-CA",
+      "field": "whatToOrder.dishes[3].note",
+      "quote": "Caramélisés sur les bords, juteux au centre, avec riz sauvage, carotte et tournesol.",
+      "proposal": "Caramélisé sur les bords, juteux au centre, avec riz sauvage, carotte et tournesol.",
+      "why": "Grammar: there is one maitake, and the next sentence already treats it as one.",
+      "date": "2026-12-27"
+    },
+    {
+      "id": "othym-2c128712",
+      "slug": "othym",
+      "locale": "fr-CA",
+      "field": "whatToOrder.dishes[2].note",
+      "quote": "Froide et crémeuse avec aubergine, choux-rave et estragon.",
+      "proposal": "Froide et crémeuse avec aubergine, chou-rave et estragon.",
+      "why": "Spelling: kohlrabi is \"chou-rave\" in the singular, as in the photo description on the same page.",
+      "date": "2026-12-27"
+    },
+    {
+      "id": "mckiernan-7a6cfeea",
+      "slug": "mckiernan",
+      "locale": "fr-CA",
+      "field": "beforeYouBook[2].answer",
+      "quote": "Mieux en vélo ou en covoiturage.",
+      "proposal": "Mieux à vélo ou en Uber.",
+      "why": "Your English says rideshare. \"Covoiturage\" means carpooling with other people, so French readers get different advice.",
+      "date": "2026-12-27"
+    }
+  ],
   "refused": []
 }
