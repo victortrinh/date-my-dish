@@ -241,7 +241,7 @@
         ],
         "beforeYouBook": [
           {
-            "question": "How far ahead do I need to book?",
+            "question": "How far ahead should you book Cabaret l'Enfer?",
             "answer": "Not far. A table for two was easy to get. It's OpenTable only, 33 seats, with a three-hour table limit, so a bigger group is a different problem."
           }
         ],
@@ -436,7 +436,7 @@
         ],
         "beforeYouBook": [
           {
-            "question": "Combien de temps d'avance faut-il réserver?",
+            "question": "Combien de temps d'avance faut-il réserver au Cabaret l'Enfer?",
             "answer": "Pas longtemps. Une table pour deux était facile à avoir. C'est OpenTable seulement, 33 places, avec une limite de trois heures par table, alors un plus grand groupe, c'est une autre histoire."
           }
         ],
@@ -713,7 +713,7 @@
         ],
         "beforeYouBook": [
           {
-            "question": "How far ahead do I need to book?",
+            "question": "Do you need a reservation at Giwa?",
             "answer": "Not necessary. Walk-ins are easy. Worth calling for a terrasse table on a good evening."
           }
         ],
@@ -891,7 +891,7 @@
         ],
         "beforeYouBook": [
           {
-            "question": "Combien de temps d'avance faut-il réserver?",
+            "question": "Faut-il réserver chez Giwa?",
             "answer": "Pas nécessaire. Sans réservation, c'est facile. Ça vaut la peine d'appeler pour une table en terrasse par une belle soirée."
           }
         ],
@@ -1151,11 +1151,11 @@
         ],
         "beforeYouBook": [
           {
-            "question": "When is it open?",
+            "question": "What are Hoogan et Beaufort's opening hours?",
             "answer": "Tuesday: 11:30 a.m.–1:30 p.m. and 5:30–10 p.m.\n\nWednesday to Friday: 11:30 a.m.–1:30 p.m. and 5:30–10:30 p.m.\n\nSaturday: 5:30–10:30 p.m.\n\nSunday and Monday: 5:30–10 p.m."
           },
           {
-            "question": "How far ahead do I need to book?",
+            "question": "Do you need a reservation at Hoogan et Beaufort?",
             "answer": "Recommended, especially Thursday to Saturday. Prime slots go."
           }
         ],
@@ -1365,11 +1365,11 @@
         ],
         "beforeYouBook": [
           {
-            "question": "Quand est-ce ouvert?",
+            "question": "Quelles sont les heures d'ouverture de Hoogan et Beaufort?",
             "answer": "Mardi : 11 h 30 à 13 h 30 et 17 h 30 à 22 h\n\nMercredi au vendredi : 11 h 30 à 13 h 30 et 17 h 30 à 22 h 30\n\nSamedi : 17 h 30 à 22 h 30\n\nDimanche et lundi : 17 h 30 à 22 h"
           },
           {
-            "question": "Combien de temps d'avance faut-il réserver?",
+            "question": "Faut-il réserver chez Hoogan et Beaufort?",
             "answer": "Recommandé, surtout du jeudi au samedi. Les meilleures plages partent."
           }
         ],
@@ -1607,11 +1607,11 @@
         ],
         "beforeYouBook": [
           {
-            "question": "How far ahead do I need to book?",
+            "question": "Do you need a reservation at Île Flottante?",
             "answer": "Book ahead. A lot of tables were already named when we sat down, and if you have allergies it's the easiest way to sort them in advance."
           },
           {
-            "question": "Can they handle dietary restrictions?",
+            "question": "Can Île Flottante handle dietary restrictions?",
             "answer": "Yes, if you tell them when you book. Fixed menu, so give them notice."
           }
         ],
@@ -1773,11 +1773,11 @@
         ],
         "beforeYouBook": [
           {
-            "question": "Combien de temps d'avance faut-il réserver?",
+            "question": "Faut-il réserver chez Île Flottante?",
             "answer": "Réserve à l'avance. Beaucoup de tables étaient déjà réservées à un nom quand on s'est assis, et si tu as des allergies, c'est la façon la plus simple de les régler d'avance."
           },
           {
-            "question": "Est-ce qu'ils peuvent gérer les restrictions alimentaires?",
+            "question": "Est-ce qu'Île Flottante peut gérer les restrictions alimentaires?",
             "answer": "Oui, si tu leur dis en réservant. Menu fixe, alors donne-leur un préavis."
           }
         ],
@@ -2062,15 +2062,15 @@
         ],
         "beforeYouBook": [
           {
-            "question": "How far ahead do I need to book?",
+            "question": "Do you need a reservation at McKiernan?",
             "answer": "Recommended at weekends. Walk-ins are possible but it fills fast on sunny days."
           },
           {
-            "question": "Can they handle dietary restrictions?",
+            "question": "Can McKiernan handle dietary restrictions?",
             "answer": "There are usually vegetarian-friendly small plates. Ask about the current menu."
           },
           {
-            "question": "Is there parking, or should we take the metro?",
+            "question": "Is there parking at McKiernan, or should we take the metro?",
             "answer": "Best by bike or rideshare. Street parking varies."
           }
         ]
@@ -2187,15 +2187,15 @@
         ],
         "beforeYouBook": [
           {
-            "question": "Combien de temps d'avance faut-il réserver?",
+            "question": "Faut-il réserver chez McKiernan?",
             "answer": "Recommandé les fins de semaine. Les walk-ins sont possibles, mais ça se remplit vite les jours de soleil."
           },
           {
-            "question": "Est-ce qu'ils peuvent gérer les restrictions alimentaires?",
+            "question": "Est-ce que McKiernan peut gérer les restrictions alimentaires?",
             "answer": "Il y a généralement des petites assiettes végétariennes. Demande le menu du moment."
           },
           {
-            "question": "Y a-t-il du stationnement, ou vaut-il mieux prendre le métro?",
+            "question": "Y a-t-il du stationnement chez McKiernan, ou vaut-il mieux prendre le métro?",
             "answer": "Mieux en vélo ou en covoiturage. Le stationnement dans la rue varie."
           }
         ]
@@ -2401,7 +2401,7 @@
         ],
         "beforeYouBook": [
           {
-            "question": "How far ahead do I need to book?",
+            "question": "Do you need a reservation at Moccione?",
             "answer": "Strongly recommended, especially Thursday to Saturday."
           }
         ]
@@ -2562,7 +2562,7 @@
         ],
         "beforeYouBook": [
           {
-            "question": "Combien de temps d'avance faut-il réserver?",
+            "question": "Faut-il réserver chez Moccione?",
             "answer": "Fortement recommandé, surtout du jeudi au samedi."
           }
         ]
@@ -2776,7 +2776,7 @@
         ],
         "beforeYouBook": [
           {
-            "question": "How far ahead do I need to book?",
+            "question": "Do you need a reservation at Oncle Lee Kăo?",
             "answer": "Nice to have, but don't stress it. There were plenty of slots when I booked."
           }
         ],
@@ -2963,7 +2963,7 @@
         ],
         "beforeYouBook": [
           {
-            "question": "Combien de temps d'avance faut-il réserver?",
+            "question": "Faut-il réserver chez Oncle Lee Kăo?",
             "answer": "C'est bien de le faire, mais pas de stress. Il y avait plein de plages quand j'ai réservé."
           }
         ],
@@ -3270,7 +3270,7 @@
         ],
         "beforeYouBook": [
           {
-            "question": "How far ahead do I need to book?",
+            "question": "Is it hard to get a table at Othym?",
             "answer": "Easy in my experience. Still recommended Friday and Saturday, and prime slots do go."
           }
         ],
@@ -3445,7 +3445,7 @@
         ],
         "beforeYouBook": [
           {
-            "question": "Combien de temps d'avance faut-il réserver?",
+            "question": "Est-ce difficile d'avoir une table chez Othym?",
             "answer": "Facile selon mon expérience. Quand même recommandé le vendredi et le samedi, et les meilleures plages partent."
           }
         ],
