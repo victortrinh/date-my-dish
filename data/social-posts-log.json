@@ -2002,7 +2002,9 @@
           "altText": "Endive and radicchio under grated cheese",
           "link": "https://datemydish.com/en/reviews/mile-end/ile-flottante/",
           "scheduledFor": "2026-12-28T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860838451",
+          "postedAt": "2026-12-28T20:25:34.968Z"
         },
         {
           "imageKey": "ile-flottante--course-fish--title",
