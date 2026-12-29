@@ -2308,7 +2308,9 @@
           "altText": "Sliced beef with radicchio and salsa verde in a dark jus",
           "link": "https://datemydish.com/en/reviews/villeray/moccione/",
           "scheduledFor": "2026-12-29T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860866532",
+          "postedAt": "2026-12-29T17:36:45.371Z"
         }
       ]
     }
