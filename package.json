@@ -20,7 +20,7 @@
     "carousel": "node scripts/instagram-carousel.mjs"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.0.0",
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/mdx": "^8.0.0",
     "@astrojs/rss": "^4.0.15",
     "@astrojs/sitemap": "^3.3.0",
