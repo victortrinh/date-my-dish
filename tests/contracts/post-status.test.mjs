@@ -45,6 +45,12 @@ test("a live post is Published, with its live link, Verdict and last change", ()
   assert.equal(row.carousel, false);
 });
 
+test("a Date Spot's row shows no Verdict: only Reviews are judged", () => {
+  const [row] = postStatus({ collections: { spots: [{ ...seasonalSpot("skating-night"), reviewVerdict: "favourite" }] }, today: TODAY });
+  assert.equal(row.type, "Date Spot");
+  assert.equal(row.verdict, "");
+});
+
 test("a post branch with no pull request is a Draft; with an open one, Waiting for review", () => {
   const draftRecord = review("le-petit-bar");
   const rows = byslug(postStatus({

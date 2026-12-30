@@ -16,7 +16,8 @@ const sharedFields = (id, spotType, name) => ({
   reporterByline: "Victor",
   freshness: { visited: "2026-01-01", published: "2026-01-02", lastChecked: "2026-01-03" },
   image: { src: `/images/date-spots/${id}.webp`, width: 1200, height: 800, provenance: "dmd-held-photograph" },
-  reviewVerdict: "conditional",
+  // Only a Review is judged; a Date Spot carries no verdict.
+  ...(spotType === "restaurant" || spotType === "bar" ? { reviewVerdict: "conditional" } : {}),
 });
 
 /** Only what the spec requires of a Review, in one locale. */
@@ -82,7 +83,6 @@ function planningCopy(slug, name) {
     metaTitle: `${name}, Test Quarter: Date Spot Guide`,
     metaDescription,
     opening: `${token} opening`,
-    verdictReason: `${token} verdict reason`,
     imageAlt: `${token} image description`,
     imageCredit: `${token} image credit`,
     essentials: { address: `${token} address`, cost: `${token} cost`, hours: `${token} hours`, booking: `${token} booking`, duration: `${token} duration` },
@@ -130,15 +130,14 @@ export function acceptanceCollection() {
   const activity = dateSpotFixture("activity", "test-only-activity", "Test Park");
   const bar = dateSpotFixture("bar", "test-only-bar", "Test Bar");
   const minimal = minimalReviewFixture();
-  // A second activity in another category and borough, with another
-  // verdict, so the Date Spots listing has something to group and filter.
+  // A second activity in another category and borough, so the Date Spots
+  // listing has something to group and filter. Date Spots carry no verdict.
   const museum = dateSpotFixture("activity", "test-only-museum", "Test Museum");
   minimal.reviewVerdict = "pass";
   bar.category = "arts-culture";
   activity.borough = "Verdun";
   museum.borough = "Ville-Marie";
   museum.category = "arts-culture";
-  museum.reviewVerdict = "favourite";
   for (const spot of [restaurant, activity, bar, minimal, museum]) spot.image.src = "/images/og-default.jpg";
   restaurant.photos = { room: { src: "/images/og-default.jpg", width: 1200, height: 630, provenance: "dmd-held-photograph" } };
   for (const locale of ["en", "fr-CA"]) {
@@ -167,7 +166,6 @@ export function acceptanceCollection() {
       { name: `${token} Promenade`, category: "social-romantic", timing: "after", blurb: `${token} promenade blurb` },
     ];
     activity.locales[locale].pairItWith = [{ spotId: "test-only-restaurant", walkMinutes: 12 }];
-    activity.locales[locale].verdictQualifier = `${token} in season`;
     activity.locales[locale].season = `${token} May to October`;
     activity.locales[locale].essentials.transit = `${token} metro`;
   }

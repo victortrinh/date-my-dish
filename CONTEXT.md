@@ -29,7 +29,7 @@ An at-home recipe supplied by a named chef, linked from their review and chef pa
 _Avoid_: House recipe, inspired-by recipe, home recipe
 
 **Verdict**:
-The qualitative recommendation on every Review and Date Spot, stored as `favourite`, `conditional` or `pass`, always with a reason.
+The qualitative recommendation on every Review, stored as `favourite`, `conditional` or `pass`, always with a reason. A Date Spot carries no verdict: it is informative; only Reviews are judged.
 _Avoid_: Date score, rating, stars
 
 **Good-for Signal**:

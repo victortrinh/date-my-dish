@@ -25,6 +25,8 @@ interface Props {
 
 const { spots, locale } = Astro.props;
 const verdictRank = { favourite: 0, conditional: 1, pass: 2 };
+// Good-for rows are a Review's, and only a Review carries a verdict.
+const rank = (data: CollectionEntry<"dateSpots">["data"]) => ("reviewVerdict" in data ? verdictRank[data.reviewVerdict] : 3);
 const nights = OCCASIONS.map((occasion) => ({
   occasion,
   picks: spots
@@ -35,7 +37,7 @@ const nights = OCCASIONS.map((occasion) => ({
     })
     .sort((a, b) =>
       Number(b.signal.assessment === "ideal") - Number(a.signal.assessment === "ideal")
-      || verdictRank[a.spot.data.reviewVerdict] - verdictRank[b.spot.data.reviewVerdict]
+      || rank(a.spot.data) - rank(b.spot.data)
       || b.spot.data.freshness.published.localeCompare(a.spot.data.freshness.published)),
 })).filter((night) => night.picks.length > 0);
 ---
@@ -69,7 +71,7 @@ const nights = OCCASIONS.map((occasion) => ({
                   <p class="mt-1 w-fit font-display text-xl text-ink sm:text-heading-3"><a href={`${dateSpotPath(spot.data, locale)}#verdict-${occasion}`} class="link-draw after:absolute after:inset-0">{spot.data.name}</a></p>
                   <p class="mt-2 font-body text-body-sm text-ink-muted sm:text-base">{signal.reason}</p>
                   <p class="mt-3 font-ui text-body-sm text-ink-subtle">{[spot.data.neighbourhood, "cuisine" in copy ? copy.cuisine : undefined, spot.data.priceRange && priceLabel(spot.data.priceRange, locale)].filter(Boolean).join(" · ")}</p>
-                  <VerdictBadge verdict={spot.data.reviewVerdict} locale={locale} class="mt-2" />
+                  {"reviewVerdict" in spot.data && <VerdictBadge verdict={spot.data.reviewVerdict} locale={locale} class="mt-2" />}
                   {spot.data.bookingUrl && <a href={spot.data.bookingUrl} rel="external noopener" aria-label={tf(locale, "home.nightBook", { name: spot.data.name })} class="no-print btn btn-secondary relative z-10 mt-4 flex min-h-11 w-fit">{t(locale, "dateSpot.book")}</a>}
                 </div>
               </div>

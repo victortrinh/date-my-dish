@@ -9,11 +9,13 @@
 // correction leaves it where it was.
 //
 //   - editState(...): where a live post stands before an edit: its Checked
-//     date, Verdict, Good-for states, Google lines and update lines.
+//     date, Verdict (a Review's only), Good-for states, Google lines and
+//     update lines.
 //   - applyEdit(...): one edit, made to exactly the fields the author asked
 //     to change, in the record and the Companion File. A Google line is
 //     appended, an update line is appended in both languages, and the
-//     Checked date is set from the edit answer. Nothing else moves.
+//     Checked date is set from the edit answer. Nothing else moves. A Date
+//     Spot carries no verdict, so an edit that sets one is refused.
 //   - checkEdit(...): the post check against the PR's base, for a post that
 //     is live there: the Checked date moves exactly when the author said
 //     they went back, an Author Source that grew on a live post records the
@@ -98,15 +100,14 @@ export function editState(record, source) {
     neighbourhood: record.neighbourhood,
     checked: checkedDate(record),
     published: record.freshness?.published ?? null,
-    verdict: record.reviewVerdict ?? null,
-    verdictReason: en.verdictReason ?? null,
     googleReviews: record.googleReviews ?? [],
     updates: en.materialUpdates ?? [],
   };
   if (type === "date-spot") {
+    // A Date Spot carries no verdict.
     return { ...state, spotType: record.spotType, category: record.category ?? null, whenItWorks: (en.whenItWorks ?? []).map((row) => ({ situation: row.situation, assessment: row.assessment })) };
   }
-  return { ...state, goodFor: (en.goodFor ?? []).map((row) => ({ occasion: row.occasion, assessment: row.assessment })) };
+  return { ...state, verdict: record.reviewVerdict ?? null, verdictReason: en.verdictReason ?? null, goodFor: (en.goodFor ?? []).map((row) => ({ occasion: row.occasion, assessment: row.assessment })) };
 }
 
 /** "locales.en.goodFor[2].reason" → ["locales", "en", "goodFor", 2, "reason"] */
@@ -142,6 +143,9 @@ const GUARDED = [
   [/^locales\.[^.]+\.materialUpdates(?:[.[].*)?$/, "give the update line as \"update\" ({ \"en\", \"fr-CA\" }); earlier lines never change"],
   [/^locales\.[^.]+\.slug$/, "a live post's address never changes"],
 ];
+
+// A Date Spot is informative and carries no verdict: only Reviews are judged.
+const DATE_SPOT_VERDICT = /^(?:reviewVerdict|locales\.[^.]+\.(?:verdictReason|verdictQualifier|verdictHeadline|verdictDetail))$/;
 
 /**
  * One edit to a live post.
@@ -181,6 +185,7 @@ export function applyEdit({ record, companion, source, changes, today }) {
     for (const [path, value] of Object.entries(edits ?? {})) {
       const guarded = GUARDED.find(([pattern]) => pattern.test(path));
       if (guarded) throw new Error(`${path}: ${guarded[1]}`);
+      if (isDateSpot(record) && DATE_SPOT_VERDICT.test(path)) throw new Error(`${path}: a Date Spot carries no verdict; only Reviews are judged`);
       setAt(target === "record" ? nextRecord : nextCompanion, path, value);
       changed.push(`${target}:${path}`);
     }

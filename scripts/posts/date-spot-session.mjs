@@ -23,9 +23,9 @@ const REQUIRED = [
   ["neighbourhood", "the neighbourhood"],
   ["cost", "what it costs (per person, per couple, or free)"],
   ["season", "when in the year it works (all year, or the season)"],
-  ["verdict", "the signal: A favourite, Depends on the night, or Not our first pick"],
-  ["verdict-reason", "the one-line reason (propose a wording for the author to accept or change)"],
 ];
+// A Date Spot is informative and carries no verdict: the session never asks
+// for one or for a verdict reason. Only Reviews are judged.
 const LOOKUPS = ["address", "hours", "booking-url", "website", "instagram", "google-rating"];
 
 /** The When it works topic for a row's situation: "After dinner, summer" is `when:after-dinner-summer`. */
@@ -35,9 +35,9 @@ export const whenTopic = (situation) => `when:${slugify(situation)}`;
  * What the interview still needs for a Date Spot: required answers (the
  * hours either confirmed from a lookup or said by the author), the Optional
  * Sections not yet offered (the host only for a Chef-led Experience), and
- * the public facts to look up and confirm. A Date Spot has no fixed
- * occasions: its signal is the Verdict, and When it works rows are the
- * author's own situations.
+ * the public facts to look up and confirm. A Date Spot has no verdict and
+ * no fixed occasions: its When it works rows are the author's own
+ * situations, each with the state the author gave.
  * @param {Record<string, any>} source
  */
 export function dateSpotGaps(source) {
@@ -82,7 +82,7 @@ const at = (value, path) => path.split(".").reduce((node, key) => (node && typeo
 
 /**
  * The author's judgment reaches a Date Spot only as given: the Spot Type,
- * the category and the signal (Verdict) are the author's latest answers,
+ * and the category are the author's latest answers, it carries no verdict,
  * every When it works row has the state the author gave for its situation,
  * and a section the author declined is absent. Pair it with links only to
  * published Reviews. Migrated sources predate the answers and are not
@@ -101,7 +101,7 @@ export function checkDateSpotJudgment(record, source, spots = []) {
     if (!answer) problems.push(`${record.id}: the ${label} is "${value}" but the author never gave one (no ${topic} answer in ${where})`);
     else if (answer.value !== value) problems.push(`${record.id}: the ${label} is "${value}" but the author said "${answer.value}"`);
   };
-  given("verdict", "Verdict", record.reviewVerdict);
+  if (record.reviewVerdict !== undefined) problems.push(`${record.id}: a Date Spot carries no verdict, but the page has "${record.reviewVerdict}". Only Reviews are judged.`);
   given("spot-type", "Spot Type", record.spotType);
   given("category", "category", record.category);
   for (const row of record.locales?.en?.whenItWorks ?? []) {

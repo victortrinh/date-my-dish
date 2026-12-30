@@ -52,6 +52,17 @@ test("Planning Spot pins link to the English Date Spot URL", () => {
   assert.equal(contentTypeForSpot(activity), "date-spot");
 });
 
+test("A Date Spot's pins carry no verdict: title pins only, kicked by its category", () => {
+  const activity = spot({ spotType: "activity", category: "nature-scenic", reviewVerdict: undefined, en: { verdictReason: undefined } });
+  assert.equal(verdictLine(activity), null);
+  const copy = assemblePinCopy(activity, "title");
+  assert.equal(copy.overlay.kicker, "Nature and Scenic");
+  assert.equal(copy.description, activity.locales.en.metaDescription);
+  assert.doesNotMatch(JSON.stringify(copy), /favourite|Depends on the night|Not our first pick/);
+  assert.throws(() => assemblePinCopy(activity, "verdict"), /carries no verdict/);
+  assert.deepEqual(planPinSet(activity).map((item) => item.variant), ["title"]);
+});
+
 test("A pin URL needs an English slug", () => {
   assert.throws(() => buildContentUrl({ id: "x", spotType: "restaurant", neighbourhood: "Verdun", locales: {} }), /English slug/);
 });

@@ -66,8 +66,7 @@ const nightIntro = linkedPicks === nightPicks.length
   ? t(locale, "dateSpot.nightIntro")
   : [t(locale, "dateSpot.nightIntroNearby"), linkedPicks > 0 && t(locale, "dateSpot.nightIntroLinked")].filter(Boolean).join(" ");
 const nearbyReviews = spots
-  .map(({ data }) => data)
-  .filter((data) => data.id !== spot.id && data.city === spot.city && data.neighbourhood === neighbourhood && isVenueReview(data))
+  .flatMap(({ data }) => (data.id !== spot.id && data.city === spot.city && data.neighbourhood === neighbourhood && isVenueReview(data) ? [data] : []))
   .slice(0, 2);
 // A guide that would only list this review is not worth a link.
 const hasGuide = hasNeighbourhoodGuide(spots, neighbourhood);

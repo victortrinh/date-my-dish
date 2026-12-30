@@ -79,6 +79,13 @@ test("the spot page, chef page, recipe card and listings render and link back in
   await page.goto("/en/date-spots/test-only-activity/");
   await expect(page.locator("article h2")).toContainText(["When it works", "What it actually is", "How to do it well", "Pair it with"]);
   await expect(page.locator(`a[href="${restaurant.en}"]`).first()).toBeVisible();
+  // A Date Spot carries no verdict: no "Our take", no badge of its own. Its
+  // Pair it with card is a Review and keeps the Review's verdict.
+  await expect(page.locator("aside")).not.toContainText("Our take");
+  await expect(page.locator("aside [data-verdict]")).toHaveCount(0);
+  await expect(page.locator("main [data-verdict]")).toHaveCount(1);
+  await expect(page.locator(`a[href="${restaurant.en}"] [data-verdict]`)).toHaveAttribute("data-verdict", "favourite");
+  await expect(page.locator("main")).not.toContainText(/verdict reason|in season/);
 
   await page.goto("/en/chefs/test-only-profile/");
   await expect(page.locator("[data-question]")).toHaveCount(8);
@@ -92,28 +99,27 @@ test("the spot page, chef page, recipe card and listings render and link back in
 
 test("the Date Spots listing holds activities only, grouped by category", async ({ page }) => {
   await page.goto("/en/date-spots/");
-  await expect(page.locator("article[data-verdict]")).toHaveCount(2);
+  await expect(page.locator("article[data-spot-card]")).toHaveCount(2);
+  // Date Spots carry no verdict: no badge on any card.
+  await expect(page.locator("main [data-verdict]")).toHaveCount(0);
   await expect(page.locator('main a[href^="/en/reviews/"]')).toHaveCount(0);
   await expect(page.locator("main section[data-filter-group] > h2")).toHaveText(["Arts and Culture", "Nature and Scenic"]);
 });
 
-test("the verdict and borough filters narrow the Date Spots listing together", async ({ page }) => {
+test("the borough filter narrows the Date Spots listing, which has no verdict filter", async ({ page }) => {
   await page.goto("/en/date-spots/");
-  const verdict = page.getByRole("group", { name: "Filter by our take" });
+  // Date Spots carry no verdict, so the listing has no "Filter by our take".
+  await expect(page.locator('[data-filter-key="verdict"]')).toHaveCount(0);
+  await expect(page.getByRole("group", { name: "Filter by our take" })).toHaveCount(0);
   const borough = page.getByRole("group", { name: "Filter by borough" });
   await expect(borough.getByRole("button")).toHaveText(["All", "Verdun", "Ville-Marie"]);
-  await verdict.getByRole("button", { name: "Depends on the night" }).click();
-  await expect(page.locator("article[data-verdict]:visible")).toHaveCount(1);
-  await expect(page.locator('article[data-verdict="favourite"]')).toBeHidden();
   await borough.getByRole("button", { name: "Ville-Marie" }).click();
-  await expect(page.locator("article[data-verdict]:visible")).toHaveCount(0);
-  await expect(page.locator("#nature-scenic")).toBeHidden();
-  await verdict.getByRole("button", { name: "All" }).click();
-  await expect(page.locator("article[data-verdict]:visible")).toHaveCount(1);
+  await expect(page.locator("article[data-spot-card]:visible")).toHaveCount(1);
   await expect(page.locator('article[data-borough="ville-marie"]')).toBeVisible();
+  await expect(page.locator("#nature-scenic")).toBeHidden();
   await expect(borough.getByRole("button", { name: "Ville-Marie" })).toHaveAttribute("aria-pressed", "true");
   await borough.getByRole("button", { name: "All" }).click();
-  await expect(page.locator("article[data-verdict]:visible")).toHaveCount(2);
+  await expect(page.locator("article[data-spot-card]:visible")).toHaveCount(2);
   // Activities carry no Good-for Signals, so the listing has no occasion row.
   await expect(page.locator('[data-filter-key="occasion"]')).toHaveCount(0);
 });
@@ -122,7 +128,7 @@ test("the occasion filter matches ideal and caveat signals and combines with the
   await page.goto("/en/reviews/");
   const verdict = page.getByRole("group", { name: "Filter by our take" });
   const occasion = page.getByRole("group", { name: "Filter by occasion" });
-  const cards = page.locator("article[data-verdict]:visible");
+  const cards = page.locator("article[data-spot-card]:visible");
   const status = page.locator("[data-filter-status]");
   // First date is not-for on both fixtures with signals, so it never lists.
   await expect(occasion.getByRole("button")).toHaveText(["All", "Anniversary", "Casual midweek", "Impressing a cook", "Late night"]);

@@ -17,14 +17,13 @@ const DAY = "2026-12-09";
 const ID = "test-only-park";
 const answer = (topic, value, text) => ({ topic, question: `About ${topic}?`, answer: text ?? value ?? topic, ...(value ? { value } : {}) });
 
-/** The answers behind dateSpotFixture("activity", ID): a conditional signal, Nature and Scenic, two When it works rows. */
+/** The answers behind dateSpotFixture("activity", ID): Nature and Scenic, no verdict, two When it works rows. */
 function parkSource(extra = {}) {
   return appendToSource(newAuthorSource(ID, "date-spot"), {
     story: [{ text: "We walked the [TEST ONLY] address loop after dinner. It is free, [TEST ONLY] hours, and [TEST ONLY] all year." }],
     answers: [
       answer("spot-type", "activity", "An activity"),
       answer("category", "nature-scenic", "Nature and scenic"),
-      answer("verdict", "conditional", "Depends on the night"),
       answer(whenTopic("[TEST ONLY] after dinner"), "ideal"),
       answer(whenTopic("[TEST ONLY] winter"), "not-for"),
       answer("offer:transit", "skip"),
@@ -55,8 +54,9 @@ test("an activity or a Chef-led Experience is a Date Spot; a restaurant or bar i
 test("a Date Spot's gaps ask for its own required fields, never the Review's occasions", () => {
   const empty = dateSpotGaps(newAuthorSource(ID, "date-spot"));
   assert.deepEqual(empty.required.map((gap) => gap.topic), [
-    "story", "name", "spot-type", "category", "neighbourhood", "cost", "season", "verdict", "verdict-reason", "fact:address", "fact:hours", "hero",
+    "story", "name", "spot-type", "category", "neighbourhood", "cost", "season", "fact:address", "fact:hours", "hero",
   ]);
+  assert.ok(!empty.required.some((gap) => gap.topic.startsWith("verdict")), "a Date Spot carries no verdict, so the session never asks for one");
   assert.match(empty.required.find((gap) => gap.topic === "category")?.what ?? "", /never guessed/);
   assert.deepEqual(empty.signals, [], "a Date Spot has no fixed Good-for occasions");
   assert.deepEqual(empty.offers, ["when-it-works", "what-it-is", "how-to-do-it-well", "pair-it-with", "booking", "transit", "step-free"], "the host is offered only for a Chef-led Experience");
@@ -80,7 +80,6 @@ test("the gaps empty once everything is answered, and resume moves on to the dra
     story: [{ text: "The story." }],
     answers: [
       answer("name"), answer("spot-type", "activity"), answer("category", "arts-culture"), answer("neighbourhood"), answer("cost"), answer("season"),
-      answer("verdict", "favourite"), answer("verdict-reason"),
       ...["when-it-works", "what-it-is", "how-to-do-it-well", "pair-it-with", "booking", "transit", "step-free"].map((section) => answer(`offer:${section}`, "skip")),
     ],
     facts: ["address", "hours", "booking-url", "website", "instagram", "google-rating"].map((field) => ({ field, value: "x", source: "https://maps.google.com", confirmed: true })),
@@ -95,12 +94,15 @@ test("the gaps empty once everything is answered, and resume moves on to the dra
 });
 
 test("the contract takes a Date Spot's category, When it works rows and sections, and refuses a bad value", () => {
-  assert.equal(parkSource().answers.length, 6);
+  assert.equal(parkSource().answers.length, 5);
   const bad = [
     { answers: [answer("category", "social-romantic")] },
     { answers: [answer("category", undefined, "outdoors")] },
     { answers: [{ topic: "when:after-dinner", question: "After dinner?", answer: "sure" }] },
     { answers: [answer("offer:the-vibe", "skip")] },
+    // A Date Spot carries no verdict: its source refuses a verdict answer.
+    { answers: [answer("verdict", "conditional")] },
+    { answers: [answer("verdict-reason")] },
   ];
   for (const additions of bad) {
     assert.throws(() => appendToSource(newAuthorSource(ID, "date-spot"), additions, DAY), undefined, JSON.stringify(additions));
@@ -116,9 +118,9 @@ test("a Date Spot made from the author's answers passes", () => {
   assert.deepEqual(checkDateSpotJudgment(withPairing(park()), parkSource(), [restaurant()]), []);
 });
 
-test("the category, Spot Type and signal are the author's, never guessed", () => {
+test("the category and Spot Type are the author's, never guessed, and a Date Spot carries no verdict", () => {
   const noCategory = appendToSource(newAuthorSource(ID, "date-spot"), {
-    answers: [answer("spot-type", "activity"), answer("verdict", "conditional"), answer(whenTopic("[TEST ONLY] after dinner"), "ideal"), answer(whenTopic("[TEST ONLY] winter"), "not-for")],
+    answers: [answer("spot-type", "activity"), answer(whenTopic("[TEST ONLY] after dinner"), "ideal"), answer(whenTopic("[TEST ONLY] winter"), "not-for")],
   }, DAY);
   assert.match(checkDateSpotJudgment(park(), noCategory).join("\n"), /category is "nature-scenic" but the author never gave one/);
 
@@ -128,7 +130,8 @@ test("the category, Spot Type and signal are the author's, never guessed", () =>
 
   const flipped = park();
   flipped.reviewVerdict = "favourite";
-  assert.match(checkDateSpotJudgment(flipped, parkSource()).join("\n"), /Verdict is "favourite" but the author said "conditional"/);
+  assert.match(checkDateSpotJudgment(flipped, parkSource()).join("\n"), /a Date Spot carries no verdict/);
+  assert.ok(!checkDateSpotJudgment(park(), parkSource()).some((problem) => /verdict/i.test(problem)));
 
   const chefLed = dateSpotFixture("chef-led-experience", ID, "Test Park");
   assert.match(checkDateSpotJudgment(chefLed, parkSource()).join("\n"), /Spot Type is "chef-led-experience" but the author said "activity"/);

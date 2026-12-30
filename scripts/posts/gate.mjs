@@ -34,7 +34,8 @@ const stable = (value) => Array.isArray(value)
 const same = (a, b) => JSON.stringify(stable(a)) === JSON.stringify(stable(b));
 
 /**
- * Did the recommendation readers already saw change? The verdict, or any
+ * Did the recommendation readers already saw change? The verdict (a
+ * Review's; a Date Spot carries none), or any
  * signal row that was live: changed or removed. A row added for an occasion
  * that had none (the author's row, placed later) changes nothing already
  * published, so it needs no update line.

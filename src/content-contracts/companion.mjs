@@ -6,7 +6,7 @@ import {
 
 // The Companion File, src/content/editorial/{slug}.json: everything about a
 // post that is not its prose. The record holds the prose; this file owns the
-// verdict, signals, neighbourhood, borough, Checked date and update lines, Google
+// verdict (a Review's only), signals, neighbourhood, borough, Checked date and update lines, Google
 // snapshot, Instagram, booking link, meta fields, alt text and internal
 // links. A proposal only fills what is missing and never overwrites a field
 // that is there. The loaders merge it over the post record, and its fields
@@ -27,7 +27,7 @@ const companionLocale = object({
   pairItWith: z.array(pairing).min(1).optional(),
 });
 
-export const companionSchema = object({
+const companionFields = object({
   id: slug,
   spotType: z.enum(SPOT_TYPES).optional(),
   category: z.enum(DATE_SPOT_CATEGORIES).optional(),
@@ -40,6 +40,21 @@ export const companionSchema = object({
   instagram: z.string().regex(/^[A-Za-z0-9._]{1,30}$/, "Instagram handle without the @").optional(),
   bookingUrl: z.string().url().optional(),
   locales: object({ en: companionLocale.optional(), "fr-CA": companionLocale.optional() }).optional(),
+});
+
+// A Date Spot (an activity or a Chef-led Experience) is informative and
+// carries no verdict; only a Review is judged.
+const DATE_SPOT_TYPES = ["activity", "chef-led-experience"];
+export const companionSchema = companionFields.superRefine((companion, ctx) => {
+  if (!companion.spotType || !DATE_SPOT_TYPES.includes(companion.spotType)) return;
+  if (companion.reviewVerdict !== undefined) {
+    ctx.addIssue({ code: "custom", path: ["reviewVerdict"], message: "A Date Spot carries no verdict: only Reviews are judged" });
+  }
+  for (const locale of /** @type {const} */ (["en", "fr-CA"])) {
+    if (companion.locales?.[locale]?.verdictReason !== undefined) {
+      ctx.addIssue({ code: "custom", path: ["locales", locale, "verdictReason"], message: "A Date Spot carries no verdict reason: only Reviews are judged" });
+    }
+  }
 });
 
 const LOCALES = /** @type {const} */ (["en", "fr-CA"]);

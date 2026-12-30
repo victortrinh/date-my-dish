@@ -56,7 +56,8 @@ export function describePost(collection, record) {
       name: record.name ?? record.id,
       type: review ? "Review" : "Date Spot",
       neighbourhood: record.neighbourhood ?? "",
-      verdict: VERDICT_LABELS[/** @type {keyof typeof VERDICT_LABELS} */ (record.reviewVerdict)] ?? "",
+      // Only a Review carries a verdict; a Date Spot is informative.
+      verdict: review ? VERDICT_LABELS[/** @type {keyof typeof VERDICT_LABELS} */ (record.reviewVerdict)] ?? "" : "",
       path: record.locales?.en?.slug && record.neighbourhood ? dateSpotDetailPath(record, "en") : null,
       lastChange: [record.freshness?.published, record.freshness?.lastChecked].filter(Boolean).sort().at(-1) ?? "",
     };

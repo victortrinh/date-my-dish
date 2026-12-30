@@ -8,7 +8,8 @@ export type DateSpotEntry = CollectionEntry<"dateSpots">;
 export type VenueReview = Extract<DateSpot, { spotType: "restaurant" | "bar" }>;
 export type PlanningSpot = Extract<DateSpot, { spotType: "activity" | "chef-led-experience" }>;
 export type DateSpotCategory = (typeof DATE_SPOT_CATEGORIES)[number];
-export type Verdict = DateSpot["reviewVerdict"];
+// Only a Review carries a verdict; a Date Spot is informative.
+export type Verdict = VenueReview["reviewVerdict"];
 
 export { BOROUGHS, DATE_SPOT_CATEGORIES, neighbourhoodSlug };
 

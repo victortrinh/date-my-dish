@@ -38,7 +38,7 @@ function editProblems(key, { live, edited, source, baseSource, others = {} }) {
 // ---------------------------------------------------------------------------
 
 const SPOT = "test-only-walk";
-const liveSpot = () => ({ record: dateSpotFixture("activity", SPOT, "Test Walk"), companion: { id: SPOT, reviewVerdict: "favourite", lastChecked: CHECKED_ON } });
+const liveSpot = () => ({ record: dateSpotFixture("activity", SPOT, "Test Walk"), companion: { id: SPOT, lastChecked: CHECKED_ON } });
 const mergedSpot = ({ record, companion }) => applyCompanion(record, companion);
 
 function editSpot(answers, changes) {
@@ -56,6 +56,20 @@ test("a live Date Spot's edit state speaks in its own terms", () => {
   assert.equal(state.checked, CHECKED_ON);
   assert.deepEqual(state.whenItWorks.map((row) => row.assessment), ["ideal", "not-for"]);
   assert.equal("goodFor" in state, false);
+  assert.equal("verdict" in state, false, "a Date Spot carries no verdict");
+});
+
+test("an edit refuses a verdict on a Date Spot; only Reviews are judged", () => {
+  const live = liveSpot();
+  const source = appendToSource(migrated(SPOT), { answers: [editAnswer("correction", "Call it a favourite")] }, TODAY);
+  for (const [target, path, value] of [
+    ["companion", "reviewVerdict", "favourite"],
+    ["record", "reviewVerdict", "favourite"],
+    ["companion", "locales.en.verdictReason", "[TEST ONLY] reason"],
+    ["record", "locales.fr-CA.verdictQualifier", "[TEST ONLY] en saison"],
+  ]) {
+    assert.throws(() => applyEdit({ ...live, source, changes: { [target]: { [path]: value } }, today: TODAY }), /a Date Spot carries no verdict/, path);
+  }
 });
 
 test("a Date Spot edit moves the Checked date on a revisit and keeps it on a correction", () => {
