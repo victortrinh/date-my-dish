@@ -2452,7 +2452,9 @@
           "altText": "Leather banquette and wooden chairs in the dining room",
           "link": "https://datemydish.com/en/reviews/old-montreal/oncle-lee-kao/",
           "scheduledFor": "2026-12-30T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860897569",
+          "postedAt": "2026-12-30T17:21:55.017Z"
         },
         {
           "imageKey": "oncle-lee-kao--dining-room-bar--title",
