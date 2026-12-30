@@ -422,6 +422,8 @@
     "googleTheirs": "Their rating on Google, not ours.",
     "book": "Book",
     "map": "Map",
+    "toBookAndMap": "Jump to Book and Map",
+    "toMap": "Jump to Map",
     "disclosure": "Disclosure",
     "visited": "Visited",
     "hostedBy": "Hosted by {name}",
