@@ -2677,7 +2677,9 @@
           "altText": "A bottle labelled Natural Orange next to wine and water glasses",
           "link": "https://datemydish.com/en/reviews/the-village/othym/",
           "scheduledFor": "2026-12-31T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860929875",
+          "postedAt": "2026-12-31T17:34:49.100Z"
         },
         {
           "imageKey": "othym--menu--title",
