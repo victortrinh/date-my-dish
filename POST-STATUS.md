@@ -10,15 +10,15 @@ Every post and where it stands.
 - **Changes pending**: live, with an edit not published yet.
 - **Recheck due**: live, and time to go back: six months since it was last checked, or a seasonal spot before its season.
 
-8 post(s): 8 Published.
+8 post(s): 6 Changes pending, 2 Published.
 
 | Post | Type | Neighbourhood | Verdict | Status | Last change | Link | Carousel |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Cabaret l'Enfer | Review | the Plateau | Not our first pick | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/the-plateau/cabaret-lenfer/) | Made |
-| Giwa | Review | Verdun | Depends on the night | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/verdun/giwa/) | Made |
-| Hoogan et Beaufort | Review | Rosemont | Depends on the night | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/rosemont/hoogan-et-beaufort/) | Made |
+| Cabaret l'Enfer | Review | the Plateau | Not our first pick | Changes pending | 2026-12-17 | [Live](https://datemydish.com/en/reviews/the-plateau/cabaret-lenfer/), [edit](https://github.com/victortrinh/date-my-dish/pull/724) | Made |
+| Giwa | Review | Verdun | Depends on the night | Changes pending | 2026-12-17 | [Live](https://datemydish.com/en/reviews/verdun/giwa/), [edit](https://github.com/victortrinh/date-my-dish/pull/725) | Made |
+| Hoogan et Beaufort | Review | Rosemont | Depends on the night | Changes pending | 2026-12-17 | [Live](https://datemydish.com/en/reviews/rosemont/hoogan-et-beaufort/), [edit](https://github.com/victortrinh/date-my-dish/pull/726) | Made |
+| Moccione | Review | Villeray | A favourite | Changes pending | 2026-12-17 | [Live](https://datemydish.com/en/reviews/villeray/moccione/), [edit](https://github.com/victortrinh/date-my-dish/pull/727) | Made |
+| Oncle Lee Kăo | Review | Old Montreal | Depends on the night | Changes pending | 2026-12-17 | [Live](https://datemydish.com/en/reviews/old-montreal/oncle-lee-kao/), [edit](https://github.com/victortrinh/date-my-dish/pull/728) | Made |
+| Othym | Review | the Village | Depends on the night | Changes pending | 2026-12-17 | [Live](https://datemydish.com/en/reviews/the-village/othym/), [edit](https://github.com/victortrinh/date-my-dish/pull/729) | Made |
 | Île Flottante | Review | Mile End | Depends on the night | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/mile-end/ile-flottante/) | Made |
 | McKiernan | Review | Ville-Émard | A favourite | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/ville-emard/mckiernan/) | Made |
-| Moccione | Review | Villeray | A favourite | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/villeray/moccione/) | Made |
-| Oncle Lee Kăo | Review | Old Montreal | Depends on the night | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/old-montreal/oncle-lee-kao/) | Made |
-| Othym | Review | the Village | Depends on the night | Published | 2026-10-13 | [Live](https://datemydish.com/en/reviews/the-village/othym/) | Made |
