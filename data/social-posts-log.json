@@ -1364,7 +1364,9 @@
           "altText": "Three crisp rolled tubes with red filling on a pewter bowl",
           "link": "https://datemydish.com/en/reviews/the-plateau/cabaret-lenfer/",
           "scheduledFor": "2027-01-01T09:00:00.000Z",
-          "status": "pending"
+          "status": "posted",
+          "id": "1050746156860960133",
+          "postedAt": "2027-01-01T17:48:11.676Z"
         },
         {
           "imageKey": "cabaret-lenfer--cappellacci--title",
